@@ -50,7 +50,7 @@ O design system **E aí, Eleito?** está em `design-system/` (cópia do publicad
 - O protótipo `site/index.html` usa o design system desde 24/11/2026 (carrega `../design-system/tokens.css` e `components/bundle.css`; o `<style>` da página só tem layout com tokens alias). Prévia privada: https://claude.ai/artifact/B67zivKrNubXZpR65M4Siq (para publicar, copie a página com os caminhos sem `../`). O e-mail (`email/`) ainda não foi migrado.
 
 ## O que existe no repositório
-- `site/index.html` — protótipo completo, HTML único, dados fictícios (Partido A–G, nomes inventados). Rotas por hash: #inicio, #cadastro, #semana (Tô de olho), #perfil-<id>, #cargos, #eleicao, #preferencias, #entrar.
+- `site/index.html` — protótipo completo, HTML único, dados fictícios (Partido A–G, nomes inventados). Desde 10/12/2026 tem todos os cargos (prefeito, vereadores, governador, deputados estaduais, senadores, deputados federais, presidente), com o aviso "dados em breve" nos cargos locais e estaduais (`LOCAL`, `avisoDados`). O fluxo novo das telas está no canvas https://claude.ai/artifact/QATS1EmemUB7r85DHZyNuP (16 telas, ainda não passado para o código). Rotas por hash: #inicio, #cadastro, #semana (Tô de olho), #perfil-<id>, #cargos, #eleicao, #preferencias, #entrar.
 - `email/email-sua-semana.html` — modelo do e-mail semanal (sintaxe de variáveis do Brevo). Ainda não usa o design system.
 - `coletor/coletor.py` — busca votações da Câmara (API v2) e do Senado (API legada) e salva JSON. Validado contra as APIs reais em 23/11/2026 (semana 16–22/11 e outubro/2026). O que aprendemos:
   - A Câmara devolve no máximo 100 itens por página; o coletor segue o link `next`.
