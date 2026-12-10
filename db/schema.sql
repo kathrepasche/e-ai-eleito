@@ -14,7 +14,10 @@ create table if not exists perfis (
 create table if not exists politicos (
   id text primary key,            -- ex.: dep-204554, sen-5672, pres
   nome text not null,
-  cargo text not null check (cargo in ('dep', 'sen', 'pres')),
+  -- dep: deputado federal · sen: senador · pres: presidente
+  -- ver: vereador · pref: prefeito · depest: deputado estadual · gov: governador
+  cargo text not null check (cargo in ('dep', 'sen', 'pres', 'ver', 'pref', 'depest', 'gov')),
+  municipio text,                 -- só para vereador e prefeito
   partido text,
   uf char(2),
   email text,
@@ -45,7 +48,8 @@ create table if not exists cargos_ocultos (
 -- Conteúdo público (o mesmo para todos)
 create table if not exists votacoes (
   id text primary key,            -- ex.: camara-2440000-12
-  casa text not null check (casa in ('camara', 'senado')),
+  -- camara/senado: Congresso · cmsp: Câmara Municipal de São Paulo (outras câmaras e assembleias entram aqui)
+  casa text not null check (casa in ('camara', 'senado', 'cmsp')),
   data date not null,
   descricao_oficial text,
   frase_simples text,             -- escrita com IA e revisada por uma pessoa

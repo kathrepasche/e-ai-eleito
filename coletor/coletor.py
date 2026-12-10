@@ -65,7 +65,13 @@ VOTO_NORMALIZADO = {
 def get_json(url, params=None, tentativas=3):
     """GET com novas tentativas. Devolve None se o recurso não existe (404)."""
     for i in range(tentativas):
-        resp = requests.get(url, params=params, headers=HEADERS, timeout=30)
+        try:
+            resp = requests.get(url, params=params, headers=HEADERS, timeout=30)
+        except requests.ConnectionError:
+            if i == tentativas - 1:
+                raise
+            time.sleep(3 * (i + 1))  # queda passageira de conexão: tenta de novo
+            continue
         if resp.status_code == 200:
             return resp.json()
         if resp.status_code == 404:
@@ -270,12 +276,22 @@ def main():
     ap = argparse.ArgumentParser(description="Coleta votações da semana")
     ap.add_argument("--inicio", required=True, help="AAAA-MM-DD")
     ap.add_argument("--fim", required=True, help="AAAA-MM-DD")
+    ap.add_argument("--casas", default="camara,senado,cmsp",
+                    help="Casas a coletar, separadas por vírgula: camara, senado, cmsp (Câmara de São Paulo)")
     args = ap.parse_args()
+    casas = {c.strip() for c in args.casas.split(",")}
+
+    from camara_sp import coleta_camara_sp
+    coletores = {"camara": coleta_camara, "senado": coleta_senado, "cmsp": coleta_camara_sp}
+    votacoes = []
+    for casa in ("camara", "senado", "cmsp"):
+        if casa in casas:
+            votacoes += coletores[casa](args.inicio, args.fim)
 
     resultado = {
         "periodo": {"inicio": args.inicio, "fim": args.fim},
         "coletado_em": date.today().isoformat(),
-        "votacoes": coleta_camara(args.inicio, args.fim) + coleta_senado(args.inicio, args.fim),
+        "votacoes": votacoes,
     }
     pasta = Path(__file__).parent / "saida"
     pasta.mkdir(exist_ok=True)
