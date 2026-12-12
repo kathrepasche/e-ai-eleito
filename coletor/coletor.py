@@ -277,14 +277,17 @@ def main():
     ap.add_argument("--inicio", required=True, help="AAAA-MM-DD")
     ap.add_argument("--fim", required=True, help="AAAA-MM-DD")
     ap.add_argument("--casas", default="camara,senado,cmsp",
-                    help="Casas a coletar, separadas por vírgula: camara, senado, cmsp (Câmara de São Paulo)")
+                    help="Casas a coletar, separadas por vírgula: camara, senado, cmsp (Câmara de São Paulo), "
+                         "cmf (Câmara de Florianópolis; fora do padrão até a Câmara autorizar o acesso automático)")
     args = ap.parse_args()
     casas = {c.strip() for c in args.casas.split(",")}
 
+    from camara_floripa import coleta_camara_floripa
     from camara_sp import coleta_camara_sp
-    coletores = {"camara": coleta_camara, "senado": coleta_senado, "cmsp": coleta_camara_sp}
+    coletores = {"camara": coleta_camara, "senado": coleta_senado, "cmsp": coleta_camara_sp,
+                 "cmf": coleta_camara_floripa}
     votacoes = []
-    for casa in ("camara", "senado", "cmsp"):
+    for casa in ("camara", "senado", "cmsp", "cmf"):
         if casa in casas:
             votacoes += coletores[casa](args.inicio, args.fim)
 
