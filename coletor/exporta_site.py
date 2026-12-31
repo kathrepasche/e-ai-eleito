@@ -6,7 +6,8 @@ Uso (junta um ou mais JSONs do coletor):
 O arquivo gerado fica fora do repositório (.gitignore) de propósito: o repositório
 é público e nada vai ao ar sem revisão humana. Para ver: site/index.html?dados=sp
 
-Os textos são os oficiais, sem IA. Ainda não há pauta nem frase simples.
+Com --textos (JSON de linguagem/saida/), junta a frase simples, a explicação e a pauta
+de cada votação. O que tem `revisado: false` sai marcado, e o site mostra "Aguardando revisão".
 """
 
 import argparse
@@ -64,7 +65,16 @@ def locais(votacoes):
                     yield {"id": x["politico_id"], "n": nome_bonito(x["nome"]), "c": CARGO[casa], "p": x["partido"], "email": None, "pag": pagina}
 
 
-def votacao(v, ids):
+def texto_simples(item):
+    """Explicação em linguagem simples. Sem informação suficiente, os argumentos não vão para o site."""
+    t = item["textos"]
+    ok = t["informacao_suficiente"]
+    return {"f": t["frase_simples"], "m": t["o_que_muda"], "a": t["a_favor_diz"] if ok else "", "c": t["contra_diz"] if ok else "",
+            "ok": ok, "rev": item["revisado"]}
+
+
+def votacao(v, ids, textos):
+    item = textos.get(v["id"])
     contexto = CASAS[v["casa"]][1](v)
     meus = [x for x in v["votos"] if x["politico_id"] in ids]
     descricao = v["descricao_oficial"] or ""
@@ -73,7 +83,9 @@ def votacao(v, ids):
         "t": arruma(contexto.get("projeto") or v.get("materia")),
         "f": arruma(v.get("materia") if v["casa"] == "cmsp" else descricao),
         "em": arruma(contexto.get("ementa_projeto")),
-        "r": {True: "Aprovado", False: "Rejeitado"}.get(v.get("aprovada"), "Não informado"),
+        "s": texto_simples(item) if item and item.get("textos") else None,
+        "pa": (item or {}).get("pauta"),
+        "r": (item or {}).get("resultado") or {True: "Aprovado", False: "Rejeitado"}.get(v.get("aprovada"), "Não informado"),
         "url": (v.get("fonte_pagina") if v["casa"] in ("camara", "senado", "cmsp") else None) or v["fonte"],
         "vt": {x["politico_id"]: x["voto"] for x in meus},
         "fd": {x["politico_id"]: x["falta_detalhe"] for x in meus if x.get("falta_detalhe")},
@@ -83,7 +95,9 @@ def votacao(v, ids):
 def main():
     ap = argparse.ArgumentParser(description="Gera os dados do piloto para o site")
     ap.add_argument("arquivos", nargs="+", help="JSONs gerados pelo coletor")
+    ap.add_argument("--textos", nargs="*", default=[], help="JSONs de linguagem/saida/ com os textos simples")
     args = ap.parse_args()
+    textos = {i["id"]: i for a in args.textos for i in json.loads(Path(a).read_text(encoding="utf-8"))["itens"]}
     votacoes, presencas, periodos = {}, {}, []
     for a in args.arquivos:
         d = json.loads(Path(a).read_text(encoding="utf-8"))
@@ -95,7 +109,7 @@ def main():
     ids = {p["id"] for p in politicos}
     nominais = [v for v in votacoes.values() if v["nominal"]]
     with ThreadPoolExecutor(4) as ex:
-        vot = list(ex.map(lambda v: votacao(v, ids), nominais))
+        vot = list(ex.map(lambda v: votacao(v, ids, textos), nominais))
     eventos = [{
         "id": e["id"], "casa": CARGO[e["casa"]], "tipo": e["tipo"], "d": e["data"], "com": e["comissao"],
         "t": e["titulo"], "tema": e["tema"], "url": e["fonte_pagina"],

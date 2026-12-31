@@ -174,16 +174,21 @@ if(sil)return `Olá, ${pn}. Sou eleitor(a) de ${S.uf||'seu estado'} e acompanho 
 return `Olá, ${pn}. Sou eleitor(a) de ${S.uf||'seu estado'} e acompanho seu mandato. Gostaria de saber sua posição sobre ${minhas()[0].toLowerCase()}.`};
 const curto=(t,n)=>{t=(t||'').replace(/\s+/g,' ').trim();return t.length<=n?t:t.slice(0,n).replace(/[\s,;:.]+\S*$/,'')+'…'};
 const msgReal=p=>{const ola=`Olá, ${p.n}. Sou eleitor(a) de São Paulo e acompanho seu mandato.`;const f=votDe(p).find(v=>voto(p.id,v.id)==='falta');
-return f?`${ola} Vi que você não votou em ${dt(f.d)}, na votação ${f.t?'sobre '+f.t:`“${curto(f.f,140)}”`}. Pode explicar o motivo e qual é sua posição sobre o tema?`:`${ola} Gostaria de saber quais são suas prioridades para os próximos meses.`};
+return f?`${ola} Vi que você não votou em ${dt(f.d)}, na votação ${f.s?`em que ${f.s.f.charAt(0).toLowerCase()+f.s.f.slice(1).replace(/\.$/,'')}`:f.t?'sobre '+f.t:`“${curto(f.f,140)}”`}. Pode explicar o motivo e qual é sua posição sobre o tema?`:`${ola} Gostaria de saber quais são suas prioridades para os próximos meses.`};
 /* Transparência: o app diz "faltou" e conta aqui o que a fonte registra. */
 const FD={nao_votou:'estava na sessão, mas não votou',nao_compareceu:'não registrou presença na sessão',ausencia_justificada:'ausência justificada ou licença'};
 const extra=(p,v)=>({falta:FD[v.fd[p.id]]||'a Casa ainda não informou o motivo',obstrucao:'não votou de propósito, para tentar travar a votação',presidente:'quem preside não vota',art17:'quem preside não vota'})[voto(p.id,v.id)];
-const linhaReal=(p,v)=>{const o=voto(p.id,v.id),x=extra(p,v);return `<div class="ee-politico__item">${VI(o)}<div><span class="ee-politico__data">${dt(v.d)}${v.t&&v.t!==v.f?' · '+esc(v.t):''}</span><strong>${V[o].t}</strong>${x?` <span class="apoio">(${x})</span>`:''}<br>${esc(curto(v.f,220))}${v.em&&!v.f.includes(v.em)?`<span class="ee-politico__data">Sobre o projeto: ${esc(curto(v.em,220))}</span>`:''}<span class="ee-politico__data">Resultado: ${v.r.toLowerCase()} · <a class="tr-link" href="${esc(v.url)}">Fonte oficial</a></span></div></div>`};
+const oficialReal=v=>`${esc(curto(v.f,220))}${v.em&&!v.f.includes(v.em)?`<span class="ee-politico__data">Sobre o projeto: ${esc(curto(v.em,220))}</span>`:''}`;
+const seloRev=v=>v.s&&!v.s.rev?'<span class="tr-badge">Aguardando revisão</span>':'';
+/* O título do bloco já diz quem fala; tira o "Quem defende diz que" do começo. */
+const fala=t=>{t=t.replace(/^Quem (defende|critica) diz que /,'');return t.charAt(0).toUpperCase()+t.slice(1)};
+const entender=v=>`<details><summary class="tr-link">Entender a votação</summary><dl class="ee-proposta"><dt>O que muda</dt><dd>${esc(v.s.m)}</dd>${v.s.a?`<dt>Quem é a favor diz</dt><dd>${esc(fala(v.s.a))}</dd><dt>Quem é contra diz</dt><dd>${esc(fala(v.s.c))}</dd>`:''}${v.s.ok?'':'<dt>O que ainda falta</dt><dd>O registro oficial não traz detalhes suficientes para explicar tudo com segurança.</dd>'}<dt>Texto oficial</dt><dd>${oficialReal(v)}</dd></dl></details>`;
+const linhaReal=(p,v)=>{const o=voto(p.id,v.id),x=extra(p,v);return `<div class="ee-politico__item">${VI(o)}<div><span class="ee-politico__data">${[dt(v.d),v.t!==v.f&&esc(v.t),v.pa].filter(Boolean).join(' · ')}</span><strong>${V[o].t}</strong>${x?` <span class="apoio">(${x})</span>`:''}<br>${v.s?`${esc(v.s.f)}${entender(v)}`:oficialReal(v)}<span class="ee-politico__data">Resultado: ${v.r.toLowerCase()} · <a class="tr-link" href="${esc(v.url)}">Fonte oficial</a></span>${seloRev(v)}</div></div>`};
 const TE={audiencia_publica:'audiência pública',comissao:'reunião de comissão',plenario:'sessão no plenário'};
 const evDe=(p,t)=>R?R.eventos.filter(e=>e.casa===p.c&&e.s[p.id]&&(!t||e.tipo===t)):[];
 const linhaEv=(p,e)=>{const s=e.s[p.id];return `<div class="ee-politico__item">${VI(s==='presente'?'sim':'falta')}<div><span class="ee-politico__data">${dt(e.d)}${e.com?' · '+esc(nomeCom(e.com)):''}</span><strong>${s==='presente'?'Esteve na':'Faltou à'}</strong> ${TE[e.tipo]}${s==='ausencia_justificada'?' <span class="apoio">(ausência justificada ou licença)</span>':''}${e.tema?`: ${esc(curto(e.tema,160))}`:'.'}<span class="ee-politico__data"><a class="tr-link" href="${esc(e.url)}">Fonte oficial</a></span></div></div>`};
 const nomeCom=t=>t.toLowerCase().replace(/(^|[\s.(-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()).replace(/ (Da|De|Do|Das|Dos|E|Com|À|A)(?= )/g,m=>m.toLowerCase());
-const avisoPiloto=R?`<div class="tr-msg"><span class="tr-msg__icon" aria-hidden="true">i</span><div><p class="tr-msg__title">Piloto com dados reais, ainda sem revisão</p><p>Votos e presenças de ${faixa(R.ini,R.fim)}, direto das fontes oficiais. Os textos são os originais: a versão em linguagem simples e a separação por pauta vêm depois.</p></div></div>`:'';
+const avisoPiloto=R?`<div class="tr-msg"><span class="tr-msg__icon" aria-hidden="true">i</span><div><p class="tr-msg__title">Piloto com dados reais, ainda sem revisão</p><p>Votos e presenças de ${faixa(R.ini,R.fim)}, direto das fontes oficiais. ${VOT.some(v=>v.s)?'As explicações em linguagem simples foram escritas por IA e ainda esperam a revisão de uma pessoa. O texto oficial está em “Entender a votação”.':'Os textos são os originais: a versão em linguagem simples e a separação por pauta vêm depois.'}</p></div></div>`:'';
 const app=document.getElementById('app');
 document.getElementById('logoP').innerHTML=ICON(36,true);
 const fonte=casa=>casa==='dep'?'https://dadosabertos.camara.leg.br/':'https://www12.senado.leg.br/dados-abertos';
@@ -282,7 +287,7 @@ ${sil.length?`<div class="ee-silencio">Faz 30 dias que não fala de <strong>${si
 const cardReal=p=>{const naSem=x=>x.d>=SEM_INI&&x.d<=SEM_FIM;const vs=votDe(p).filter(naSem),ev=evDe(p).filter(naSem),ok=vs.filter(v=>['sim','nao','abst'].includes(voto(p.id,v.id))).length;const mais=vs.length-3;
 return `<article class="ee-politico">${topo(p)}
 ${vs.length?`<p><strong>Votou em ${ok} de ${vs.length}</strong> votaç${vs.length===1?'ão':'ões'} com voto registrado.</p>`:'<p class="suave">Nenhuma votação com voto registrado nessa semana.</p>'}
-${vs.slice(0,3).map(v=>linhaVoto(p,v)).join('')}${mais>0?`<p class="tr-body-sm apoio">E mais ${mais} no histórico.</p>`:''}
+${[...vs].sort((a,b)=>minhas().includes(b.pa)-minhas().includes(a.pa)).slice(0,3).map(v=>linhaVoto(p,v)).join('')}${mais>0?`<p class="tr-body-sm apoio">E mais ${mais} no histórico.</p>`:''}
 ${ev.slice(0,2).map(e=>linhaEv(p,e)).join('')}
 <div class="ee-politico__acoes"><a class="tr-btn" href="#perfil-${p.id}">Ver histórico completo</a><a class="tr-btn tr-btn--subtle" href="#perfil-${p.id}" data-cobrar="1">Cobrar</a></div></article>`};
 const picker=c=>{const q=(S.buscaC||'').toLowerCase();const achou=POL.filter(p=>p.c===c&&!S.seg.includes(p.id)&&(!q||p.n.toLowerCase().includes(q)));const op=R?achou.slice(0,6):achou;
@@ -325,7 +330,7 @@ if(LOCAL.includes(p.c))return `<section class="band"><div class="col"><a class="
 <div class="pessoa">${avatar(p,true)}<div><h1 class="tr-title-1">${p.n}</h1><p class="tr-body-sm apoio">${meta(p)}</p></div></div>
 ${avisoDados(p)}<a class="tr-btn" href="#cargos" style="align-self:flex-start">O que faz ${p.c==='ver'||p.c==='est'?'um':'o'} ${CARGO[p.c].toLowerCase()}</a></div></section>`;
 const filtros=lista=>`<div class="linha" aria-label="Filtrar por pauta">${['todas',...new Set(lista)].map(k=>pauta(`data-fp="${k}"`,k==='todas'?'Todas':k,S.filtroP===k)).join('')}</div>`;
-if(R)return perfilReal(p);
+if(R)return perfilReal(p,filtros);
 const cabeca=`<a class="tr-btn tr-btn--subtle" href="#semana" style="align-self:flex-start">← Tô de olho</a>
 <div class="pessoa">${avatar(p,true)}<div><h1 class="tr-title-1">${p.n}</h1><p class="tr-body-sm apoio">${CARGO[p.c]} · ${p.p}${p.c==='pres'?'':' · '+onde(p)}</p></div></div>`;
 if(p.c==='pres'){const ds=PRES.filter(d=>S.filtroP==='todas'||d.pa===S.filtroP);
@@ -359,13 +364,13 @@ ${vs.map(v=>`<div class="tr-card">${linhaVoto(p,v)}</div>`).join('')||'<p class=
 <p class="tr-body-sm apoio">Votações simbólicas não registram o voto de cada parlamentar e não aparecem aqui.</p>
 </div></section>`}};
 
-const perfilReal=p=>{const vs=votDe(p),ev=evDe(p),au=evDe(p,'audiencia_publica'),k=contato(p);const foi=l=>l.filter(e=>e.s[p.id]==='presente').length;
+const perfilReal=(p,filtros)=>{const vs=votDe(p),hist=vs.filter(v=>S.filtroP==='todas'||v.pa===S.filtroP),ev=evDe(p),au=evDe(p,'audiencia_publica'),k=contato(p);const foi=l=>l.filter(e=>e.s[p.id]==='presente').length;
 const pres=vs.length?Math.round(vs.filter(v=>voto(p.id,v.id)!=='falta').length/vs.length*100)+'%':'–';
 const rot={sim:'Votou a favor',nao:'Votou contra',abst:'Absteve-se',falta:'Faltou',obstrucao:'Entrou em obstrução',presidente:'Presidiu a sessão'};
 const cat=v=>{const o=voto(p.id,v.id);return o==='art17'?'presidente':o};
 const g=Object.fromEntries(Object.keys(rot).map(t=>[t,vs.filter(v=>cat(v)===t)]));
 const tipos=Object.keys(rot).filter(t=>['sim','nao','abst','falta'].includes(t)||g[t].length);
-const n=S.verTudo===p.id?vs.length:10;
+const n=S.verTudo===p.id?hist.length:10;
 return `<section class="band"><div class="col"><a class="tr-btn tr-btn--subtle" href="#semana" style="align-self:flex-start">← Tô de olho</a>
 <div class="pessoa">${avatar(p,true)}<div><h1 class="tr-title-1">${esc(p.n)}</h1><p class="tr-body-sm apoio">${meta(p)}</p></div></div>
 ${avisoPiloto}
@@ -376,13 +381,14 @@ ${avisoPiloto}
 <div class="tr-btn-group"><button type="button" class="tr-btn tr-btn--primary" id="copiar">Copiar mensagem</button>${k.email?`<a class="tr-btn" id="mail" href="mailto:${esc(k.email)}?subject=${encodeURIComponent('Pergunta de um eleitor')}">Abrir no e-mail</a>`:''}<span class="tr-body-sm apoio" id="copiado" role="status"></span></div></section>
 <section class="pilha"><h2 class="tr-title-3">Como votou</h2><p class="suave">${vs.length} votações com voto registrado, de ${faixa(R.ini,R.fim)}.</p>
 ${vs.length?`<div class="ee-placar" role="img" aria-label="${tipos.map(t=>rot[t]+': '+g[t].length).join(', ')}">${tipos.map(t=>`<i class="${t}" style="width:${g[t].length/vs.length*100}%"></i>`).join('')}</div>`:''}
-${tipos.map(t=>`<details class="ee-placar-linha"><summary>${VI(t)}<span>${rot[t]}</span><b>${g[t].length}</b></summary>${g[t].length?`<ul>${g[t].map(v=>`<li><span class="ee-politico__data">${dt(v.d)}${v.t&&v.t!==v.f?' · '+esc(v.t):''}</span>${esc(curto(v.f,160))} <span class="apoio">(${v.r.toLowerCase()})</span></li>`).join('')}</ul>`:'<p class="suave" style="margin:0 0 var(--sp-300)">Nenhuma.</p>'}</details>`).join('')}</section>
+${tipos.map(t=>`<details class="ee-placar-linha"><summary>${VI(t)}<span>${rot[t]}</span><b>${g[t].length}</b></summary>${g[t].length?`<ul>${g[t].map(v=>`<li><span class="ee-politico__data">${dt(v.d)}${v.t&&v.t!==v.f?' · '+esc(v.t):''}</span>${esc(v.s?v.s.f:curto(v.f,160))} <span class="apoio">(${v.r.toLowerCase()})</span></li>`).join('')}</ul>`:'<p class="suave" style="margin:0 0 var(--sp-300)">Nenhuma.</p>'}</details>`).join('')}</section>
 ${ev.length?`<section class="pilha"><h2 class="tr-title-3">Audiências e comissões em 2026</h2><p class="suave">Só contam as comissões de que ${esc(p.n)} fazia parte na data. Esteve em ${foi(ev)} de ${ev.length} encontros.</p>
 ${ev.slice(0,5).map(e=>`<div class="tr-card">${linhaEv(p,e)}</div>`).join('')}
 ${ev.length>5?`<details class="ee-placar-linha"><summary><span>Ver os outros ${ev.length-5}</span></summary><div class="pilha">${ev.slice(5).map(e=>`<div class="tr-card">${linhaEv(p,e)}</div>`).join('')}</div></details>`:''}</section>`:''}
 <h2 class="tr-title-3">Histórico completo</h2>
-${vs.slice(0,n).map(v=>`<div class="tr-card">${linhaVoto(p,v)}</div>`).join('')||'<p class="suave">Nenhuma votação no período.</p>'}
-${vs.length>n?`<button type="button" class="tr-btn" style="align-self:flex-start" data-tudo="${p.id}">Ver as outras ${vs.length-n}</button>`:''}
+${vs.some(v=>v.pa)?filtros(PAUTAS.filter(k=>vs.some(v=>v.pa===k))):''}
+${hist.slice(0,n).map(v=>`<div class="tr-card">${linhaVoto(p,v)}</div>`).join('')||'<p class="suave">Nenhuma votação no período.</p>'}
+${hist.length>n?`<button type="button" class="tr-btn" style="align-self:flex-start" data-tudo="${p.id}">Ver as outras ${hist.length-n}</button>`:''}
 <p class="tr-body-sm apoio">Votações simbólicas não registram o voto de cada parlamentar e não aparecem aqui.</p></div></section>`};
 views.eleicao=function(){
 if(R)return `<section class="band"><div class="col"><p class="tr-body-sm apoio">Modo eleição</p><h1 class="tr-title-1">Fica ou troca? <span class="ee-grifo">Você decide.</span></h1><div class="tr-card tracejado"><p class="suave">Esta parte entra depois: as perguntas dependem das explicações revisadas de cada votação.</p></div></div></section>`;

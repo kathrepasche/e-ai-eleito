@@ -73,6 +73,11 @@ def get_json(url):
     resp.raise_for_status()
 
 
+# A Câmara registra a votação na proposta principal mesmo quando o que foi a voto é uma
+# proposta apensada a ela. Aqui ficam os casos já conferidos: (principal, desde quando, votada).
+APENSADAS_VOTADAS = [("PEC 287/2016", "2026-12-10", {"id": 2664325, "siglaTipo": "PEC", "numero": 26, "ano": 2026})]
+
+
 def contexto_camara(votacao):
     id_api = votacao["id"].removeprefix("camara-")
     detalhe = (get_json(f"{CAMARA}/votacoes/{id_api}") or {}).get("dados", {})
@@ -80,6 +85,9 @@ def contexto_camara(votacao):
     afetadas = detalhe.get("proposicoesAfetadas") or []
     if afetadas:
         p = afetadas[0]
+        for principal, desde, votada in APENSADAS_VOTADAS:
+            if principal == f"{p.get('siglaTipo')} {p.get('numero')}/{p.get('ano')}" and votacao["data"] >= desde:
+                p = votada
         ctx["projeto"] = f"{p.get('siglaTipo')} {p.get('numero')}/{p.get('ano')}"
         prop = (get_json(f"{CAMARA}/proposicoes/{p['id']}") or {}).get("dados", {})
         ctx["ementa_projeto"] = prop.get("ementa") or p.get("ementa")
