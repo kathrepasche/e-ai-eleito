@@ -188,7 +188,8 @@ const TE={audiencia_publica:'audiência pública',comissao:'reunião de comissã
 const evDe=(p,t)=>R?R.eventos.filter(e=>e.casa===p.c&&e.s[p.id]&&(!t||e.tipo===t)):[];
 const linhaEv=(p,e)=>{const s=e.s[p.id];return `<div class="ee-politico__item">${VI(s==='presente'?'sim':'falta')}<div><span class="ee-politico__data">${dt(e.d)}${e.com?' · '+esc(nomeCom(e.com)):''}</span><strong>${s==='presente'?'Esteve na':'Faltou à'}</strong> ${TE[e.tipo]}${s==='ausencia_justificada'?' <span class="apoio">(ausência justificada ou licença)</span>':''}${e.tema?`: ${esc(curto(e.tema,160))}`:'.'}<span class="ee-politico__data"><a class="tr-link" href="${esc(e.url)}">Fonte oficial</a></span></div></div>`};
 const nomeCom=t=>t.toLowerCase().replace(/(^|[\s.(-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()).replace(/ (Da|De|Do|Das|Dos|E|Com|À|A)(?= )/g,m=>m.toLowerCase());
-const avisoPiloto=R?`<div class="tr-msg"><span class="tr-msg__icon" aria-hidden="true">i</span><div><p class="tr-msg__title">Piloto com dados reais, ainda sem revisão</p><p>Votos e presenças de ${faixa(R.ini,R.fim)}, direto das fontes oficiais. ${VOT.some(v=>v.s)?'As explicações em linguagem simples foram escritas por IA e ainda esperam a revisão de uma pessoa. O texto oficial está em “Entender a votação”.':'Os textos são os originais: a versão em linguagem simples e a separação por pauta vêm depois.'}</p></div></div>`:'';
+const tudoRevisado=!!R&&VOT.every(v=>v.s&&v.s.rev);
+const avisoPiloto=R?`<div class="tr-msg"><span class="tr-msg__icon" aria-hidden="true">i</span><div><p class="tr-msg__title">Piloto com dados reais${tudoRevisado?'':', ainda sem revisão'}</p><p>Votos e presenças de ${faixa(R.ini,R.fim)}, direto das fontes oficiais. ${tudoRevisado?'As explicações em linguagem simples foram escritas por IA e revisadas por uma pessoa. O texto oficial está em “Entender a votação”.':VOT.some(v=>v.s)?'As explicações em linguagem simples foram escritas por IA e ainda esperam a revisão de uma pessoa. O texto oficial está em “Entender a votação”.':'Os textos são os originais: a versão em linguagem simples e a separação por pauta vêm depois.'}</p></div></div>`:'';
 const app=document.getElementById('app');
 document.getElementById('logoP').innerHTML=ICON(36,true);
 const fonte=casa=>casa==='dep'?'https://dadosabertos.camara.leg.br/':'https://www12.senado.leg.br/dados-abertos';
@@ -480,7 +481,7 @@ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){emI.setAttribute('aria-invalid','true
 if(!lg){er.textContent='Para receber o resumo, marque a concordância com o uso dos dados.';return}
 S.email=em;S.nome=document.getElementById('nome').value.trim();S.ok=true;S.passo=4;rerender();scrollTo(0,0)});
 addEventListener('hashchange',()=>{if(location.hash==='#cadastro'&&S.passo===4)S.passo=1;S.filtroP='todas';S.picker=null;S.verTudo=null;render();const c=S.irCobrar&&document.getElementById('cobrar');S.irCobrar=false;if(c)c.scrollIntoView();else scrollTo(0,0)});
-if(R){document.getElementById('rodFontes').textContent='Fontes: Câmara dos Deputados, Senado Federal, Assembleia Legislativa e Câmara Municipal de São Paulo.';document.getElementById('rodAviso').textContent='Piloto: dados oficiais ainda sem revisão. Nenhum e-mail é enviado. O exemplo da página inicial é fictício.'}
+if(R){document.getElementById('rodFontes').textContent='Fontes: Câmara dos Deputados, Senado Federal, Assembleia Legislativa e Câmara Municipal de São Paulo.';document.getElementById('rodAviso').textContent='Piloto: dados oficiais'+(tudoRevisado?'':' ainda sem revisão')+'. Nenhum e-mail é enviado. O exemplo da página inicial é fictício.'}
 render();
 }
 </script>
