@@ -100,6 +100,19 @@ def contexto_senado(votacao):
     return ctx
 
 
+def contexto_local(votacao):
+    """Câmara e Assembleia de São Paulo: a ementa oficial já vem do coletor."""
+    return {"projeto": votacao.get("materia"), "ementa_projeto": votacao.get("ementa")}
+
+
+CASAS = {
+    "camara": ("Câmara dos Deputados", contexto_camara),
+    "senado": ("Senado Federal", contexto_senado),
+    "cmsp": ("Câmara Municipal de São Paulo", contexto_local),
+    "alesp": ("Assembleia Legislativa do Estado de São Paulo", contexto_local),
+}
+
+
 def encurta(texto, limite=500):
     """Palavras-chave da Câmara podem ter milhares de caracteres."""
     if not texto or len(texto) <= limite:
@@ -114,7 +127,7 @@ def placar(votacao):
 
 def monta_entrada(votacao, contexto):
     """Texto enviado à IA: só dados oficiais, sem nomes nem partidos."""
-    casa = "Câmara dos Deputados" if votacao["casa"] == "camara" else "Senado Federal"
+    casa = CASAS[votacao["casa"]][0]
     dados = {
         "casa": casa,
         "data": votacao["data"],
@@ -218,7 +231,7 @@ def main():
 
     itens = []
     for v in votacoes:
-        contexto = contexto_camara(v) if v["casa"] == "camara" else contexto_senado(v)
+        contexto = CASAS[v["casa"]][1](v)
         entrada = monta_entrada(v, contexto)
         item = {
             "id": v["id"], "data": v["data"], "casa": v["casa"],

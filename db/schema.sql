@@ -48,8 +48,8 @@ create table if not exists cargos_ocultos (
 -- Conteúdo público (o mesmo para todos)
 create table if not exists votacoes (
   id text primary key,            -- ex.: camara-2440000-12
-  -- camara/senado: Congresso · cmsp: Câmara Municipal de São Paulo (outras câmaras e assembleias entram aqui)
-  casa text not null check (casa in ('camara', 'senado', 'cmsp')),
+  -- camara/senado: Congresso · cmsp: Câmara Municipal de São Paulo · alesp: Assembleia Legislativa de SP (outras câmaras e assembleias entram aqui)
+  casa text not null check (casa in ('camara', 'senado', 'cmsp', 'alesp')),
   data date not null,
   descricao_oficial text,
   frase_simples text,             -- escrita com IA e revisada por uma pessoa
@@ -71,6 +71,27 @@ create table if not exists votos (
   falta_detalhe text check (falta_detalhe in ('nao_compareceu', 'nao_votou', 'ausencia_justificada')),
   voto_oficial text,              -- texto original da Casa (ex.: "MIS", "P-NRV")
   primary key (votacao_id, politico_id)
+);
+
+-- Presença em audiências públicas, comissões e sessões (não depende de votação).
+create table if not exists eventos_presenca (
+  id text primary key,            -- ex.: cmsp-com58-AP-3-2026-2026-04-29
+  casa text not null check (casa in ('cmsp', 'alesp')),
+  tipo text not null check (tipo in ('audiencia_publica', 'comissao', 'plenario')),
+  comissao text,
+  titulo text not null,
+  tema text,                      -- texto oficial
+  data date not null,
+  fonte text not null,
+  fonte_pagina text
+);
+
+create table if not exists presencas (
+  evento_id text references eventos_presenca(id) on delete cascade,
+  politico_id text references politicos(id),
+  situacao text not null check (situacao in ('presente', 'ausente', 'ausencia_justificada', 'desconhecida')),
+  situacao_oficial text,          -- texto original da Casa
+  primary key (evento_id, politico_id)
 );
 
 create table if not exists decisoes_presidente (
@@ -99,9 +120,13 @@ alter table politicos enable row level security;
 alter table votacoes enable row level security;
 alter table votos enable row level security;
 alter table decisoes_presidente enable row level security;
+alter table eventos_presenca enable row level security;
+alter table presencas enable row level security;
 create policy "leitura_publica" on politicos for select using (true);
 create policy "leitura_publica" on votacoes for select using (revisado);
 create policy "leitura_publica" on votos for select using (true);
 create policy "leitura_publica" on decisoes_presidente for select using (true);
+create policy "leitura_publica" on eventos_presenca for select using (true);
+create policy "leitura_publica" on presencas for select using (true);
 
 -- Apagar a conta (LGPD): apagar o usuário em auth.users remove tudo em cascata.

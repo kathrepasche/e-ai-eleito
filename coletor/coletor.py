@@ -67,7 +67,7 @@ def get_json(url, params=None, tentativas=3):
     for i in range(tentativas):
         try:
             resp = requests.get(url, params=params, headers=HEADERS, timeout=30)
-        except requests.ConnectionError:
+        except (requests.ConnectionError, requests.Timeout):
             if i == tentativas - 1:
                 raise
             time.sleep(3 * (i + 1))  # queda passageira de conexão: tenta de novo
@@ -276,29 +276,41 @@ def main():
     ap = argparse.ArgumentParser(description="Coleta votações da semana")
     ap.add_argument("--inicio", required=True, help="AAAA-MM-DD")
     ap.add_argument("--fim", required=True, help="AAAA-MM-DD")
-    ap.add_argument("--casas", default="camara,senado,cmsp",
-                    help="Casas a coletar, separadas por vírgula: camara, senado, cmsp (Câmara de São Paulo)")
+    ap.add_argument("--casas", default="camara,senado,cmsp,alesp",
+                    help="Casas a coletar, separadas por vírgula: camara, senado, cmsp (Câmara de São Paulo), "
+                         "alesp (Assembleia de São Paulo)")
     args = ap.parse_args()
     casas = {c.strip() for c in args.casas.split(",")}
 
+    from alesp import coleta_alesp
     from camara_sp import coleta_camara_sp
-    coletores = {"camara": coleta_camara, "senado": coleta_senado, "cmsp": coleta_camara_sp}
-    votacoes = []
-    for casa in ("camara", "senado", "cmsp"):
-        if casa in casas:
-            votacoes += coletores[casa](args.inicio, args.fim)
+    from comissoes_sp import coleta_comissoes_sp
+    votacoes, presencas = [], []
+    if "camara" in casas:
+        votacoes += coleta_camara(args.inicio, args.fim)
+    if "senado" in casas:
+        votacoes += coleta_senado(args.inicio, args.fim)
+    if "cmsp" in casas:
+        votacoes += coleta_camara_sp(args.inicio, args.fim)
+        presencas += coleta_comissoes_sp(args.inicio, args.fim)
+    if "alesp" in casas:
+        v, p = coleta_alesp(args.inicio, args.fim)
+        votacoes += v
+        presencas += p
 
     resultado = {
         "periodo": {"inicio": args.inicio, "fim": args.fim},
         "coletado_em": date.today().isoformat(),
         "votacoes": votacoes,
+        # Audiências públicas, comissões e sessões, com a situação de cada político.
+        "presencas": presencas,
     }
     pasta = Path(__file__).parent / "saida"
     pasta.mkdir(exist_ok=True)
     arquivo = pasta / f"semana-{args.inicio}.json"
     arquivo.write_text(json.dumps(resultado, ensure_ascii=False, indent=2), encoding="utf-8")
     nominais = sum(1 for v in resultado["votacoes"] if v["nominal"])
-    print(f"{len(resultado['votacoes'])} votações ({nominais} nominais) salvas em {arquivo}")
+    print(f"{len(resultado['votacoes'])} votações ({nominais} nominais) e {len(presencas)} listas de presença salvas em {arquivo}")
 
 
 if __name__ == "__main__":

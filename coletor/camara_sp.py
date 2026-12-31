@@ -33,7 +33,7 @@ def _xml_do_dia(tipo, dia):
     for tentativa in range(3):
         try:
             resp = requests.get(url, headers=HEADERS, timeout=60)
-        except requests.ConnectionError:
+        except (requests.ConnectionError, requests.Timeout):
             if tentativa == 2:
                 raise
             time.sleep(3 * (tentativa + 1))  # queda passageira de conexão: tenta de novo
