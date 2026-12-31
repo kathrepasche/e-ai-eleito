@@ -123,7 +123,7 @@ def _votacao(v, dia, nome_sessao, presentes, url_votos):
         "descricao_oficial": f"{(v.get('Materia') or '').strip()}: {(v.get('Ementa') or '').strip()}",
         "materia": (v.get("Materia") or "").strip(),
         "ementa": (v.get("Ementa") or "").strip(),
-        "aprovada": True if resultado.startswith("aprovad") else False if resultado.startswith("rejeitad") else None,
+        "aprovada": True if resultado.startswith("aprovad") else False if resultado.startswith(("rejeitad", "reprovad")) else None,
         "nominal": nominal,
         # Em votação simbólica a Câmara às vezes registra quem pediu para constar voto contrário.
         "votos_contrarios_declarados": [c.get("Partido_Vereador") for c in v.iter("VotoContrario")],

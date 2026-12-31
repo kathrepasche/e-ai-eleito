@@ -20,7 +20,7 @@ import json
 import sys
 import time
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import requests
@@ -94,11 +94,28 @@ def contexto_camara(votacao):
         ctx["ementa_projeto"] = prop.get("ementa") or p.get("ementa")
         ctx["ementa_detalhada"] = prop.get("ementaDetalhada") or None
         ctx["palavras_chave"] = encurta(prop.get("keywords")) or None
+        # "Aprovado o Requerimento" não diz qual era o pedido; a tramitação do projeto diz.
+        if afetadas and "requerimento" in (votacao.get("descricao_oficial") or "").lower():
+            ctx["pedido"] = pedido_votado(afetadas[0]["id"], votacao)
     objetos = detalhe.get("objetosPossiveis") or []
     if objetos:
         o = objetos[0]
         ctx["item_votado"] = f"{o.get('siglaTipo')}: {o.get('ementa')}"
     return ctx
+
+
+def pedido_votado(id_proposicao, votacao):
+    """Despacho que descreve o requerimento, logo antes do resultado na tramitação em plenário."""
+    dia = date.fromisoformat(votacao["data"])
+    url = f"{CAMARA}/proposicoes/{id_proposicao}/tramitacoes?dataInicio={dia - timedelta(days=1)}&dataFim={dia + timedelta(days=1)}"
+    ultimo = None
+    for t in (get_json(url) or {}).get("dados", []):
+        despacho = " ".join((t.get("despacho") or "").split())
+        if despacho.startswith("Votação do Requerimento"):
+            ultimo = despacho
+        elif despacho == " ".join(votacao["descricao_oficial"].split()):
+            return ultimo
+    return None
 
 
 def contexto_senado(votacao):
