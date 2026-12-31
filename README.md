@@ -35,6 +35,8 @@ O resultado vai para `coletor/saida/semana-AAAA-MM-DD.json`.
 
 ## Como gerar os textos em linguagem simples
 
+Para ver o protótipo com os dados reais de São Paulo, rode `python coletor/exporta_site.py coletor/saida/semana-AAAA-MM-DD.json` e abra `site/index.html?dados=sp`.
+
 Depois de rodar o coletor:
 
 ```bash

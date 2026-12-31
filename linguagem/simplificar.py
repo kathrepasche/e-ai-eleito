@@ -58,7 +58,13 @@ ROTULO_VOTO = {"sim": "Sim", "nao": "Não", "abst": "Abstenção", "obstrucao": 
 
 def get_json(url):
     for i in range(3):
-        resp = requests.get(url, headers=HEADERS, timeout=30)
+        try:
+            resp = requests.get(url, headers=HEADERS, timeout=30)
+        except (requests.ConnectionError, requests.Timeout):
+            if i == 2:
+                raise
+            time.sleep(3 * (i + 1))  # queda passageira de conexão: tenta de novo
+            continue
         if resp.status_code == 200:
             return resp.json()
         if resp.status_code == 404:
