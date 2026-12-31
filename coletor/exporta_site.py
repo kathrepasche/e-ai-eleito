@@ -69,7 +69,7 @@ def texto_simples(item):
     """Explicação em linguagem simples. Sem informação suficiente, os argumentos não vão para o site."""
     t = item["textos"]
     ok = t["informacao_suficiente"]
-    return {"f": t["frase_simples"], "m": t["o_que_muda"], "a": t["a_favor_diz"] if ok else "", "c": t["contra_diz"] if ok else "",
+    return {"f": t["frase_simples"], "h": t.get("como_era_antes", ""), "m": t["o_que_muda"], "a": t["a_favor_diz"] if ok else "", "c": t["contra_diz"] if ok else "",
             "ok": ok, "rev": item["revisado"]}
 
 

@@ -37,6 +37,7 @@ ESQUEMA = {
     "type": "object",
     "properties": {
         "frase_simples": {"type": "string"},
+        "como_era_antes": {"type": "string"},
         "o_que_muda": {"type": "string"},
         "a_favor_diz": {"type": "string"},
         "contra_diz": {"type": "string"},
@@ -45,7 +46,7 @@ ESQUEMA = {
         "observacao_revisor": {"type": "string"},
     },
     "required": [
-        "frase_simples", "o_que_muda", "a_favor_diz", "contra_diz",
+        "frase_simples", "como_era_antes", "o_que_muda", "a_favor_diz", "contra_diz",
         "tipo_votacao", "informacao_suficiente", "observacao_revisor",
     ],
     "additionalProperties": False,
@@ -213,6 +214,8 @@ def planilha_revisao(itens, periodo):
             f"- **Tipo:** {t.get('tipo_votacao')}",
             "",
             f"**Frase:** {t.get('frase_simples')}",
+            "",
+            f"**Como era até esta votação:** {t.get('como_era_antes')}",
             "",
             f"**O que muda:** {t.get('o_que_muda')}",
             "",

@@ -53,6 +53,7 @@ create table if not exists votacoes (
   data date not null,
   descricao_oficial text,
   frase_simples text,             -- escrita com IA e revisada por uma pessoa
+  como_era_antes text,
   o_que_muda text,
   a_favor_diz text,
   contra_diz text,
