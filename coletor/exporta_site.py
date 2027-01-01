@@ -27,8 +27,10 @@ from simplificar import CASAS  # noqa: E402
 CARGO = {"camara": "dep", "senado": "sen", "cmsp": "ver", "alesp": "est"}
 PAGINA_VEREADORES = "https://www.saopaulo.sp.leg.br/vereadores/"
 PAGINA_DEPUTADOS = "https://www.al.sp.gov.br/deputado/lista/"
-INSTITUICOES = [
-    {"id": "pf", "n": "Prefeitura de São Paulo", "c": "pref", "p": ""},
+# Quem governa: nome de quem está no cargo, conferido em fonte oficial. Reconferir
+# a cada posse, licença ou renúncia. Prefeito: notícias da Câmara Municipal de dez/2026.
+EXECUTIVO = [
+    {"id": "pf", "n": "Ricardo Nunes", "c": "pref", "p": "MDB", "pag": "https://prefeitura.sp.gov.br/"},
     {"id": "gv", "n": "Governo de São Paulo", "c": "gov", "p": ""},
     {"id": "pr", "n": "Presidência da República", "c": "pres", "p": ""},
 ]
@@ -121,7 +123,7 @@ def main():
     dados = {
         # fim = última votação, e não a última coleta: no recesso, o Tô de olho mostraria uma semana vazia.
         "ini": min(p["inicio"] for p in periodos), "fim": max((v["d"] for v in vot), default=max(p["fim"] for p in periodos)), "gerado": date.today().isoformat(),
-        "politicos": INSTITUICOES + politicos,
+        "politicos": EXECUTIVO + politicos,
         "votacoes": sorted(vot, key=lambda v: (v["d"], v["id"]), reverse=True),
         "eventos": sorted(eventos, key=lambda e: (e["d"], e["id"]), reverse=True),
     }
