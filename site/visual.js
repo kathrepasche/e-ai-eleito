@@ -126,7 +126,7 @@ const gente=(x,y,c,e=1)=>`<g transform="translate(${x} ${y}) scale(${e})">${o(0,
 const mini=(k,x,y,s,c)=>`<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 -960 960 960"><path d="${ICO[k]}" class="il-${c}"/></svg>`;
 const balao=(x,y,w,h,c='m')=>p(`M${x+9} ${y}h${w-18}a9 9 0 0 1 9 9v${h-18}a9 9 0 0 1-9 9h-${w-32}l-11 11v-11h-3a9 9 0 0 1-9-9v-${h-18}a9 9 0 0 1 9-9z`,c);
 const aberto=(x,y)=>p(`M${x-17} ${y}q17-22 34 0q-17 22-34 0z`,'p')+p(`M${x-17} ${y}q17-22 34 0q-17 22-34 0z`,'l')+o(x,y,7,'k')+o(x+2.5,y-2.5,2,'p');
-/* Mascote: o balão amarelo da marca com olhos. Não é uma urna de propósito: o TSE tem o mascote oficial dele (Pilili, uma urna, 2026).
+/* Zoinho, o mascote: o balão amarelo da marca com olhos. Não é uma urna de propósito: o TSE tem o mascote oficial dele (Pilili, uma urna, 2026).
    Poses: ola, pensa, aponta, perdido. */
 const olhos=(dx,dy)=>[78,118].map(x=>`<ellipse cx="${x}" cy="62" rx="16" ry="18" class="il-w"/>`+o(x+dx,62+dy,8.5,'bk')+o(x+dx+3,59+dy,2.6,'w')).join('');
 const corpo=p('M40 20h116a18 18 0 0 1 18 18v58a18 18 0 0 1-18 18H92l-26 24v-24H40a18 18 0 0 1-18-18V38a18 18 0 0 1 18-18z','m');

@@ -533,7 +533,7 @@ ${ev.length?`<section class="pilha"><div><h2 class="tr-title-3">Audiências e co
 <div class="tr-card lista">${ev.slice(0,3).map(e=>linhaEv(p,e)).join('')}
 ${ev.length>3?`<details class="entender"><summary>Ver os outros ${ev.length-3}</summary><div class="lista">${ev.slice(3).map(e=>linhaEv(p,e)).join('')}</div></details>`:''}</div></section>`:''}`,
 cobrar(p.n,contatos([['email','E-mail do gabinete',k.email&&esc(k.email).replace('@','<wbr>@')],['pagina','Página oficial',`<a class="tr-link" href="${esc(k.pag)}">${p.c==='ver'?'Lista de vereadores':p.c==='est'?'Lista de deputados':'Ver contatos'}</a>`]]),msgPadrao(p),k.email))};
-/* Mascote: conversa guiada. S.dl = lugar, S.dp = problema, S.dq = busca. Nada sai do aparelho. */
+/* Zoinho, o mascote: conversa guiada. S.dl = lugar, S.dp = problema, S.dq = busca. Nada sai do aparelho. */
 const limpo=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const ITENS=DUVIDAS.flatMap(l=>l.itens.map(i=>({...i,lugar:l})));
 const GOV={pref:['A prefeitura','prefeito',['ver','os vereadores']],gov:['O governo do estado','governador',['est','os deputados estaduais']],pres:['O governo federal','presidente',['dep','os deputados federais, os senadores']]};
@@ -558,7 +558,7 @@ return ajudaFala('aponta',titulo,`<p><strong>${item.t}.</strong> ${item.x}</p>
 <p class="feito__pe">${`<a class="tr-link" href="${item.lei[1]}">${I('fora','ee-ico--sm')}Fonte oficial: ${item.lei[0]}</a>`}</p>
 <div class="tr-btn-group">${volta('Outra dúvida','data-dz="1"')}</div>`)}
 if(lugar)return ajudaFala('pensa',`${lugar.t}. O que está acontecendo?`,`<div class="ajuda__lista">${lugar.itens.map(opcao).join('')}</div><div>${volta(`${I('voltar')}Voltar`,'data-dz="1"')}</div>`);
-return ajudaFala('ola','Viu um problema? Eu digo de quem é.',`<div class="tr-field"><label class="tr-label" for="duvida">Conte em poucas palavras</label><input class="tr-input" id="duvida" type="search" autocomplete="off" value="${esc(S.dq||'')}" placeholder="Ex.: buraco, creche, hospital"></div>
+return ajudaFala('ola','Oi, eu sou o Zoinho. Viu um problema? Eu digo de quem é.',`<div class="tr-field"><label class="tr-label" for="duvida">Conte em poucas palavras</label><input class="tr-input" id="duvida" type="search" autocomplete="off" value="${esc(S.dq||'')}" placeholder="Ex.: buraco, creche, hospital"></div>
 <div class="ajuda__fala" id="ajudaMeio">${ajudaMeio()}</div>`)}
 const mostraAjuda=()=>{const a=document.getElementById('ajuda');a.innerHTML=ajuda();a.querySelector('h2').focus({preventScroll:true});if(a.getBoundingClientRect().top<0)a.scrollIntoView()};
 views.eleicao=function(){

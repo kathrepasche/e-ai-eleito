@@ -1,4 +1,4 @@
-/* "De quem é esse problema?": perguntas e respostas do mascote na página Cargos.
+/* "De quem é esse problema?": perguntas e respostas do Zoinho, o mascote, na página Cargos.
    Sem IA e sem envio de dados: a pessoa escolhe ou digita, e a resposta sai desta lista.
    Cada resposta tem base numa lei (texto lido em legis.senado.leg.br em 01/01/2027) e precisa de revisão humana antes de ir ao ar.
    quem: 'pref' | 'gov' | 'pres'. Quando depende, use `casos`: [como reconhecer, quem]. Vários responsáveis ao mesmo tempo: `todos: true`.

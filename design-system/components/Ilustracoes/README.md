@@ -19,7 +19,7 @@ As ilustrações dão respiro e fazem o trabalho de uma frase: que cargo é este
 
 No Congresso, a cúpula amarela mostra a casa: voltada para baixo é o Senado; voltada para cima, a Câmara.
 
-## Mascote
+## Mascote: Zoinho
 
 O balão amarelo da marca com olhos. Tira dúvidas na página Cargos e espia nos vazios. Use `mascote(pose)`: `ola` (convite), `pensa` (pergunta), `aponta` (resposta), `perdido` (não sabe).
 
