@@ -63,14 +63,15 @@ a.tr-btn{text-decoration:none}
 .tr-tabs{overflow-x:auto}.tr-tab{flex:none}
 .igual{background:var(--t-brand-subtle)}
 .igual small{display:block;font:600 13px/18px var(--font-sans);color:var(--t-brand)}
-.ee-cargos{padding-inline:max(5vw,var(--sp-400))}
 .cargo-sec{display:flex;flex-direction:column;gap:var(--sp-400);scroll-margin-top:72px}
 .cargo-topo{display:flex;align-items:center;gap:var(--sp-300);flex-wrap:wrap;min-height:60px}
 .cargo-topo .ee-predio{width:80px;flex:none}
 .cargo-topo h2{flex:1 1 140px}
 .cargo-topo h2 .tr-body-sm{display:block;font-family:var(--font-sans);font-weight:400}
-.cargos-grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-1000) var(--sp-600);align-items:start}
-.cargos-grade .larga{grid-column:1/-1}
+.cargo-sec>.pilha,.cargo-sec>.vazio,.cargo-sec>.tr-card{max-width:720px}
+.abas-cargo{position:sticky;top:0;z-index:var(--z-1);background:var(--t-bg);gap:0;scrollbar-width:none}
+.abas-cargo .tr-tab{height:auto;min-height:60px;padding-block:var(--sp-200);display:grid;gap:var(--sp-50);justify-items:start;text-align:left;font-size:15px}
+.abas-cargo small{font:400 13px/16px var(--font-sans);color:var(--t-fg-3)}
 .vazio{display:flex;align-items:center;gap:var(--sp-500);padding:var(--sp-400);border:var(--stroke-thin) dashed var(--t-border);border-radius:var(--r-lg)}
 .vazio .ee-ilustra{width:112px;flex:none}
 .vazio>div{display:grid;gap:var(--sp-200);justify-items:start}
@@ -187,7 +188,7 @@ a.tr-btn{text-decoration:none}
 .lote{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-300)}
 .tr-avatar.avatar-grande{width:64px;height:64px;font-size:20px}
 .rodape{padding:var(--sp-800) max(5vw,var(--sp-400));border-top:var(--stroke-thin) solid var(--t-border-subtle);color:var(--t-fg-2)}
-@media(max-width:900px){.perfil,.cargos-grade,.duvidas{grid-template-columns:minmax(0,1fr)}.perfil__lado{position:static;order:1}.perfil__principal{display:contents}.perfil__principal>*{order:2}.perfil__principal>.numeros,.perfil__principal>.como{order:0}.duvidas{gap:var(--sp-500)}.duvidas .ee-ilustra{max-width:180px}.regras{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.perfil,.duvidas{grid-template-columns:minmax(0,1fr)}.perfil__lado{position:static;order:1}.perfil__principal{display:contents}.perfil__principal>*{order:2}.perfil__principal>.numeros,.perfil__principal>.como{order:0}.duvidas{gap:var(--sp-500)}.duvidas .ee-ilustra{max-width:180px}.regras{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.pic{min-height:330px}.passos,.grade2{grid-template-columns:minmax(0,1fr)}.passo{grid-template-columns:120px minmax(0,1fr);column-gap:var(--sp-400);align-items:center}.passo .ee-ilustra{grid-row:1/3;margin:0}.passo h3{align-self:end}.passo p{align-self:start}}
 @media(max-width:600px){.regras{grid-template-columns:minmax(0,1fr)}.numeros .tr-card{padding:var(--sp-300)}.numeros b{font-size:22px;line-height:28px}
 .capa{grid-template-columns:minmax(0,1fr)}.capa .ee-ilustra{max-width:180px}
@@ -484,20 +485,26 @@ ${verLote(achou,c,p=>`<div class="pessoa">${avatar(p)}<div style="flex:1"><p cla
 const sugestao=()=>{const p=pol('pr');return `<div class="tr-card tracejado"><span class="tr-badge tr-badge--brand" style="justify-self:start">Sugestão para você</span><div class="pessoa">${avatar(p)}<div style="flex:1"><p class="nome">${p.n}</p><p class="tr-body-sm apoio">${meta(p)}</p></div></div><p class="suave">Sanções, vetos e medidas provisórias sobre as suas pautas, ligados ao que seus políticos votaram.${R?' Esses dados ainda não chegaram.':''}</p><div class="tr-btn-group"><button type="button" class="tr-btn tr-btn--primary" data-seg="pr">Ficar de olho</button><button type="button" class="tr-btn tr-btn--subtle" data-ocultar="pres">Agora não, ocultar cargo</button></div></div>`};
 const sec=([c,t,ok])=>{const seg=S.seg.map(pol).filter(p=>p.c===c);
 const abre=(t,cls='')=>`<button type="button" class="tr-btn ${cls}" data-pick="${c}">${I('mais')}${t}</button>`;
-return `<section class="cargo-sec${seg.length>1||S.picker===c?' larga':''}" id="sec-${c}">
+return `<section class="cargo-sec" id="sec-${c}" role="tabpanel" aria-labelledby="aba-${c}">
 <div class="cargo-topo">${ilustra(c)}<h2 class="tr-title-3">${t} <span class="tr-body-sm apoio">${seg.length?'de olho em '+seg.length:'ninguém no seu radar ainda'}</span></h2>
-${c==='pres'?`<button type="button" class="tr-btn tr-btn--subtle" data-ocultar="pres">Ocultar cargo</button>`:!seg.length||c==='pref'||c==='gov'||S.picker===c?'':abre('Ficar de olho em mais um')}</div>
+${c==='pres'&&seg.length?`<button type="button" class="tr-btn tr-btn--subtle" data-ocultar="pres">Ocultar cargo</button>`:!seg.length||c==='pref'||c==='gov'||S.picker===c?'':abre('Ficar de olho em mais um')}</div>
 ${S.picker===c?picker(c):''}
 ${seg.length?`<div class="${seg.length>1?'grade2':'pilha'}">${seg.map(card).join('')}</div>`
 :c==='pres'?sugestao():S.picker===c?'':`<div class="vazio">${ilustra('espia')}<div><p class="suave">Por aqui, nenhum ${({pref:'prefeito',ver:'vereador',gov:'governador',est:'deputado estadual',sen:'senador',dep:'deputado federal'})[c]} sabe que você está de olho. Ainda.</p>${abre('Ficar de olho em alguém')}</div></div>`}
 </section>`};
 const vis=secoes.filter(([c])=>!S.ocultos.includes(c));
-return `<nav class="ee-cargos" aria-label="Cargos">${vis.map(([c,t,ok])=>`<button type="button" data-ir="${c}" ${S.irAtual===c?'aria-current="true"':''}>${t}${ok?` <span class="ee-cargos__n">${S.seg.map(pol).filter(p=>p.c===c).length}</span>`:''}</button>`).join('')}</nav>
-<section class="band" style="padding-top:var(--sp-500)"><div class="wrap pilha" style="gap:var(--sp-800)">
-${avisoPiloto}
-<div class="pilha"><p class="tr-body-sm apoio">Fique de olho nessa semana · ${faixa(SEM_INI,SEM_FIM)}</p><h1 class="tr-title-1">Tô de olho em <span class="ee-grifo">${S.seg.length} polític${S.seg.length===1?'o':'os'}</span></h1>${S.uf?'':'<p class="suave"><a class="tr-link" href="#cadastro" data-ed="1">Escolha seu estado</a> para ver os políticos de lá.</p>'}${R?`<p class="suave">As votações mais novas entram aqui depois de revisadas por uma pessoa.</p>`:''}
+/* Um cargo por vez (pedido da Kathleen, 01/01/2027). A aba diz quantas faltas houve na semana, para nenhuma ficar escondida. */
+const de=c=>S.seg.map(pol).filter(p=>p.c===c),naSem=v=>v.d>=SEM_INI&&v.d<=SEM_FIM;
+const faltasDe=c=>de(c).reduce((t,p)=>t+nFaltas(p,R?votDe(p).filter(naSem):VOT.filter(v=>v.casa===c&&naSem(v)&&minhas().includes(v.pa))),0);
+const resumoAba=c=>{const n=de(c).length;if(!n)return 'ninguém ainda';if(c==='pres'||LOCAL.includes(c))return n===1?'1 nome':`${n} nomes`;const f=faltasDe(c);return `${f} falta${f===1?'':'s'}`};
+/* Sem escolha da pessoa, abre no primeiro cargo que já tem votos para mostrar. */
+const atual=vis.find(([c])=>c===S.irAtual)||vis.find(([c])=>de(c).length&&!LOCAL.includes(c))||vis.find(([c])=>de(c).length)||vis[0];
+return `<section class="band" style="padding-top:var(--sp-600)"><div class="wrap pilha" style="gap:var(--sp-600)">
+<div class="pilha"><p class="tr-body-sm apoio">Fique de olho nessa semana · ${faixa(SEM_INI,SEM_FIM)}</p><h1 class="tr-title-1">Tô de olho em <span class="ee-grifo">${S.seg.length} polític${S.seg.length===1?'o':'os'}</span></h1>${S.uf?'':'<p class="suave"><a class="tr-link" href="#cadastro" data-ed="1">Escolha seu estado</a> para ver os políticos de lá.</p>'}
 <div class="minhas" aria-label="Suas pautas">${S.todas?`<span>${I('pautas')}Todas as pautas</span>`:S.pautas.map(x=>`<span>${comIco(x)}</span>`).join('')}<a class="tr-btn tr-btn--subtle tr-btn--sm" href="#preferencias">${I('ajustes')}Mudar</a></div></div>
-<div class="cargos-grade">${vis.map(sec).join('')}</div>
+<div class="tr-tabs abas-cargo" role="tablist" aria-label="Cargos">${vis.map(([c,t])=>`<button type="button" class="tr-tab" role="tab" id="aba-${c}" data-ir="${c}" aria-controls="sec-${c}" aria-selected="${c===atual[0]}" tabindex="${c===atual[0]?0:-1}">${t}<small>${resumoAba(c)}</small></button>`).join('')}</div>
+${sec(atual)}
+<div class="pilha">${R?'<p class="suave">As votações mais novas entram aqui depois de revisadas por uma pessoa.</p>':''}${avisoPiloto}</div>
 ${S.ocultos.length?`<p class="tr-body-sm apoio">Cargo oculto: ${S.ocultos.map(c=>secoes.find(x=>x[0]===c)[1]).join(', ')} · <button type="button" class="tr-btn tr-btn--subtle tr-btn--sm" data-mostrar="1">Mostrar de novo</button></p>`:''}
 </div></section>`},
 
@@ -687,12 +694,15 @@ function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 if(R){delete views.eleicao;delete views.entrar;document.querySelector('.tr-header__nav [data-v=eleicao]').remove()}
 function render(){const nc=document.getElementById('navConta'),pref=S.ok||R;nc.querySelector('span').textContent=pref?'Preferências':'Entrar';nc.href=pref?'#preferencias':'#entrar';nc.dataset.v=pref?'preferencias':'entrar';const h=(location.hash||'#inicio').slice(1);let v=h.startsWith('perfil-')?'perfil':(views[h]?h:'inicio');
 app.innerHTML=v==='perfil'?views.perfil(h.slice(7)):views[v]();
+const aba=app.querySelector('.abas-cargo [aria-selected=true]');if(aba)aba.parentNode.scrollLeft=aba.offsetLeft-aba.parentNode.offsetLeft-40;
 document.querySelectorAll('.tr-header__nav a').forEach(a=>{const on=a.dataset.v===v||(v==='perfil'&&a.dataset.v==='semana');if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
 const rerender=()=>{render();salva()};
+const trocaAba=c=>{S.irAtual=c;S.picker=null;LISTA.n={};render();const b=document.getElementById('aba-'+c),y=b.parentNode.parentNode.querySelector('.cargo-sec').getBoundingClientRect().top;b.focus({preventScroll:true});if(y<0)scrollBy(0,y-b.parentNode.offsetHeight-16)};
 /* Troca de etapa: volta ao topo e leva o leitor de tela para o título novo. */
 const mudaEtapa=()=>{LISTA.q={};LISTA.n={};rerender();scrollTo(0,0);const h=app.querySelector('h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}};
 
 app.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;
+const sc=t.closest('.cargo-sec');if(sc)S.irAtual=sc.id.slice(4);
 if(t.dataset.seg){const id=t.dataset.seg;S.seg=S.seg.includes(id)?S.seg.filter(x=>x!==id):[...S.seg,id];rerender();const b=document.querySelector(`[data-seg="${id}"]`);if(b)b.focus({preventScroll:true})}
 else if(t.dataset.lote){const c=t.dataset.lote,antes=[...t.closest('.grupo,.picker').querySelectorAll('[data-seg]')].length;LISTA.n[c]=(LISTA.n[c]||LOTE)+LOTE;const a=t.closest('.grupo')?`.grupo[data-gr="${c}"]`:'.picker';render();const b=document.querySelectorAll(a+' [data-seg]')[antes];if(b)b.focus({preventScroll:true})}
 else if(t.dataset.pa){const p=t.dataset.pa;if(S.todas){S.todas=false;S.pautas=[p]}else if(S.pautas.includes(p))S.pautas=S.pautas.filter(x=>x!==p);else if(S.pautas.length<5)S.pautas=[...S.pautas,p];rerender()}
@@ -719,7 +729,7 @@ else if(t.dataset.ocultar){S.ocultos=[...new Set([...S.ocultos,t.dataset.ocultar
 else if(t.dataset.mostrar){S.ocultos=[];rerender()}
 else if(t.dataset.unf){S.seg=S.seg.filter(x=>x!==t.dataset.unf);rerender()}
 else if(t.dataset.pick!==undefined){S.picker=t.dataset.pick||null;S.buscaC='';LISTA.n={};render();const i=document.querySelector('.buscaC');if(i)i.focus()}
-else if(t.dataset.ir){S.irAtual=t.dataset.ir;document.querySelectorAll('.ee-cargos button').forEach(b=>b.toggleAttribute('aria-current',b===t));if(t.hasAttribute('aria-current'))t.setAttribute('aria-current','true');const el=document.getElementById('sec-'+t.dataset.ir);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+else if(t.dataset.ir)trocaAba(t.dataset.ir)
 else if(t.id==='sair'){S={...S,seg:[],email:'',nome:'',ok:false,uf:R?'SP':'',pautas:['Saúde','Educação','Segurança'],todas:false,ocultos:[],zl:null,passo:1,et:0};try{localStorage.removeItem(CHAVE)}catch(err){}location.hash='#inicio'}
 else if(t.id==='apagar'){document.getElementById('apagarMsg').textContent='Na versão real, isto apaga sua conta e seus dados dos nossos servidores, como prevê a LGPD. Aqui no protótipo, use “Sair deste aparelho”.'}
 else if(t.id==='copiar'){const m=document.getElementById('msg').value,o=document.getElementById('copiado');try{navigator.clipboard.writeText(m).then(()=>o.textContent='Mensagem copiada. Cole no e-mail ou na rede social.',()=>o.textContent='Não deu para copiar. Selecione o texto e copie.')}catch(err){o.textContent='Não deu para copiar. Selecione o texto e copie.'}}
@@ -733,7 +743,7 @@ if(e.target.id==='zcid'&&combo.ul().hidden)combo.abre(true);const li=e.target.cl
 app.addEventListener('mousedown',e=>{if(e.target.closest('#zlista,#fOnde button'))e.preventDefault()});
 app.addEventListener('focusin',e=>{if(e.target.id==='zcid'){e.target.select();combo.abre(true)}});
 app.addEventListener('focusout',e=>{if(e.target.id==='zcid')combo.fecha()});
-app.addEventListener('keydown',e=>{const t=e.target;if(t.id==='zcid'){if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();combo.move(e.key==='ArrowDown'?1:-1);return}if(e.key==='Escape'){combo.fecha();return}
+app.addEventListener('keydown',e=>{const t=e.target;if(t.dataset.ir&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();const l=[...t.parentNode.children],n=l.length;trocaAba(l[(l.indexOf(t)+(e.key==='ArrowRight'?1:n-1))%n].dataset.ir);return}if(t.id==='zcid'){if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();combo.move(e.key==='ArrowDown'?1:-1);return}if(e.key==='Escape'){combo.fecha();return}
 if(e.key==='Enter'&&!combo.ul().hidden){const o=combo.ul().querySelectorAll('[role=option]'),a=combo.ativa()||(o.length===1&&o[0]);if(a){e.preventDefault();combo.escolhe(a);return}}}
 if(e.key==='Enter'&&t.matches('form input:not([type=checkbox])')){e.preventDefault();envia(t.form)}});
 app.addEventListener('submit',e=>{e.preventDefault();

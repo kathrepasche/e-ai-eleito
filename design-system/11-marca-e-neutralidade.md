@@ -29,7 +29,7 @@ Esta seção reúne as decisões próprias do E aí, Eleito?. Ela prevalece sobr
 ## Páginas principais
 
 - **Início**: faixa grafite (`.tr-inverse`) com "Na urna aparece FIM. Pra gente, é só o começo."
-- **Tô de olho**: barra de cargos fixa (`.ee-cargos`), uma seção por cargo, cards de político (`.ee-politico`).
+- **Tô de olho**: abas de cargo fixas (`.tr-tabs`), um cargo por vez, cards de político (`.ee-politico`).
 - **Perfil do político**: panorama, placar de votos (`.ee-placar`), histórico filtrável por pauta, área de cobrança (`.ee-cobrar`).
 - **Cargos**: o que cada cargo faz e o que não é com ele.
 - **Modo eleição "Fica ou troca?"**: balanço do mandato, formulário com explicação da proposta (`.ee-proposta`) e comparativo em tabela (`.tr-table`).
