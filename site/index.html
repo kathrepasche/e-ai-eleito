@@ -89,8 +89,13 @@ a.tr-btn{text-decoration:none}
 .feito__pe a{display:inline-flex;align-items:center;gap:var(--sp-100);min-height:24px}
 .feito+.feito,.lista>.feito+.feito{border-top:var(--stroke-thin) solid var(--t-border-subtle);padding-top:var(--sp-300)}
 .grade2>.ee-politico{align-content:start}
-/* Nome à esquerda e ações na mesma reta, à direita; sem espaço, as ações descem para a linha de baixo. */
-.topo-card{flex-wrap:wrap}.topo__nome{flex:1 1 170px;min-width:0}.topo__acoes{display:flex;align-items:center;gap:var(--sp-100);margin-left:auto}
+/* Nome à esquerda e o botão de opções na mesma reta, à direita. */
+.topo__nome{flex:1;min-width:0}
+.menu-card{position:relative;flex:none;align-self:flex-start;margin-right:calc(-1*var(--sp-200))}
+.menu-card>.tr-btn{width:var(--c-touch);height:var(--c-touch)}.menu-card>.tr-btn[aria-expanded="true"]{background:var(--t-surface-2)}
+.menu-card .tr-menu{position:absolute;top:100%;right:0;z-index:var(--z-1);width:220px;scroll-margin-block:72px}.menu-card .tr-menu[hidden]{display:none}
+.menu-card [role="menuitem"]{display:flex;align-items:center;justify-content:flex-start;gap:var(--sp-300);width:100%;height:auto;min-height:var(--c-touch);padding:0 var(--sp-300);border-radius:var(--r-md);color:var(--t-fg-1);font:400 16px/24px var(--font-sans);text-decoration:none}
+.menu-card [role="menuitem"]:hover,.menu-card [role="menuitem"]:focus-visible{background:var(--t-surface-2)}.menu-card [role="menuitem"]:focus-visible{outline-offset:-2px}
 .lista{display:grid;gap:var(--sp-300)}
 .bolinhas{display:flex;flex-wrap:wrap;gap:var(--sp-100)}
 .ee-politico h4{margin:0}.ee-politico .numeros{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.ee-politico .numeros .tr-card,.ee-politico .placar-linhas{background:var(--t-surface-1)}
@@ -197,7 +202,7 @@ a.tr-btn{text-decoration:none}
 .ajuda{grid-template-columns:minmax(0,1fr);padding:var(--sp-400);gap:var(--sp-300)}.ajuda .ee-mascote{max-width:112px}.ajuda__quem .tr-card{grid-template-columns:88px minmax(0,1fr);align-items:center}.ajuda__quem .tr-card>.tr-btn{grid-column:1/-1}.ajuda__lista{grid-template-columns:minmax(0,1fr)}.ajuda__lugares .ajuda__op{min-height:88px}.ajuda__lugares{grid-template-columns:repeat(2,minmax(0,1fr))}
 .feito .explica{margin-left:-52px}.vazio .tr-btn{padding-inline:var(--sp-300);white-space:nowrap}
 .breve .ee-ilustra{width:68px}.vazio{gap:var(--sp-400)}.vazio .ee-ilustra{width:80px}
-.topo__acoes .tr-btn{height:var(--c-h-md)}.ee-politico__acoes{gap:var(--sp-100)}.ee-politico__acoes .tr-btn{padding-inline:var(--sp-300)}.ee-politico__acoes .tr-btn--subtle{padding-inline:var(--sp-150);gap:var(--sp-100)}
+.ee-politico__acoes{gap:var(--sp-100)}.ee-politico__acoes .tr-btn{padding-inline:var(--sp-300)}.ee-politico__acoes .tr-btn--subtle{padding-inline:var(--sp-150);gap:var(--sp-100)}
 .pautas-grade{grid-template-columns:repeat(2,minmax(0,1fr))}
 .filtros{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*var(--sp-400));padding:var(--sp-100) var(--sp-400)}.filtros .ee-pauta{flex:none}
 .grupo .pessoa,.picker .pessoa{flex-wrap:wrap}
@@ -450,13 +455,13 @@ return `<section class="band"><div class="col"><ol class="tr-steps etapas" aria-
 
 semana(){
 const secoes=[['pref','Prefeito',true],['ver','Vereadores',true],['gov','Governador',true],['est','Deputados estaduais',true],['sen','Senadores',true],['dep','Deputados federais',true],['pres','Presidente',true]];
-const tirar=p=>`<button type="button" class="tr-btn tr-btn--subtle tr-btn--sm" data-unf="${p.id}" aria-label="Tirar o olho de ${p.n}">${I('tirar')}Tirar o olho</button>`;
-const topo=p=>`<div class="ee-politico__topo topo-card">${avatar(p)}<div class="topo__nome"><h3 class="ee-politico__nome">${p.n}</h3><p class="ee-politico__meta">${meta(p)}</p></div><div class="topo__acoes"><a class="tr-btn tr-btn--sm" href="#cargos" aria-label="O que faz: ${CARGO[p.c].toLowerCase()}">O que faz</a>${tirar(p)}</div></div>`;
+/* Ações do político num menu só, ao lado do nome (pedido da Kathleen, 01/01/2027). Sem dados do cargo, não há histórico nem cobrança: fica a página oficial. */
+const topo=p=>`<div class="ee-politico__topo topo-card">${avatar(p)}<div class="topo__nome"><h3 class="ee-politico__nome">${p.n}</h3><p class="ee-politico__meta">${meta(p)}</p></div><div class="menu-card"><button type="button" class="tr-btn tr-btn--subtle tr-btn--icon" data-menu="${p.id}" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-${p.id}" aria-label="Opções de ${p.n}">${I('opcoes')}</button>
+<div class="tr-menu" id="menu-${p.id}" role="menu" aria-label="Opções de ${p.n}" hidden>${LOCAL.includes(p.c)?(p.pag?`<a role="menuitem" tabindex="-1" href="${p.pag}" target="_blank" rel="noopener">${I('fora')}Página oficial</a>`:''):`<a role="menuitem" tabindex="-1" href="#perfil-${p.id}">${I('relogio')}${p.c==='pres'?'Todas as decisões':'Histórico'}</a><a role="menuitem" tabindex="-1" href="#perfil-${p.id}" data-cobrar="1">${I('megafone')}Cobrar</a>`}<a role="menuitem" tabindex="-1" href="#cargos">${I('info')}O que faz</a><hr><button type="button" role="menuitem" tabindex="-1" data-unf="${p.id}">${I('tirar')}Tirar o olho</button></div></div></div>`;
 const card=p=>{if(LOCAL.includes(p.c))return `<article class="ee-politico">${topo(p)}${avisoDados(p)}</article>`;
 if(p.c==='pres'){const ds=PRES.filter(d=>d.d>=SEM_INI&&d.d<=SEM_FIM&&minhas().includes(d.pa));
 return `<article class="ee-politico">${topo(p)}
-${ds.length?`<p><strong>${ds.length} decis${ds.length===1?'ão':'ões'}</strong> sobre as suas pautas nessa semana.</p>${ds.map(linhaPres).join('')}`:'<p class="suave">Nenhuma decisão sobre as suas pautas nessa semana.</p>'}
-<div class="ee-politico__acoes"><a class="tr-btn" href="#perfil-${p.id}">Todas as decisões</a><a class="tr-btn tr-btn--subtle" href="#perfil-${p.id}" data-cobrar="1">${I('megafone')}Cobrar</a></div></article>`}
+${ds.length?`<p><strong>${ds.length} decis${ds.length===1?'ão':'ões'}</strong> sobre as suas pautas nessa semana.</p>${ds.map(linhaPres).join('')}`:'<p class="suave">Nenhuma decisão sobre as suas pautas nessa semana.</p>'}</article>`}
 if(R)return cardReal(p);
 const vs=VOT.filter(v=>v.casa===p.c&&v.d>=SEM_INI&&v.d<=SEM_FIM&&minhas().includes(v.pa));
 const fal=(FALAS[p.id]||[]).filter(x=>x[0]>=SEM_INI&&x[0]<=SEM_FIM&&minhas().includes(x[1]));
@@ -465,16 +470,14 @@ return `<article class="ee-politico">${topo(p)}
 ${panoProto(p,true)}
 <h4 class="tr-subtitle">Nessa semana <span class="tr-body-sm apoio">· ${faixa(SEM_INI,SEM_FIM)}</span></h4>${vs.length?'':'<p class="suave">Nenhuma votação das suas pautas.</p>'}
 ${poucas([...[...vs].sort(faltaAntes(p)).map(v=>linhaVoto(p,v)),...fal.map(linhaFala)])}
-${sil.length?aviSil(`Faz 30 dias que não fala de <strong>${sil.join(' nem de ').toLowerCase()}</strong>.`):''}
-<div class="ee-politico__acoes"><a class="tr-btn" href="#perfil-${p.id}">Ver histórico</a><a class="tr-btn tr-btn--subtle" href="#perfil-${p.id}" data-cobrar="1">${I('megafone')}Cobrar</a></div></article>`};
+${sil.length?aviSil(`Faz 30 dias que não fala de <strong>${sil.join(' nem de ').toLowerCase()}</strong>.`):''}</article>`};
 const cardReal=p=>{const naSem=x=>x.d>=SEM_INI&&x.d<=SEM_FIM;const vs=votDe(p).filter(naSem),ev=evDe(p).filter(naSem);
 /* Ordem: faltas (em votação e em audiência), depois as suas pautas. */
 const l=[...vs.map(v=>[voto(p.id,v.id)==='falta',minhas().includes(v.pa),()=>linhaVoto(p,v)]),...ev.map(e=>[e.s[p.id]!=='presente',false,()=>linhaEv(p,e)])].sort((a,b)=>b[0]-a[0]||b[1]-a[1]);
 return `<article class="ee-politico">${topo(p)}
 ${panoReal(p,true)}
 <h4 class="tr-subtitle">Nessa semana <span class="tr-body-sm apoio">· ${faixa(SEM_INI,SEM_FIM)}</span></h4>${vs.length?'':'<p class="suave">Nenhuma votação com voto registrado.</p>'}
-${poucas(l.slice(0,6).map(x=>x[2]()))}${l.length>6?`<p class="tr-body-sm apoio">E mais ${l.length-6} no histórico.</p>`:''}
-<div class="ee-politico__acoes"><a class="tr-btn" href="#perfil-${p.id}">Ver histórico</a><a class="tr-btn tr-btn--subtle" href="#perfil-${p.id}" data-cobrar="1">${I('megafone')}Cobrar</a></div></article>`};
+${poucas(l.slice(0,6).map(x=>x[2]()))}${l.length>6?`<p class="tr-body-sm apoio"><a class="tr-link" href="#perfil-${p.id}">Mais ${l.length-6} no histórico</a></p>`:''}</article>`};
 const picker=c=>{const achou=POL.filter(p=>p.c===c&&!S.seg.includes(p.id)&&acheNome(p,S.buscaC));
 return `<div class="tr-card tracejado picker"><div class="tr-field"><label class="tr-label" for="bc-${c}">Em quem mais você quer ficar de olho?</label><input class="tr-input buscaC" id="bc-${c}" type="search" value="${esc(S.buscaC||'')}" placeholder="Nome ${c==='sen'?'do senador ou da senadora':c==='pres'?'':c==='ver'?'do vereador ou da vereadora':'do deputado ou da deputada'}${S.uf?' de '+(c==='ver'&&S.cidade?S.cidade:S.uf):''}"></div>
 ${verLote(achou,c,p=>`<div class="pessoa">${avatar(p)}<div style="flex:1"><p class="nome">${p.n}</p><p class="tr-body-sm apoio">${[p.p,p.m].filter(Boolean).join(' · ')}</p></div><button type="button" class="tr-btn" data-seg="${p.id}" aria-label="Ficar de olho em ${p.n}">Ficar de olho</button></div>`)||'<p class="suave">Ninguém com esse nome por aqui.</p>'}
@@ -701,6 +704,11 @@ document.querySelectorAll('.tr-header__nav a').forEach(a=>{const on=a.dataset.v=
 const rerender=()=>{render();salva()};
 const trocaAba=c=>{S.irAtual=c;S.picker=null;LISTA.n={};render();const b=document.getElementById('aba-'+c),y=b.parentNode.parentNode.querySelector('.cargo-sec').getBoundingClientRect().top;b.focus({preventScroll:true});if(y<0)scrollBy(0,y-b.parentNode.offsetHeight-16)};
 /* Troca de etapa: volta ao topo e leva o leitor de tela para o título novo. */
+const menuCard={aberto:()=>app.querySelector('[data-menu][aria-expanded="true"]'),
+fecha(foco){const b=menuCard.aberto();if(!b)return;b.setAttribute('aria-expanded','false');b.nextElementSibling.hidden=true;if(foco)b.focus({preventScroll:true})},
+abre(b,ultimo){menuCard.fecha();b.setAttribute('aria-expanded','true');const m=b.nextElementSibling;m.hidden=false;m.scrollIntoView({block:'nearest'});const l=m.querySelectorAll('[role=menuitem]');l[ultimo?l.length-1:0].focus({preventScroll:true})}};
+document.addEventListener('click',e=>{if(!e.target.closest('.menu-card'))menuCard.fecha()});
+document.addEventListener('focusin',e=>{if(!e.target.closest('.menu-card'))menuCard.fecha()});
 const mudaEtapa=()=>{LISTA.q={};LISTA.n={};rerender();scrollTo(0,0);const h=app.querySelector('h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}};
 
 app.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;
@@ -729,6 +737,7 @@ else if(t.dataset.imp){S.imp[t.dataset.imp]=!S.imp[t.dataset.imp];render()}
 else if(t.dataset.cmp){const id=t.dataset.cmp;S.cmp=S.cmp.includes(id)?S.cmp.filter(x=>x!==id):S.cmp.length<3?[...S.cmp,id]:S.cmp;render()}
 else if(t.dataset.ocultar){S.ocultos=[...new Set([...S.ocultos,t.dataset.ocultar])];S.seg=S.seg.filter(x=>x!=='pr');rerender()}
 else if(t.dataset.mostrar){S.ocultos=[];rerender()}
+else if(t.dataset.menu){if(t.getAttribute('aria-expanded')==='true')menuCard.fecha(true);else menuCard.abre(t)}
 else if(t.dataset.unf){S.seg=S.seg.filter(x=>x!==t.dataset.unf);rerender()}
 else if(t.dataset.pick!==undefined){S.picker=t.dataset.pick||null;S.buscaC='';LISTA.n={};render();const i=document.querySelector('.buscaC');if(i)i.focus()}
 else if(t.dataset.ir)trocaAba(t.dataset.ir)
@@ -745,7 +754,10 @@ if(e.target.id==='zcid'&&combo.ul().hidden)combo.abre(true);const li=e.target.cl
 app.addEventListener('mousedown',e=>{if(e.target.closest('#zlista,#fOnde button'))e.preventDefault()});
 app.addEventListener('focusin',e=>{if(e.target.id==='zcid'){e.target.select();combo.abre(true)}});
 app.addEventListener('focusout',e=>{if(e.target.id==='zcid')combo.fecha()});
-app.addEventListener('keydown',e=>{const t=e.target;if(t.dataset.ir&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();const l=[...t.parentNode.children],n=l.length;trocaAba(l[(l.indexOf(t)+(e.key==='ArrowRight'?1:n-1))%n].dataset.ir);return}if(t.id==='zcid'){if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();combo.move(e.key==='ArrowDown'?1:-1);return}if(e.key==='Escape'){combo.fecha();return}
+app.addEventListener('keydown',e=>{const t=e.target;
+if(t.dataset.menu&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();menuCard.abre(t,e.key==='ArrowUp');return}
+if(t.closest('.menu-card')&&menuCard.aberto()){const l=[...t.closest('.menu-card').querySelectorAll('[role=menuitem]')],i=l.indexOf(t),k={ArrowDown:i+1,ArrowUp:i<0?l.length-1:i-1,Home:0,End:l.length-1}[e.key];if(k!==undefined){e.preventDefault();l[(k+l.length)%l.length].focus();return}if(e.key==='Escape'){e.preventDefault();menuCard.fecha(true);return}if(e.key==='Tab'){menuCard.fecha(true);return}}
+if(t.dataset.ir&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();const l=[...t.parentNode.children],n=l.length;trocaAba(l[(l.indexOf(t)+(e.key==='ArrowRight'?1:n-1))%n].dataset.ir);return}if(t.id==='zcid'){if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();combo.move(e.key==='ArrowDown'?1:-1);return}if(e.key==='Escape'){combo.fecha();return}
 if(e.key==='Enter'&&!combo.ul().hidden){const o=combo.ul().querySelectorAll('[role=option]'),a=combo.ativa()||(o.length===1&&o[0]);if(a){e.preventDefault();combo.escolhe(a);return}}}
 if(e.key==='Enter'&&t.matches('form input:not([type=checkbox])')){e.preventDefault();envia(t.form)}});
 app.addEventListener('submit',e=>{e.preventDefault();
