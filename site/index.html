@@ -129,7 +129,14 @@ a.tr-btn{text-decoration:none}
 .pautas-grade .ee-pauta[aria-pressed="true"]::before{position:absolute;top:var(--sp-300);right:var(--sp-300)}
 .grupo{display:grid;gap:var(--sp-300);padding:var(--sp-400);border:var(--stroke-thin) solid var(--t-border-subtle);border-radius:var(--r-lg);background:var(--t-surface-raised)}
 .grupo .pessoa~.pessoa,.grupo .tr-field~.pessoa{border-top:var(--stroke-thin) solid var(--t-border-subtle);padding-top:var(--sp-300)}
-.etapas-cargo{position:relative;padding:0 0 var(--sp-200);border:0}
+.etapas{flex-wrap:nowrap;gap:0}
+.etapas li,.etapas li+li{flex:1 1 0;min-width:0;position:relative;flex-direction:column;gap:var(--sp-100);padding:0;text-align:center}
+.etapas li::before{position:relative;z-index:1;background:var(--t-bg)}
+.etapas li+li::after{content:"";position:absolute;top:14px;right:50%;width:100%;border-top:var(--stroke-thin) solid var(--t-border-control)}
+.etapas button{padding:0 var(--sp-50);border:0;background:none;color:inherit;font:inherit;font-size:13px;line-height:16px;cursor:pointer}
+.etapas button::after{content:"";position:absolute;inset:-8px 0;z-index:2;border-radius:var(--r-md)}
+.etapas button:disabled{cursor:default}.etapas button:focus-visible{outline:0}.etapas button:focus-visible::after{outline:2px solid var(--t-brand)}
+.etapas li:hover button:enabled{color:var(--t-fg-1);text-decoration:underline}
 .etapa__topo{display:flex;align-items:center;gap:var(--sp-400)}.etapa__topo>div{display:grid;gap:var(--sp-100);min-width:0}.etapa__topo .ee-predio{width:112px;flex:none}.etapa__topo h1:focus{outline:0}
 .etapa__acoes{position:sticky;bottom:0;z-index:var(--z-1);display:flex;align-items:center;justify-content:space-between;gap:var(--sp-300);padding:var(--sp-300) 0;background:var(--t-bg);border-top:var(--stroke-thin) solid var(--t-border-subtle)}.etapa__acoes>span{flex:1}
 /* Mascote: de quem é esse problema? */
@@ -198,7 +205,8 @@ a.tr-btn{text-decoration:none}
 .tr-header__nav .ee-ico{display:block;width:var(--icon-lg);height:var(--icon-lg)}
 .tr-header__nav a[aria-current="page"]{color:var(--t-brand)}.tr-header__nav a[aria-current="page"]::after{bottom:auto;top:0;border-radius:0 0 3px 3px}
 body{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
-.etapa__acoes{bottom:calc(60px + env(safe-area-inset-bottom))}.etapa__topo .ee-predio{width:84px}}
+.etapa__acoes{bottom:calc(60px + env(safe-area-inset-bottom))}.etapa__topo .ee-predio{width:84px}
+.etapas button{position:absolute;inset:-8px 0;z-index:2}.etapas button::after{inset:0}.etapas button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 @media(prefers-reduced-motion:no-preference){.pic .mail{animation:sobe var(--m-slower) var(--m-ease-enter) both .2s}@keyframes sobe{from{transform:translateY(24px);opacity:0}}}
 </style>
 </head>
@@ -362,6 +370,7 @@ const acheNome=(p,q)=>limpo(p.n).includes(limpo((q||'').trim()));
 const verLote=(l,c,linha)=>{const n=LISTA.n[c]||LOTE,f=l.length-n;return l.slice(0,n).map(linha).join('')+(l.length>LOTE?`<div class="lote"><p class="tr-body-sm apoio" role="status">Mostrando ${Math.min(n,l.length)} de ${l.length}, em ordem alfabética</p>${f>0?`<button type="button" class="tr-btn" data-lote="${c}">Ver mais ${Math.min(LOTE,f)}</button>`:''}</div>`:'')};
 /* Etapas do cadastro: [cargo, nome curto, título, o que faz em uma linha]. */
 const ETAPAS=[['pref','Prefeito',c=>`Prefeito de ${c}`,'Cuida de postos de saúde, creches, ruas e ônibus.'],['ver','Vereadores',c=>`Vereadores de ${c}`,'Fazem as leis da cidade e fiscalizam o prefeito.'],['gov','Governador',(c,u)=>`Governador de ${u}`,'Cuida da polícia, das escolas estaduais e das estradas do estado.'],['est','Deputados estaduais',(c,u)=>`Deputados estaduais de ${u}`,'Fazem as leis do estado e fiscalizam o governador.'],['sen','Senadores',(c,u)=>`Senadores de ${u}`,'Votam as leis do país e representam o estado.'],['dep','Deputados federais',(c,u)=>`Deputados federais de ${u}`,'Votam as leis do país e fiscalizam o governo federal.'],['pres','Presidente',()=>'Presidente da República','Comanda os ministérios e sanciona ou veta as leis do Congresso.']];
+const NET=ETAPAS.length+(R?1:2);
 const avatar=(p,xl)=>`<span class="tr-avatar${xl?' avatar-grande':''}" aria-hidden="true">${ini(p.n)}</span>`;
 const meta=p=>[CARGO[p.c],p.p,onde(p)].filter(Boolean).join(' · ');
 const pauta=(attrs,txt,on)=>`<button type="button" class="ee-pauta" ${attrs} aria-pressed="${!!on}">${txt}</button>`;
@@ -418,28 +427,29 @@ ${n&&todos.length>1?`<div class="fixos"><h2 class="tr-label">Você está de olho
 ${todos.length>LOTE?`<div class="tr-field"><label class="tr-label" for="bg-${c}">${n?'Buscar mais nomes':'Buscar pelo nome'}</label><input class="tr-input buscaG" id="bg-${c}" data-c="${c}" type="search" value="${esc(q)}" placeholder="Ex.: Maria"></div>`:''}
 ${verLote(resto,c,p=>linha(p))||(q?'<p class="suave" role="status">Ninguém com esse nome neste cargo.</p>':'')}
 ${outros.length?`<h2 class="tr-label">Em outros cargos</h2>${outros.map(p=>linha(p,true)).join('')}`:''}</div>`;
-corpo=`<nav class="ee-cargos etapas-cargo" aria-label="Cargos">${ETAPAS.map(([k,b],i)=>{const m=S.seg.map(pol).filter(p=>p.c===k).length;return `<button type="button" data-et="${i}" ${i===S.et?'aria-current="true"':''} ${semUF?'disabled':''}>${b}${m?` <span class="ee-cargos__n" aria-label="${m} na sua lista">${m}</span>`:''}</button>`}).join('')}</nav>
-<div class="etapa__topo">${ilustra(c)}<div><p class="tr-body-sm apoio">Cargo ${S.et+1} de ${ETAPAS.length}</p><h1 class="tr-title-1" tabindex="-1">${t(cid,S.uf||'seu estado')}</h1><p class="suave">${faz}</p></div></div>
+corpo=`<div class="etapa__topo">${ilustra(c)}<div><p class="tr-body-sm apoio">Etapa ${S.et+1} de ${NET}</p><h1 class="tr-title-1" tabindex="-1">${t(cid,S.uf||'seu estado')}</h1><p class="suave">${faz}</p></div></div>
 ${S.et||R?'':`<div class="tr-field"><label class="tr-label" for="uf">Seu estado</label><select class="tr-select" id="uf"><option value="">Escolha</option>${UFS.map(u=>`<option ${S.uf===u?'selected':''}>${u}</option>`).join('')}</select></div>
 ${S.uf?`<div class="tr-field"><label class="tr-label" for="cidade">Sua cidade</label><input class="tr-input" id="cidade" type="text" autocomplete="address-level2" value="${esc(S.cidade||'')}" placeholder="Ex.: Florianópolis"><p class="tr-hint">A cidade onde você vota.</p></div>`:''}`}
 ${semUF?'':lista}
 ${S.et?'':`<p class="suave">Escolha quem você quiser, eleito ou não. Ninguém fica sabendo em quem você votou.${R?' Começamos por São Paulo; outros lugares chegam depois.':''}</p>${avisoPiloto}`}
 <div class="etapa__acoes">${S.et?'<button type="button" class="tr-btn tr-btn--subtle tr-btn--lg" id="volta">Voltar</button>':''}<span class="tr-body-sm apoio" role="status">${S.seg.length?'De olho em&nbsp;'+S.seg.length:fim?'Escolha pelo menos um nome, em qualquer cargo':''}</span><button type="button" class="${n||fim?B.pri:'tr-btn tr-btn--lg'}" id="prox" ${semUF||(fim&&!S.seg.length)?'disabled':''}>${fim?'Ver pautas':n?'Continuar':'Pular este cargo'}</button></div>`}
 if(S.passo===2){const n=S.pautas.length;
-corpo=`<h1 class="tr-title-1">O que importa pra você?</h1><p class="suave">Escolha de 3 a 5 pautas, ou acompanhe todas.</p>
+corpo=`<div><p class="tr-body-sm apoio">Etapa ${ETAPAS.length+1} de ${NET}</p><h1 class="tr-title-1">O que importa pra você?</h1></div><p class="suave">Escolha de 3 a 5 pautas, ou acompanhe todas.</p>
 ${pauta('id="todas" style="justify-content:center;min-height:var(--c-h-lg)"',I('pautas')+'Todas as pautas',S.todas)}
 <p class="tr-body-sm apoio" style="text-align:center">ou escolha</p>
 <div class="pautas-grade">${PAUTAS.map(p=>pauta(`data-pa="${p}"`,comIco(p),S.todas||S.pautas.includes(p))).join('')}</div>
 <p class="tr-body-sm apoio" role="status">${S.todas?'Acompanhando todas as pautas':n<3?`Escolha mais ${3-n}`:`${n} de 5 escolhidas`}</p>
 <div class="linha entre"><button type="button" class="tr-btn tr-btn--subtle tr-btn--lg" id="volta">Voltar</button><button type="button" class="${B.pri}" id="prox" ${S.todas||n>=3?'':'disabled'}>${R?'Ver o Tô de olho':'Continuar'}</button></div>`}
-if(S.passo===3)corpo=`<h1 class="tr-title-1">Para onde mandamos seu resumo?</h1><p class="suave">Um e-mail por semana, toda segunda às 8h. Sem propaganda.</p>
+if(S.passo===3)corpo=`<div><p class="tr-body-sm apoio">Etapa ${NET} de ${NET}</p><h1 class="tr-title-1">Para onde mandamos seu resumo?</h1></div><p class="suave">Um e-mail por semana, toda segunda às 8h. Sem propaganda.</p>
 <form id="f" class="pilha" style="gap:var(--sp-600)" novalidate>
 <div class="tr-field"><label class="tr-label" for="nome">Como podemos te chamar? <span class="tr-hint">(opcional)</span></label><input class="tr-input" id="nome" type="text" autocomplete="given-name" value="${esc(S.nome)}"></div>
 <div class="tr-field"><label class="tr-label" for="em">Seu e-mail</label><input class="tr-input" id="em" type="email" autocomplete="email" required aria-describedby="erro" value="${esc(S.email)}"><p class="tr-error-msg" id="erro" role="alert"></p></div>
 <label class="tr-check"><input type="checkbox" id="lgpd" required><span>Concordo em receber o resumo semanal e com o uso dos meus dados só para isso, conforme a LGPD. Posso cancelar quando quiser.</span></label>
 <div class="linha entre"><button type="button" class="tr-btn tr-btn--subtle tr-btn--lg" id="volta">Voltar</button><button class="${B.pri}" type="submit">Começar a receber</button></div></form>`;
-const etapas=R?['Políticos','Pautas']:['Políticos','Pautas','E-mail'];
-return `<section class="band"><div class="col"><ol class="tr-steps" aria-label="Etapas do cadastro">${etapas.map((t,i)=>`<li ${i+1<S.passo?'data-state="done"':''} ${i+1===S.passo?'aria-current="step"':''}>${t}</li>`).join('')}</ol>${corpo}</div></section>`},
+/* Uma linha só de etapas: cada cargo, as pautas e, no protótipo, o e-mail. O número vira ✓ quando há escolha feita. */
+const atual=S.passo===1?S.et:ETAPAS.length+S.passo-2,temUF=!!S.uf,temSeg=S.seg.length>0,temPa=S.todas||S.pautas.length>2;
+const etapas=[...ETAPAS.map(([k,b])=>{const m=S.seg.map(pol).filter(p=>p.c===k).length;return [b,m>0,temUF,m?`${m} na sua lista`:'']}),['Pautas',S.passo>2,temUF&&temSeg,''],...(R?[]:[['E-mail',false,temUF&&temSeg&&temPa,'']])];
+return `<section class="band"><div class="col"><ol class="tr-steps etapas" aria-label="Etapas">${etapas.map(([t,ok,pode,x],i)=>`<li ${i===atual?'aria-current="step"':ok?'data-state="done"':''}><button type="button" data-et="${i}" ${pode?'':'disabled'} aria-label="Etapa ${i+1}: ${t}${x?', '+x:''}"><span>${t}</span></button></li>`).join('')}</ol>${corpo}</div></section>`},
 
 semana(){
 const secoes=[['pref','Prefeito',true],['ver','Vereadores',true],['gov','Governador',true],['est','Deputados estaduais',true],['sen','Senadores',true],['dep','Deputados federais',true],['pres','Presidente',true]];
@@ -677,7 +687,6 @@ function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 if(R){delete views.eleicao;delete views.entrar;document.querySelector('.tr-header__nav [data-v=eleicao]').remove()}
 function render(){const nc=document.getElementById('navConta'),pref=S.ok||R;nc.querySelector('span').textContent=pref?'Preferências':'Entrar';nc.href=pref?'#preferencias':'#entrar';nc.dataset.v=pref?'preferencias':'entrar';const h=(location.hash||'#inicio').slice(1);let v=h.startsWith('perfil-')?'perfil':(views[h]?h:'inicio');
 app.innerHTML=v==='perfil'?views.perfil(h.slice(7)):views[v]();
-const et=app.querySelector('.etapas-cargo [aria-current]');if(et)et.parentNode.scrollLeft=et.offsetLeft-et.parentNode.offsetLeft-40;
 document.querySelectorAll('.tr-header__nav a').forEach(a=>{const on=a.dataset.v===v||(v==='perfil'&&a.dataset.v==='semana');if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
 const rerender=()=>{render();salva()};
 /* Troca de etapa: volta ao topo e leva o leitor de tela para o título novo. */
@@ -690,7 +699,7 @@ else if(t.dataset.pa){const p=t.dataset.pa;if(S.todas){S.todas=false;S.pautas=[p
 else if(t.id==='todas'){S.todas=!S.todas;rerender()}
 else if(t.id==='prox'&&R&&S.passo===2){S.passo=1;salva();location.hash='#semana'}
 else if(t.id==='prox'){if(S.passo===1&&S.et<ETAPAS.length-1)S.et++;else S.passo++;mudaEtapa()}
-else if(t.dataset.et){S.et=+t.dataset.et;mudaEtapa()}
+else if(t.dataset.et){const i=+t.dataset.et,n=ETAPAS.length;if(i<n){S.passo=1;S.et=i}else S.passo=i-n+2;mudaEtapa()}
 else if(t.id==='volta'){if(S.passo===1)S.et--;else S.passo--;mudaEtapa()}
 else if(t.dataset.tudo){S.verTudo=t.dataset.tudo;render()}
 else if(t.dataset.fp){S.filtroP=t.dataset.fp;render()}
