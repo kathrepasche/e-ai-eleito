@@ -8,11 +8,11 @@ O card do político resume, na página Tô de olho, o que um político fez na se
 
 ## Anatomia
 
-1. **Topo**: avatar com iniciais (`.tr-avatar`), nome em `t-font-display`, cargo, partido e UF em `t-fg-3`, ação "Tirar o olho".
+1. **Topo**: avatar com iniciais (`.tr-avatar`), nome em `t-font-display`, cargo, partido e UF em `t-fg-3`, botão de três pontinhos com o menu de opções (`.tr-menu`).
 2. **Resumo**: uma frase com o número que importa em negrito.
 3. **Itens**: ícone de voto, data e pauta, e a frase em linguagem simples.
 4. **Aviso de silêncio** (`.ee-silencio`), quando houver.
-5. **Ações**: "Ver histórico completo" e "Cobrar".
+5. **Menu de opções**: "Histórico", "Cobrar", "O que faz" e, depois de um separador, "Tirar o olho". Fica fechado até a pessoa tocar nos três pontinhos.
 
 ## Boas práticas
 
@@ -24,11 +24,11 @@ O card do político resume, na página Tô de olho, o que um político fez na se
 
 ## Conteúdo
 
-Botões: "Ver histórico completo", "Cobrar", "Tirar o olho". Para o presidente, "Ver todas as decisões".
+Itens do menu: "Histórico", "Cobrar", "O que faz", "Tirar o olho". Para o presidente, "Todas as decisões" no lugar de "Histórico".
 
 ## Acessibilidade
 
-O botão "Tirar o olho" leva `aria-label="Parar de ficar de olho em [nome]"`, porque a brincadeira não se explica fora de contexto. O card é um `<article>` com o nome como título.
+O botão de três pontinhos leva `aria-label="Opções de [nome]"`, `aria-haspopup="menu"` e `aria-expanded`. O menu abre com Enter, espaço ou setas, e fecha com Esc, Tab ou clique fora. O card é um `<article>` com o nome como título.
 
 ## Tokens
 
