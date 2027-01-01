@@ -20,6 +20,8 @@ Os ícones de voto mostram como o político se posicionou numa votação, sempre
 | Abstenção | `.ee-voto--abst` | Círculo vazado com traço |
 | Falta | `.ee-voto--falta` | Círculo tracejado vazio |
 | Discurso | `.ee-voto--fala` | Balão |
+| Obstrução | `.ee-voto--obstrucao` | Círculo com duas barras |
+| Presidiu a sessão | `.ee-voto--presidente` | Círculo com ponto |
 
 ## Boas práticas
 
