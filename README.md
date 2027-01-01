@@ -10,7 +10,7 @@ Plataforma cívica e apartidária para o eleitor ficar de olho nos políticos qu
 | --- | --- |
 | `site/` | Protótipo navegável do site (HTML único, dados fictícios) |
 | `email/` | Modelo do e-mail semanal "E aí, eleito?" para o Brevo |
-| `coletor/` | Motor de dados: busca votações da Câmara e do Senado nas APIs de dados abertos |
+| `coletor/` | Motor de dados: busca votações da Câmara, do Senado, da Câmara de São Paulo e da ALESP, e a presença em audiências, comissões e plenário |
 | `db/` | Esquema do banco de dados (Supabase / Postgres) |
 | `docs/` | Decisões de produto, regras de neutralidade e LGPD |
 | `design-system/` | Design system E aí, Eleito? (tokens, CSS, guias e prévias dos componentes) |
@@ -34,6 +34,8 @@ python coletor.py --inicio 2026-11-16 --fim 2026-11-22
 O resultado vai para `coletor/saida/semana-AAAA-MM-DD.json`.
 
 ## Como gerar os textos em linguagem simples
+
+Para ver o protótipo com os dados reais de São Paulo, rode `python coletor/exporta_site.py coletor/saida/semana-AAAA-MM-DD.json` e abra `site/index.html?dados=sp`.
 
 Depois de rodar o coletor:
 

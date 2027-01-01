@@ -19,11 +19,12 @@ Qualquer eleitor brasileiro, inclusive quem tem mais de 60 anos ou pouca escolar
 
 ## Tipo de votação
 - `merito`: decide o conteúdo (o projeto, uma emenda, um trecho).
-- `procedimento`: decide o andamento (urgência, adiamento, texto final já aprovado antes, retirada de pauta). Nesse caso, `o_que_muda` explica o efeito no andamento, e os argumentos a favor e contra falam do andamento (ex.: votar mais rápido vs. ter mais tempo para debater).
+- `procedimento`: decide o andamento (urgência, adiamento, texto final já aprovado antes, retirada de pauta). Nesse caso, `o_que_muda` explica o efeito no andamento e também o que o projeto mudaria se fosse aprovado, e os argumentos a favor e contra falam do andamento (ex.: votar mais rápido vs. ter mais tempo para debater).
 
 ## Campos
 - `frase_simples`: uma frase, no máximo 25 palavras, dizendo o que foi votado e o resultado. Ex.: "A Câmara aprovou o projeto que muda as regras para socorrer bancos que quebram."
-- `o_que_muda`: 1 a 3 frases curtas sobre o efeito prático, se a decisão valer.
+- `como_era_antes`: 1 a 3 frases curtas sobre a regra que valia até esta votação. Sem ela, a pessoa não entende a mudança. Se não souber a regra com segurança, não invente: diga o que se sabe e avise em `observacao_revisor`.
+- `o_que_muda`: 1 a 3 frases curtas comparando com `como_era_antes`, se a decisão valer. Nunca pare em "nada muda".
 - `a_favor_diz`: 1 ou 2 frases, começando com "Quem defende diz que".
 - `contra_diz`: 1 ou 2 frases, começando com "Quem critica diz que".
 - `tipo_votacao`: `merito` ou `procedimento`.

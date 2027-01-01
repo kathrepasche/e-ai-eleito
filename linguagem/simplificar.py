@@ -20,7 +20,7 @@ import json
 import sys
 import time
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import requests
@@ -37,6 +37,7 @@ ESQUEMA = {
     "type": "object",
     "properties": {
         "frase_simples": {"type": "string"},
+        "como_era_antes": {"type": "string"},
         "o_que_muda": {"type": "string"},
         "a_favor_diz": {"type": "string"},
         "contra_diz": {"type": "string"},
@@ -45,7 +46,7 @@ ESQUEMA = {
         "observacao_revisor": {"type": "string"},
     },
     "required": [
-        "frase_simples", "o_que_muda", "a_favor_diz", "contra_diz",
+        "frase_simples", "como_era_antes", "o_que_muda", "a_favor_diz", "contra_diz",
         "tipo_votacao", "informacao_suficiente", "observacao_revisor",
     ],
     "additionalProperties": False,
@@ -58,13 +59,24 @@ ROTULO_VOTO = {"sim": "Sim", "nao": "Não", "abst": "Abstenção", "obstrucao": 
 
 def get_json(url):
     for i in range(3):
-        resp = requests.get(url, headers=HEADERS, timeout=30)
+        try:
+            resp = requests.get(url, headers=HEADERS, timeout=30)
+        except (requests.ConnectionError, requests.Timeout):
+            if i == 2:
+                raise
+            time.sleep(3 * (i + 1))  # queda passageira de conexão: tenta de novo
+            continue
         if resp.status_code == 200:
             return resp.json()
         if resp.status_code == 404:
             return None
         time.sleep(2 * (i + 1))
     resp.raise_for_status()
+
+
+# A Câmara registra a votação na proposta principal mesmo quando o que foi a voto é uma
+# proposta apensada a ela. Aqui ficam os casos já conferidos: (principal, desde quando, votada).
+APENSADAS_VOTADAS = [("PEC 287/2016", "2026-12-10", {"id": 2664325, "siglaTipo": "PEC", "numero": 26, "ano": 2026})]
 
 
 def contexto_camara(votacao):
@@ -74,16 +86,36 @@ def contexto_camara(votacao):
     afetadas = detalhe.get("proposicoesAfetadas") or []
     if afetadas:
         p = afetadas[0]
+        for principal, desde, votada in APENSADAS_VOTADAS:
+            if principal == f"{p.get('siglaTipo')} {p.get('numero')}/{p.get('ano')}" and votacao["data"] >= desde:
+                p = votada
         ctx["projeto"] = f"{p.get('siglaTipo')} {p.get('numero')}/{p.get('ano')}"
         prop = (get_json(f"{CAMARA}/proposicoes/{p['id']}") or {}).get("dados", {})
         ctx["ementa_projeto"] = prop.get("ementa") or p.get("ementa")
         ctx["ementa_detalhada"] = prop.get("ementaDetalhada") or None
         ctx["palavras_chave"] = encurta(prop.get("keywords")) or None
+        # "Aprovado o Requerimento" não diz qual era o pedido; a tramitação do projeto diz.
+        if afetadas and "requerimento" in (votacao.get("descricao_oficial") or "").lower():
+            ctx["pedido"] = pedido_votado(afetadas[0]["id"], votacao)
     objetos = detalhe.get("objetosPossiveis") or []
     if objetos:
         o = objetos[0]
         ctx["item_votado"] = f"{o.get('siglaTipo')}: {o.get('ementa')}"
     return ctx
+
+
+def pedido_votado(id_proposicao, votacao):
+    """Despacho que descreve o requerimento, logo antes do resultado na tramitação em plenário."""
+    dia = date.fromisoformat(votacao["data"])
+    url = f"{CAMARA}/proposicoes/{id_proposicao}/tramitacoes?dataInicio={dia - timedelta(days=1)}&dataFim={dia + timedelta(days=1)}"
+    ultimo = None
+    for t in (get_json(url) or {}).get("dados", []):
+        despacho = " ".join((t.get("despacho") or "").split())
+        if despacho.startswith("Votação do Requerimento"):
+            ultimo = despacho
+        elif despacho == " ".join(votacao["descricao_oficial"].split()):
+            return ultimo
+    return None
 
 
 def contexto_senado(votacao):
@@ -100,6 +132,19 @@ def contexto_senado(votacao):
     return ctx
 
 
+def contexto_local(votacao):
+    """Câmara e Assembleia de São Paulo: a ementa oficial já vem do coletor."""
+    return {"projeto": votacao.get("materia"), "ementa_projeto": votacao.get("ementa")}
+
+
+CASAS = {
+    "camara": ("Câmara dos Deputados", contexto_camara),
+    "senado": ("Senado Federal", contexto_senado),
+    "cmsp": ("Câmara Municipal de São Paulo", contexto_local),
+    "alesp": ("Assembleia Legislativa do Estado de São Paulo", contexto_local),
+}
+
+
 def encurta(texto, limite=500):
     """Palavras-chave da Câmara podem ter milhares de caracteres."""
     if not texto or len(texto) <= limite:
@@ -114,7 +159,7 @@ def placar(votacao):
 
 def monta_entrada(votacao, contexto):
     """Texto enviado à IA: só dados oficiais, sem nomes nem partidos."""
-    casa = "Câmara dos Deputados" if votacao["casa"] == "camara" else "Senado Federal"
+    casa = CASAS[votacao["casa"]][0]
     dados = {
         "casa": casa,
         "data": votacao["data"],
@@ -187,6 +232,8 @@ def planilha_revisao(itens, periodo):
             "",
             f"**Frase:** {t.get('frase_simples')}",
             "",
+            f"**Como era até esta votação:** {t.get('como_era_antes')}",
+            "",
             f"**O que muda:** {t.get('o_que_muda')}",
             "",
             f"**A favor:** {t.get('a_favor_diz')}",
@@ -218,7 +265,7 @@ def main():
 
     itens = []
     for v in votacoes:
-        contexto = contexto_camara(v) if v["casa"] == "camara" else contexto_senado(v)
+        contexto = CASAS[v["casa"]][1](v)
         entrada = monta_entrada(v, contexto)
         item = {
             "id": v["id"], "data": v["data"], "casa": v["casa"],

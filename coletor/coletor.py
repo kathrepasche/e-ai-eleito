@@ -24,7 +24,9 @@ deputados em exercício na data e com a presença registrada na sessão.
 
 import argparse
 import json
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -62,12 +64,23 @@ VOTO_NORMALIZADO = {
 }
 
 
+_local = threading.local()
+
+
+def sessao():
+    """Uma conexão reaproveitada por thread: cerca de 4 vezes mais rápido que abrir uma por pedido."""
+    if not hasattr(_local, "sessao"):
+        _local.sessao = requests.Session()
+        _local.sessao.headers.update(HEADERS)
+    return _local.sessao
+
+
 def get_json(url, params=None, tentativas=3):
     """GET com novas tentativas. Devolve None se o recurso não existe (404)."""
     for i in range(tentativas):
         try:
-            resp = requests.get(url, params=params, headers=HEADERS, timeout=30)
-        except requests.ConnectionError:
+            resp = sessao().get(url, params=params, timeout=30)
+        except (requests.ConnectionError, requests.Timeout):
             if i == tentativas - 1:
                 raise
             time.sleep(3 * (i + 1))  # queda passageira de conexão: tenta de novo
@@ -191,8 +204,11 @@ def votos_camara(id_votacao):
 
 def coleta_camara(inicio, fim):
     saida = []
-    for v in votacoes_camara(inicio, fim):
-        votos = votos_camara(v["id"])
+    votacoes = votacoes_camara(inicio, fim)
+    # Um dia cheio passa de 900 registros. Poucas conexões ao mesmo tempo, por gentileza com a API.
+    with ThreadPoolExecutor(4) as ex:
+        todos_votos = list(ex.map(lambda v: votos_camara(v["id"]), votacoes))
+    for v, votos in zip(votacoes, todos_votos):
         nominal = bool(votos)
         dia = (v.get("dataHoraRegistro") or v.get("data") or "")[:10]
         if nominal:
@@ -213,7 +229,6 @@ def coleta_camara(inicio, fim):
             "frase_simples": None,
             "pauta": None,
         })
-        time.sleep(0.3)  # gentileza com a API
     return saida
 
 
@@ -276,29 +291,41 @@ def main():
     ap = argparse.ArgumentParser(description="Coleta votações da semana")
     ap.add_argument("--inicio", required=True, help="AAAA-MM-DD")
     ap.add_argument("--fim", required=True, help="AAAA-MM-DD")
-    ap.add_argument("--casas", default="camara,senado,cmsp",
-                    help="Casas a coletar, separadas por vírgula: camara, senado, cmsp (Câmara de São Paulo)")
+    ap.add_argument("--casas", default="camara,senado,cmsp,alesp",
+                    help="Casas a coletar, separadas por vírgula: camara, senado, cmsp (Câmara de São Paulo), "
+                         "alesp (Assembleia de São Paulo)")
     args = ap.parse_args()
     casas = {c.strip() for c in args.casas.split(",")}
 
+    from alesp import coleta_alesp
     from camara_sp import coleta_camara_sp
-    coletores = {"camara": coleta_camara, "senado": coleta_senado, "cmsp": coleta_camara_sp}
-    votacoes = []
-    for casa in ("camara", "senado", "cmsp"):
-        if casa in casas:
-            votacoes += coletores[casa](args.inicio, args.fim)
+    from comissoes_sp import coleta_comissoes_sp
+    votacoes, presencas = [], []
+    if "camara" in casas:
+        votacoes += coleta_camara(args.inicio, args.fim)
+    if "senado" in casas:
+        votacoes += coleta_senado(args.inicio, args.fim)
+    if "cmsp" in casas:
+        votacoes += coleta_camara_sp(args.inicio, args.fim)
+        presencas += coleta_comissoes_sp(args.inicio, args.fim)
+    if "alesp" in casas:
+        v, p = coleta_alesp(args.inicio, args.fim)
+        votacoes += v
+        presencas += p
 
     resultado = {
         "periodo": {"inicio": args.inicio, "fim": args.fim},
         "coletado_em": date.today().isoformat(),
         "votacoes": votacoes,
+        # Audiências públicas, comissões e sessões, com a situação de cada político.
+        "presencas": presencas,
     }
     pasta = Path(__file__).parent / "saida"
     pasta.mkdir(exist_ok=True)
     arquivo = pasta / f"semana-{args.inicio}.json"
     arquivo.write_text(json.dumps(resultado, ensure_ascii=False, indent=2), encoding="utf-8")
     nominais = sum(1 for v in resultado["votacoes"] if v["nominal"])
-    print(f"{len(resultado['votacoes'])} votações ({nominais} nominais) salvas em {arquivo}")
+    print(f"{len(resultado['votacoes'])} votações ({nominais} nominais) e {len(presencas)} listas de presença salvas em {arquivo}")
 
 
 if __name__ == "__main__":
