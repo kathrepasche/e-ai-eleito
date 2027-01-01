@@ -3,8 +3,8 @@
 Uso (junta um ou mais JSONs do coletor):
     python exporta_site.py saida/semana-2026-12-01.json
 
-O arquivo gerado fica fora do repositório (.gitignore) de propósito: o repositório
-é público e nada vai ao ar sem revisão humana. Para ver: site/index.html?dados=sp
+O arquivo gerado vai ao ar com o site (GitHub Pages) quando entra na main. Para publicar,
+use sempre --so-revisados: nada vai ao ar sem revisão humana. Para ver: site/index.html
 
 Com --textos (JSON de linguagem/saida/), junta a frase simples, a explicação e a pauta
 de cada votação. O que tem `revisado: false` sai marcado, e o site mostra "Aguardando revisão".

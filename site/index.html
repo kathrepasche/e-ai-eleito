@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>E aí, Eleito?</title>
+<meta name="description" content="Fique de olho nos políticos que você escolheu: votos e faltas em linguagem simples, com link para a fonte oficial. Começando por São Paulo.">
 <!-- Design system E aí, Eleito?: tokens + componentes (.tr-* do Trama, .ee-* cívicos). As fontes vêm do @import do bundle. -->
 <link rel="stylesheet" href="../design-system/tokens.css">
 <link rel="stylesheet" href="../design-system/components/bundle.css">
@@ -215,12 +216,16 @@ body{padding-bottom:calc(60px + env(safe-area-inset-bottom))}}
 <script src="visual.js"></script>
 <script src="duvidas.js"></script>
 <script src="cidades.js"></script>
-<!-- Piloto de São Paulo: abra com ?dados=sp depois de rodar coletor/exporta_site.py. Sem isso, o protótipo segue com dados fictícios. -->
-<script>if(/[?&]dados=sp\b/.test(location.search))document.write('<script src="dados/sp.js"><\/script>')</script>
+<!-- Dados reais de São Paulo (coletor/exporta_site.py --so-revisados). Com ?exemplo, abre o protótipo completo com dados fictícios. -->
+<script>if(!/[?&]exemplo\b/.test(location.search))document.write('<script src="dados/sp.js"><\/script>')</script>
 <script>
 {
 /* R = dados reais do piloto (coletor/exporta_site.py). Sem eles, R é null e tudo abaixo usa os dados fictícios. */
 const R=window.DADOS_SP||null;
+/* Se os dados reais não carregarem, avisa: o site público nunca pode mostrar os políticos fictícios. */
+if(!R&&!/[?&]exemplo\b/.test(location.search)){document.getElementById('app').innerHTML='<section class="band"><div class="col"><h1 class="tr-title-1">Não deu para carregar os dados</h1><p>Confira sua internet e abra a página de novo.</p></div></section>';document.getElementById('rodAviso').remove();throw new Error('dados/sp.js não carregou')}
+/* O Zoinho só entra no site público depois que a Kathleen revisar as respostas de duvidas.js. Mude para true quando ela aprovar. */
+const ZOINHO=!R||false;
 /* Ícones e ilustrações (visual.js) */
 const {I,assunto,icoPauta,ilustra,mascote}=EE;
 document.querySelectorAll('[data-ico]').forEach(a=>a.insertAdjacentHTML('afterbegin',I(a.dataset.ico)));
@@ -469,7 +474,7 @@ const vis=secoes.filter(([c])=>!S.ocultos.includes(c));
 return `<nav class="ee-cargos" aria-label="Cargos">${vis.map(([c,t,ok])=>`<button type="button" data-ir="${c}" ${S.irAtual===c?'aria-current="true"':''}>${t}${ok?` <span class="ee-cargos__n">${S.seg.map(pol).filter(p=>p.c===c).length}</span>`:''}</button>`).join('')}</nav>
 <section class="band" style="padding-top:var(--sp-500)"><div class="wrap pilha" style="gap:var(--sp-800)">
 ${avisoPiloto}
-<div class="pilha"><p class="tr-body-sm apoio">Fique de olho nessa semana · ${faixa(SEM_INI,SEM_FIM)}</p><h1 class="tr-title-1">Tô de olho em <span class="ee-grifo">${S.seg.length} polític${S.seg.length===1?'o':'os'}</span></h1>${S.uf?'':'<p class="suave"><a class="tr-link" href="#cadastro" data-ed="1">Escolha seu estado</a> para ver os políticos de lá.</p>'}${R?'<p class="suave">Esta é a última semana com votação registrada.</p>':''}
+<div class="pilha"><p class="tr-body-sm apoio">Fique de olho nessa semana · ${faixa(SEM_INI,SEM_FIM)}</p><h1 class="tr-title-1">Tô de olho em <span class="ee-grifo">${S.seg.length} polític${S.seg.length===1?'o':'os'}</span></h1>${S.uf?'':'<p class="suave"><a class="tr-link" href="#cadastro" data-ed="1">Escolha seu estado</a> para ver os políticos de lá.</p>'}${R?`<p class="suave">As votações mais novas entram aqui depois de revisadas por uma pessoa.</p>`:''}
 <div class="minhas" aria-label="Suas pautas">${S.todas?`<span>${I('pautas')}Todas as pautas</span>`:S.pautas.map(x=>`<span>${comIco(x)}</span>`).join('')}<a class="tr-btn tr-btn--subtle tr-btn--sm" href="#preferencias">${I('ajustes')}Mudar</a></div></div>
 <div class="cargos-grade">${vis.map(sec).join('')}</div>
 ${S.ocultos.length?`<p class="tr-body-sm apoio">Cargo oculto: ${S.ocultos.map(c=>secoes.find(x=>x[0]===c)[1]).join(', ')} · <button type="button" class="tr-btn tr-btn--subtle tr-btn--sm" data-mostrar="1">Mostrar de novo</button></p>`:''}
@@ -487,7 +492,7 @@ const N=[['cidade','Na cidade',[
 ['dep','Deputado federal','4 anos · 513 no país','Faz leis',[['lei','Cria e vota leis para o país todo'],['orcamento','Aprova o orçamento e indica emendas'],['fiscaliza','Fiscaliza o governo federal']],'Administrar hospital, escola ou posto: isso é de quem governa.'],
 ['sen','Senador','8 anos · 81 no país, 3 por estado','Faz leis',[['lei','Revisa e vota leis da Câmara'],['indica','Aprova indicações, como ministros do STF'],['mapa','Representa o seu estado']],'Fazer obras ou contratar serviços.']]]];
 return `<section class="band"><div class="wrap pilha" style="gap:var(--sp-1000)"><div class="pilha"><h1 class="tr-title-1">De quem é a responsabilidade?</h1><p class="suave">Para cobrar a pessoa certa.</p></div>
-<section class="ajuda" id="ajuda" aria-label="Tire sua dúvida">${ajuda()}</section>
+${ZOINHO?`<section class="ajuda" id="ajuda" aria-label="Tire sua dúvida">${ajuda()}</section>`:''}
 ${N.map(([ic,t,cs])=>`<section class="nivel"><h2 class="tr-title-2">${I(ic)}${t}</h2><div class="nivel__cards">${cs.map(([id,n,m,papel,faz,nao])=>`<article class="tr-card cargo"><div class="cargo__desenho">${ilustra(id)}</div><div class="cargo__corpo"><div><h3 class="tr-title-3">${n}</h3><p class="tr-body-sm apoio">${papel} · ${m}</p></div>
 <ul>${faz.map(([k,x])=>`<li>${assunto(k)}<span>${x}</span></li>`).join('')}</ul><div class="cargo__nao">${I('nao')}<p><strong>Não é com esse cargo:</strong> ${nao.charAt(0).toLowerCase()+nao.slice(1)}</p></div></div></article>`).join('')}</div></section>`).join('')}</div></section>`},
 
