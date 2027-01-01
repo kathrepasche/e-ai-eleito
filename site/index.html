@@ -311,7 +311,7 @@ const salva=()=>{try{localStorage.setItem(CHAVE,JSON.stringify({uf:S.uf,cidade:S
 /* Votações em que a pessoa podia votar (nos dados reais, quem não estava no cargo não aparece na lista). */
 const votDe=p=>VOT.filter(v=>v.casa===p.c&&(!R||v.vt[p.id]));
 const minhas=()=>S.todas?PAUTAS:S.pautas;
-const ini=n=>n.split(' ').map(x=>x[0]).slice(0,2).join('');
+const ini=n=>n.split(' ').filter(x=>!/^(d[aeo]s?|e)$/.test(x)).map(x=>x[0]).slice(0,2).join('');
 const pol=id=>POL.find(p=>p.id===id);
 const slug=n=>n.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,'');
 const contato=p=>R?{email:p.email,pag:p.pag}:({email:(p.c==='dep'?'dep.':'sen.')+slug(p.n)+'@'+(p.c==='dep'?'camara.leg.br':'senado.leg.br'),fone:p.c==='dep'?'(61) 3215-5'+(100+POL.indexOf(p)*37):'(61) 3303-'+(4100+POL.indexOf(p)*21),rede:'@'+slug(p.n),geral:p.c==='dep'?'Disque-Câmara: 0800 619 619':'Alô Senado: 0800 061 2211'});

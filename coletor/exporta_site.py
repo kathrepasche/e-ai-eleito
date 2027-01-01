@@ -29,10 +29,11 @@ PAGINA_VEREADORES = "https://www.saopaulo.sp.leg.br/vereadores/"
 PAGINA_DEPUTADOS = "https://www.al.sp.gov.br/deputado/lista/"
 # Quem governa: nome de quem está no cargo, conferido em fonte oficial. Reconferir
 # a cada posse, licença ou renúncia. Prefeito: notícias da Câmara Municipal de dez/2026.
+# Governador e presidente: reeleitos em 2026 (posses em 6 e 5/1/2027).
 EXECUTIVO = [
     {"id": "pf", "n": "Ricardo Nunes", "c": "pref", "p": "MDB", "pag": "https://prefeitura.sp.gov.br/"},
-    {"id": "gv", "n": "Governo de São Paulo", "c": "gov", "p": ""},
-    {"id": "pr", "n": "Presidência da República", "c": "pres", "p": ""},
+    {"id": "gv", "n": "Tarcísio de Freitas", "c": "gov", "p": "REPUBLICANOS", "pag": "https://www.saopaulo.sp.gov.br/"},
+    {"id": "pr", "n": "Lula", "c": "pres", "p": "PT", "pag": "https://www.gov.br/planalto/"},
 ]
 
 
