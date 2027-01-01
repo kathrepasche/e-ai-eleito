@@ -167,6 +167,19 @@ a.tr-btn{text-decoration:none}
 .ajuda__passos{display:grid;gap:var(--sp-300);margin:0;padding:0;list-style:none}
 .ajuda__passos li{display:flex;gap:var(--sp-300);align-items:flex-start}
 .ajuda__passos .ee-ico{color:var(--t-brand);width:var(--icon-lg);height:var(--icon-lg)}
+/* Exigir os dados */
+.exige__cargos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-300);border:0;margin:0;padding:0}
+.exige__cargos legend{padding:0;margin-bottom:var(--sp-200)}
+.exige__cargos .ajuda__op{flex-direction:column;justify-content:center;text-align:center}
+.exige__cargos .ee-predio{max-width:112px}
+.exige__cargos .ajuda__op[aria-pressed="true"]{border-color:var(--t-brand);background:var(--t-brand-subtle);box-shadow:inset 0 0 0 1px var(--t-brand)}
+.exige__passo{display:grid;gap:var(--sp-400)}
+.exige__passo .mensagem .tr-textarea{min-height:420px}
+.exige__passo ul{display:grid;gap:var(--sp-300);margin:0;padding:0;list-style:none}
+.exige__passo #copiado:empty{display:none}
+.exige__passo li{display:flex;align-items:center;gap:var(--sp-300)}
+.exige__passo>.tr-btn,.exige__passo>.tr-btn-group{justify-self:start}
+.chama{display:flex;align-items:center;gap:var(--sp-600)}.chama .ee-ilustra{width:200px;flex:none}.chama .pilha{align-items:flex-start}
 /* O que cada cargo faz */
 .nivel{display:grid;gap:var(--sp-400)}
 .nivel h2{display:flex;align-items:center;gap:var(--sp-200)}
@@ -201,6 +214,7 @@ a.tr-btn{text-decoration:none}
 .explica>.lado{grid-column:1/-1}
 .ajuda{grid-template-columns:minmax(0,1fr);padding:var(--sp-400);gap:var(--sp-300)}.ajuda .ee-mascote{max-width:112px}.ajuda__quem .tr-card{grid-template-columns:88px minmax(0,1fr);align-items:center}.ajuda__quem .tr-card>.tr-btn{grid-column:1/-1}.ajuda__lista{grid-template-columns:minmax(0,1fr)}.ajuda__lugares .ajuda__op{min-height:88px}.ajuda__lugares{grid-template-columns:repeat(2,minmax(0,1fr))}
 .feito .explica{margin-left:-52px}.vazio .tr-btn{padding-inline:var(--sp-300);white-space:nowrap}
+.chama{flex-direction:column;align-items:flex-start;gap:var(--sp-400)}.chama .ee-ilustra{width:144px}
 .breve .ee-ilustra{width:68px}.vazio{gap:var(--sp-400)}.vazio .ee-ilustra{width:80px}
 .ee-politico__acoes{gap:var(--sp-100)}.ee-politico__acoes .tr-btn{padding-inline:var(--sp-300)}.ee-politico__acoes .tr-btn--subtle{padding-inline:var(--sp-150);gap:var(--sp-100)}
 .pautas-grade{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -231,6 +245,7 @@ body{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
 <script src="visual.js"></script>
 <script src="duvidas.js"></script>
 <script src="cidades.js"></script>
+<script src="exigir.js"></script>
 <!-- Dados reais de São Paulo (coletor/exporta_site.py --so-revisados). Com ?exemplo, abre o protótipo completo com dados fictícios. -->
 <script>if(!/[?&]exemplo\b/.test(location.search))document.write('<script src="dados/sp.js"><\/script>')</script>
 <script>
@@ -266,7 +281,7 @@ const CARGO={pref:'Prefeito',ver:'Vereador',gov:'Governador',est:'Deputado estad
 /* Cargos locais e estaduais entram no MVP (28/11/2026). Onde ainda não lemos a fonte, o card avisa "dados em breve". */
 const LOCAL=R?['pref','gov','pres']:['pref','ver','gov','est'];
 const onde=p=>p.c==='pres'?'Brasil':(p.c==='pref'||p.c==='ver')?(S.cidade||'sua cidade'):(S.uf||'UF');
-const avisoDados=p=>{const cid=p.c==='pref'||p.c==='ver';return `<div class="breve">${ilustra('breve')}<div><p class="tr-msg__title">${R?'Dados em breve':`Dados ${cid?'da sua cidade':'do seu estado'} em breve`}</p><p class="suave">${R?'Começamos por quem vota. Sanções, vetos e decretos chegam depois.':`${p.c==='pref'?'A prefeitura':p.c==='ver'?'A câmara municipal':p.c==='gov'?'O governo do estado':'A assembleia'} ainda não publica ${p.c==='pref'||p.c==='gov'?'decisões':'votos e presenças'} num formato que a gente consiga ler. Avisamos quando chegar.`}</p></div></div>`};
+const avisoDados=p=>{const cid=p.c==='pref'||p.c==='ver';return `<div class="breve">${ilustra('breve')}<div><p class="tr-msg__title">${R?'Dados em breve':`Dados ${cid?'da sua cidade':'do seu estado'} em breve`}</p><p class="suave">${R?'Começamos por quem vota. Sanções, vetos e decretos chegam depois.':`${p.c==='pref'?'A prefeitura':p.c==='ver'?'A câmara municipal':p.c==='gov'?'O governo do estado':'A assembleia'} ainda não publica ${p.c==='pref'||p.c==='gov'?'decisões':'votos e presenças'} num formato que a gente consiga ler. Avisamos quando chegar.`}</p>${R?'':`<a class="tr-btn" href="#exigir" data-ex="${p.c}" style="margin-top:var(--sp-200)">${I('megafone')}Exigir os dados</a>`}</div></div>`};
 const VOT=R?R.votacoes:[
 {id:'c1',casa:'dep',d:'2026-11-18',pa:'Saúde',f:'Amplia o horário dos postos de saúde até as 22h em cidades grandes',r:'Aprovado'},
 {id:'c2',casa:'dep',d:'2026-11-18',pa:'Educação',f:'Cria bolsa para alunos do ensino médio que fizerem estágio',r:'Aprovado'},
@@ -402,9 +417,10 @@ inicio(){return `<section class="band hero tr-inverse"><div class="wrap">
 <div class="regras">
 ${[['igual','Apartidário','O mesmo critério para todos os partidos.'],['fatos','Fato, não opinião','Mostramos o que fizeram. Quem julga é você.'],['fora','Fonte oficial','Toda informação tem link para conferir.'],['cadeado','Seus dados são seus',R?'Sem conta e sem cadastro. Suas escolhas ficam só no seu aparelho.':'Não vendemos nem compartilhamos.']].map(([k,t,x])=>`<div class="regra">${assunto(k)}<div><h3 class="tr-subtitle">${t}</h3><p class="suave">${x}</p></div></div>`).join('')}
 </div></div></section>
-<section class="band"><div class="wrap duvidas">${ilustra('espia')}<div class="pilha" style="gap:var(--sp-500)"><h2 class="tr-title-2">Perguntas frequentes</h2><div class="tr-accordion">
+<section class="band"><div class="wrap chama">${ilustra('breve')}<div class="pilha"><h2 class="tr-title-2">Sua cidade ou seu estado ainda não está aqui?</h2><p class="suave">A lei garante: você pode pedir os votos e as faltas dos seus políticos, de graça. O pedido já vem pronto.</p><a class="tr-btn tr-btn--lg" href="#exigir" data-ex="">${I('megafone')}Exigir os dados</a></div></div></section>
+<section class="band faixa-clara"><div class="wrap duvidas">${ilustra('espia')}<div class="pilha" style="gap:var(--sp-500)"><h2 class="tr-title-2">Perguntas frequentes</h2><div class="tr-accordion">
 <details><summary>Quanto custa?</summary><p>${R?'Nada. O site é gratuito.':'Nada. O resumo semanal é gratuito.'}</p></details>
-<details><summary>Quais cargos vocês acompanham?</summary><p>${R?'Os vereadores da cidade de São Paulo e os deputados estaduais, deputados federais e senadores do estado de São Paulo. Prefeito, governador, presidente e outros lugares chegam depois.':'De vereador a presidente. Onde a cidade ou o estado ainda não publica os dados, avisamos.'}</p></details>
+<details><summary>Quais cargos vocês acompanham?</summary><p>${R?'Os vereadores da cidade de São Paulo e os deputados estaduais, deputados federais e senadores do estado de São Paulo. Prefeito, governador, presidente e outros lugares chegam depois. Não é de São Paulo? <a class="tr-link" href="#exigir" data-ex="">Exija os dados da sua cidade</a>.':'De vereador a presidente. Onde a cidade ou o estado ainda não publica os dados, avisamos.'}</p></details>
 <details><summary>Vocês sabem em quem eu votei?</summary><p>Não. Você escolhe quem quer acompanhar, eleito ou não, e isso não revela seu voto.</p></details>
 ${R?`<details><summary>Preciso criar conta?</summary><p>Não. Suas escolhas ficam guardadas só neste aparelho. Se você limpar os dados do navegador, elas somem.</p></details>
 <details><summary>De quando são os dados?</summary><p>Mostramos votações de ${faixa(R.ini,R.fim)}, tiradas das fontes oficiais.</p></details>
@@ -433,7 +449,7 @@ corpo=`<div class="etapa__topo">${ilustra(c)}<div><p class="tr-body-sm apoio">Et
 ${S.et||R?'':`<div class="tr-field"><label class="tr-label" for="uf">Seu estado</label><select class="tr-select" id="uf"><option value="">Escolha</option>${UFS.map(u=>`<option ${S.uf===u?'selected':''}>${u}</option>`).join('')}</select></div>
 ${S.uf?`<div class="tr-field"><label class="tr-label" for="cidade">Sua cidade</label><input class="tr-input" id="cidade" type="text" autocomplete="address-level2" value="${esc(S.cidade||'')}" placeholder="Ex.: Florianópolis"><p class="tr-hint">A cidade onde você vota.</p></div>`:''}`}
 ${semUF?'':lista}
-${S.et?'':`<p class="suave">Escolha quem você quiser, eleito ou não. Ninguém fica sabendo em quem você votou.${R?' Começamos por São Paulo; outros lugares chegam depois.':''}</p>${avisoPiloto}`}
+${S.et?'':`<p class="suave">Escolha quem você quiser, eleito ou não. Ninguém fica sabendo em quem você votou.${R?' Começamos por São Paulo; outros lugares chegam depois.':''}</p>${R?'<p class="suave">Não é de São Paulo? <a class="tr-link" href="#exigir" data-ex="">Exija os dados da sua cidade</a>.</p>':''}${avisoPiloto}`}
 <div class="etapa__acoes">${S.et?'<button type="button" class="tr-btn tr-btn--subtle tr-btn--lg" id="volta">Voltar</button>':''}<span class="tr-body-sm apoio" role="status">${S.seg.length?'De olho em&nbsp;'+S.seg.length:fim?'Escolha pelo menos um nome, em qualquer cargo':''}</span><button type="button" class="${n||fim?B.pri:'tr-btn tr-btn--lg'}" id="prox" ${semUF||(fim&&!S.seg.length)?'disabled':''}>${fim?'Ver pautas':n?'Continuar':'Pular este cargo'}</button></div>`}
 if(S.passo===2){const n=S.pautas.length;
 corpo=`<div><p class="tr-body-sm apoio">Etapa ${ETAPAS.length+1} de ${NET}</p><h1 class="tr-title-1">O que importa pra você?</h1></div><p class="suave">Escolha de 3 a 5 pautas, ou acompanhe todas.</p>
@@ -547,6 +563,48 @@ ${sil.length?aviSil(`Nos últimos 3 meses, nenhuma palavra sobre <strong>${sil.s
 ${vs.length>max?`<button type="button" class="tr-btn" style="align-self:flex-start" data-tudo="${p.id}">Ver as outras ${vs.length-max}</button>`:''}
 <p class="tr-body-sm apoio">Votações simbólicas não registram o voto de cada parlamentar e não aparecem aqui.</p></section>`,
 cobrar(p.n.split(' ')[0],contatos([['email','E-mail do gabinete',k.email.replace('@','<wbr>@')],['fone','Telefone do gabinete',k.fone],['arroba','Redes sociais',k.rede],['voz','Ligação gratuita',k.geral]]),msgPadrao(p),k.email))}};
+
+/* Exigir os dados: onde ainda não temos dados, a pessoa manda um pedido pela Lei de Acesso à Informação (exigir.js). Nada do que ela escolhe ou escreve sai do aparelho. */
+const exDe=()=>S.ex||(S.ex={uf:'',cid:'',c:'',ok:false});
+const exLocal=c=>c==='ver'||c==='pref';
+const exCargos=u=>u==='DF'?[['est','Deputados distritais'],['gov','Governador']]:[['ver','Vereadores'],['pref','Prefeito'],['est','Deputados estaduais'],['gov','Governador']];
+const deCid=c=>`${['Rio de Janeiro','Recife'].includes(c)?'do':'de'} ${c}`;
+const exOrgao=({uf,cid,c})=>c==='ver'?`Câmara Municipal ${deCid(cid)}`:c==='pref'?`Prefeitura ${deCid(cid)}`:uf==='DF'?(c==='est'?'Câmara Legislativa do Distrito Federal':'Governo do Distrito Federal'):c==='est'?`Assembleia Legislativa ${EST[uf]}`:`Governo do Estado ${EST[uf]}`;
+const daqui=n=>{const d=new Date();d.setDate(d.getDate()+n);return `${d.getDate()} de ${MES[d.getMonth()]}`};
+views.exigir=()=>{const x=exDe();return x.ok?exPedido(x):exForm(x)};
+const exForm=x=>`<section class="band"><div class="col"><div class="pilha"><h1 class="tr-title-1" tabindex="-1">Exija os dados <span class="ee-grifo">de onde você vota</span></h1>
+<p class="suave">Você tem direito de saber como seus políticos votam e quando faltam. Pedir é de graça, e o órgão é obrigado por lei a responder.</p></div>
+<form class="pilha" id="fEx" style="gap:var(--sp-500)" novalidate>
+<div class="tr-field"><label class="tr-label" for="zuf">Seu estado</label><select class="tr-select" id="zuf"><option value="">Escolha</option>${Object.keys(EST).sort((a,b)=>nomeUF(a).localeCompare(nomeUF(b))).map(k=>`<option value="${k}" ${x.uf===k?'selected':''}>${nomeUF(k)}</option>`).join('')}</select></div>
+${x.uf?`<fieldset class="exige__cargos"><legend class="tr-label">De quem você quer os dados?</legend>${exCargos(x.uf).map(([c,t])=>`<button type="button" class="ajuda__op" data-exc="${c}" aria-pressed="${x.c===c}">${ilustra(c)}<span>${t}</span></button>`).join('')}</fieldset>`:''}
+${x.uf&&exLocal(x.c)?`<div class="tr-field"><label class="tr-label" for="zcid">Sua cidade</label><span class="tr-hint" id="zdica">Digite as primeiras letras ou escolha na lista</span><div class="combo"><input class="tr-input" id="zcid" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="zlista" autocomplete="off" aria-describedby="zdica zerro" value="${esc(x.cid)}"></div><ul class="tr-list tr-list--interactive combo__lista" id="zlista" role="listbox" aria-label="Cidades" hidden></ul><span class="tr-visually-hidden" id="zconta" role="status"></span></div>`:''}
+<p class="tr-error-msg" id="zerro" role="alert"></p>
+<button type="submit" class="${B.pri}" style="align-self:flex-start">${I('megafone')}Exigir os dados</button></form>
+<p class="tr-body-sm apoio">Deputados federais e senadores não precisam de pedido: os votos deles já são públicos. Falta a gente trazer os dos outros estados.</p></div></section>`;
+const exTopo=(x,t,sub)=>`<button type="button" class="tr-btn tr-btn--subtle" data-exv="1" style="align-self:flex-start">${I('voltar')}Trocar lugar ou cargo</button>
+<div class="etapa__topo">${ilustra(x.c)}<div><h1 class="tr-title-1" tabindex="-1">${t}</h1><p class="suave">${sub}</p></div></div>`;
+const EXB={sic:['Abrir o canal de pedidos','É a página que o próprio órgão indica para pedir informações.'],ouv:['Abrir a ouvidoria','Não achamos um canal só para pedidos de informação. Comece pela ouvidoria.'],fale:['Abrir o atendimento','Não achamos um canal só para pedidos de informação. Comece pelo atendimento geral.'],email:['Abrir no e-mail','Mande para a ouvidoria e assine com seu nome completo.'],site:['Abrir o site oficial','No site, procure por “Acesso à Informação”, “e-SIC” ou “Ouvidoria”.']};
+const exCanal=(x,org)=>{const k=(CANAIS[x.c]||{})[exLocal(x.c)?`${x.uf}|${x.cid}`:x.uf];
+if(k){const [b,d]=EXB[k[0]];return `<p>${d}${k[0]==='email'?` O endereço é <strong>${k[1].replace('@','<wbr>@')}</strong>.`:''}</p>${k[0]==='email'?`<a class="${B.pri}" id="mail" href="mailto:${k[1]}?subject=${encodeURIComponent('Pedido de acesso à informação')}">${I('email')}${b}</a>`:`<a class="${B.pri}" href="${esc(k[1])}" target="_blank" rel="noopener">${I('fora')}${b}</a>`}`}
+return `<p>Ainda não temos o endereço certo deste órgão. Para achar:</p><ul><li>${assunto('busca')}<span>Procure por “${esc(org)} acesso à informação”.</span></li><li>${assunto('selo')}<span>O endereço oficial costuma terminar em <strong>${x.c==='ver'||x.c==='est'?'.leg.br ou .gov.br':'.gov.br'}</strong>.</span></li><li>${assunto('fone')}<span>Não achou? Ligue ou vá até lá. O pedido também pode ser feito assim.</span></li></ul>
+<a class="${B.pri}" href="https://www.google.com/search?q=${encodeURIComponent(`${org}${exLocal(x.c)?' '+x.uf:''} acesso à informação e-SIC`)}" target="_blank" rel="noopener">${I('busca')}Procurar o canal no Google</a>`};
+const exPedido=x=>{const org=exOrgao(x),leg=x.c==='ver'||x.c==='est',volta=corpo=>`<section class="band"><div class="col">${corpo}</div></section>`;
+if(exLocal(x.c)&&semPrefeitura(x))return volta(`${exTopo({c:'gov'},'Aqui o pedido é para o governo do estado',SEM_PREF[x.uf][0])}<button type="button" class="${B.pri}" data-exg="1" style="align-self:flex-start">${I('megafone')}Pedir ao governo de Pernambuco</button>`);
+if(x.uf==='SP'&&(x.c==='est'||x.c==='gov'||x.cid==='São Paulo'))return volta(leg?`${exTopo(x,'Esses dados já estão aqui','Nem precisa pedir. É só escolher em quem ficar de olho.')}<a class="${B.pri}" href="#cadastro" data-ed="1" data-abre="${x.c}" style="align-self:flex-start">${I('olho')}Ficar de olho</a>`
+:`${exTopo(x,'Este é por nossa conta','São Paulo é o nosso ponto de partida. Sanções, vetos e decretos chegam depois dos votos.')}<a class="tr-btn tr-btn--lg" href="#semana" style="align-self:flex-start">Ver o Tô de olho</a>`);
+const itens=leg?[['urna','Como cada um votou'],['calendario','Quem faltou às sessões, e por quê'],['grupo','Quem foi às comissões e audiências públicas']]:[['caneta','Leis sancionadas'],['veto','Vetos, com os motivos'],['documento','Decretos'],['calendario','Agenda oficial']];
+return volta(`${exTopo(x,'Seu pedido está pronto',`Para: <strong>${esc(org)}</strong>`)}
+<section class="tr-card exige__passo"><h2 class="tr-title-3">1. Copie o pedido</h2><ul>${itens.map(([k,t])=>`<li>${assunto(k)}<span>${t}</span></li>`).join('')}</ul>
+<button type="button" class="${B.pri}" id="copiar">${I('copiar')}Copiar o pedido</button><p class="tr-body-sm apoio" id="copiado" role="status" data-ok="Pedido copiado. Agora é só colar no canal do órgão."></p>
+<details class="mensagem"><summary>${I('editar')}Ler ou mudar o texto</summary><div class="tr-field" style="max-width:none"><label class="tr-label" for="msg">Mude o que quiser antes de copiar</label><textarea class="tr-textarea" id="msg">${esc(PEDIDO({c:x.c,orgao:org,quem:x.c==='ver'?'vereador':'deputado'}))}</textarea></div></details></section>
+<section class="tr-card exige__passo"><h2 class="tr-title-3">2. Envie ao órgão</h2>${exCanal(x,org)}
+<p class="tr-body-sm apoio">Quem envia é você. O órgão pede seu nome e um contato, e pode pedir um cadastro. Não é preciso dizer o motivo. Nós não vemos nem guardamos nada disso.</p></section>
+<section class="tr-card exige__passo"><h2 class="tr-title-3">3. Cobre a resposta</h2><ul>
+<li>${assunto('documento')}<span>Guarde o número do pedido (protocolo).</span></li>
+<li>${assunto('calendario')}<span>O prazo é de <strong>20 dias</strong>. Enviando hoje, seria por volta de ${daqui(20)}. O órgão pode pedir mais 10 dias, se explicar por quê.</span></li>
+<li>${assunto('megafone')}<span>Negaram? Você tem 10 dias para recorrer. Ninguém respondeu? Reclame na ouvidoria: atrasar de propósito é contra a lei.</span></li></ul>
+<a class="tr-link" href="${LAI}" target="_blank" rel="noopener">${I('fora','ee-ico--sm')}Lei de Acesso à Informação (artigos 10, 11, 12, 15 e 32)</a></section>`)};
+const mostraEx=()=>{render();scrollTo(0,0);const h=app.querySelector('h1');if(h)h.focus({preventScroll:true})};
 
 /* Peças do perfil, iguais para todos os cargos */
 const moldura=(cabeca,principal,lado)=>`<section class="band"><div class="wrap pilha" style="gap:var(--sp-600)">${cabeca}<div class="perfil"><div class="perfil__principal">${principal}</div><aside class="perfil__lado">${lado}</aside></div></div></section>`;
@@ -729,6 +787,10 @@ else if(t.dataset.dl){S.dl=t.dataset.dl;S.dp=null;mostraAjuda()}
 else if(t.dataset.dp){S.dp=t.dataset.dp;mostraAjuda()}
 else if(t.dataset.dz){S.dl=S.dp=null;S.dq='';mostraAjuda()}
 else if(t.dataset.ed){S.passo=+t.dataset.ed;if(S.passo===1)S.et=Math.max(0,ETAPAS.findIndex(x=>x[0]===t.dataset.abre))}
+else if(t.dataset.ex!==undefined){const c=t.dataset.ex,u=R?'':S.uf;S.ex={uf:u,cid:u&&achaCidade(u,S.cidade||'')||'',c:c||'',ok:false}}
+else if(t.dataset.exc){const x=exDe(),i=document.getElementById('zcid');if(i)x.cid=i.value;x.c=t.dataset.exc;render();(document.getElementById('zcid')||app.querySelector('[data-exc][aria-pressed=true]')).focus()}
+else if(t.dataset.exv){exDe().ok=false;mostraEx()}
+else if(t.dataset.exg){Object.assign(exDe(),{c:'gov',cid:''});mostraEx()}
 else if(t.dataset.cobrar){S.irCobrar=true}
 else if(t.dataset.aba){S.abaE=t.dataset.aba;render();scrollTo(0,0)}
 else if(t.dataset.r){const[q,o]=t.dataset.r.split(':');S.resp[q]=S.resp[q]===o?undefined:o;render()}
@@ -743,15 +805,15 @@ else if(t.dataset.pick!==undefined){S.picker=t.dataset.pick||null;S.buscaC='';LI
 else if(t.dataset.ir)trocaAba(t.dataset.ir)
 else if(t.id==='sair'){S={...S,seg:[],email:'',nome:'',ok:false,uf:R?'SP':'',pautas:['Saúde','Educação','Segurança'],todas:false,ocultos:[],zl:null,passo:1,et:0};try{localStorage.removeItem(CHAVE)}catch(err){}location.hash='#inicio'}
 else if(t.id==='apagar'){document.getElementById('apagarMsg').textContent='Na versão real, isto apaga sua conta e seus dados dos nossos servidores, como prevê a LGPD. Aqui no protótipo, use “Sair deste aparelho”.'}
-else if(t.id==='copiar'){const m=document.getElementById('msg').value,o=document.getElementById('copiado');try{navigator.clipboard.writeText(m).then(()=>o.textContent='Mensagem copiada. Cole no e-mail ou na rede social.',()=>o.textContent='Não deu para copiar. Selecione o texto e copie.')}catch(err){o.textContent='Não deu para copiar. Selecione o texto e copie.'}}
+else if(t.id==='copiar'){const m=document.getElementById('msg').value,o=document.getElementById('copiado');try{navigator.clipboard.writeText(m).then(()=>o.textContent=o.dataset.ok||'Mensagem copiada. Cole no e-mail ou na rede social.',()=>o.textContent='Não deu para copiar. Selecione o texto e copie.')}catch(err){o.textContent='Não deu para copiar. Selecione o texto e copie.'}}
 else if(t.id==='mail'){t.href=t.href.split('&body=')[0]+'&body='+encodeURIComponent(document.getElementById('msg').value)}});
-app.addEventListener('change',e=>{if(e.target.id==='zuf'){S.zu=e.target.value;mostraAjuda();document.getElementById(S.zu&&S.zu!=='DF'?'zcid':'zuf').focus();return}if(e.target.id==='uf'||e.target.id==='cidade')S.zl=null;if(e.target.id==='uf'){S.uf=e.target.value;rerender()}if(e.target.id==='cidade'){S.cidade=e.target.value.trim();rerender()}if(e.target.id==='cargoE'){S.cargoE=e.target.value;S.cmp=null;render()}});
+app.addEventListener('change',e=>{if(e.target.id==='zuf'&&e.target.form.id==='fEx'){const x=exDe();x.uf=e.target.value;x.cid='';if(x.uf==='DF'&&exLocal(x.c))x.c='';render();document.getElementById('zuf').focus();return}if(e.target.id==='zuf'){S.zu=e.target.value;mostraAjuda();document.getElementById(S.zu&&S.zu!=='DF'?'zcid':'zuf').focus();return}if(e.target.id==='uf'||e.target.id==='cidade')S.zl=null;if(e.target.id==='uf'){S.uf=e.target.value;rerender()}if(e.target.id==='cidade'){S.cidade=e.target.value.trim();rerender()}if(e.target.id==='cargoE'){S.cargoE=e.target.value;S.cmp=null;render()}});
 app.addEventListener('input',e=>{if(e.target.id==='zcid'){combo.abre();return}if(e.target.id==='duvida'){S.dq=e.target.value;document.getElementById('ajudaMeio').innerHTML=ajudaMeio();const q=S.dq.trim();document.querySelector('#ajuda .ee-mascote').outerHTML=mascote(q.length<3?'ola':acha(q).length?'pensa':'perdido');return}if(e.target.matches('.buscaC,.buscaG')){const g=e.target.dataset.c;if(g){LISTA.q[g]=e.target.value;delete LISTA.n[g]}else{S.buscaC=e.target.value;LISTA.n={}}const pos=e.target.selectionStart,id=e.target.id;render();const b=document.getElementById(id);b.focus();b.setSelectionRange(pos,pos);return}});
 /* Em páginas embutidas o envio de formulário pode estar bloqueado: o botão e o Enter chamam o mesmo caminho sem depender dele. */
 const envia=f=>f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
 app.addEventListener('click',e=>{const b=e.target.closest('button[type=submit]');if(b&&b.form){e.preventDefault();envia(b.form);return}
 if(e.target.id==='zcid'&&combo.ul().hidden)combo.abre(true);const li=e.target.closest('#zlista [role=option]');if(li)combo.escolhe(li)});
-app.addEventListener('mousedown',e=>{if(e.target.closest('#zlista,#fOnde button'))e.preventDefault()});
+app.addEventListener('mousedown',e=>{if(e.target.closest('#zlista,#fOnde button,#fEx button'))e.preventDefault()});
 app.addEventListener('focusin',e=>{if(e.target.id==='zcid'){e.target.select();combo.abre(true)}});
 app.addEventListener('focusout',e=>{if(e.target.id==='zcid')combo.fecha()});
 app.addEventListener('keydown',e=>{const t=e.target;
@@ -761,6 +823,8 @@ if(t.dataset.ir&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault()
 if(e.key==='Enter'&&!combo.ul().hidden){const o=combo.ul().querySelectorAll('[role=option]'),a=combo.ativa()||(o.length===1&&o[0]);if(a){e.preventDefault();combo.escolhe(a);return}}}
 if(e.key==='Enter'&&t.matches('form input:not([type=checkbox])')){e.preventDefault();envia(t.form)}});
 app.addEventListener('submit',e=>{e.preventDefault();
+if(e.target.id==='fEx'){const x=exDe(),i=document.getElementById('zcid'),c=i&&achaCidade(x.uf,i.value),m=!x.uf?'Escolha seu estado.':!x.c?'Escolha de quem você quer os dados.':i&&!c?'Escolha uma cidade da lista.':'';
+if(m){document.getElementById('zerro').textContent=m;(i||document.getElementById('zuf')).focus();return}x.cid=i?c:'';x.ok=true;mostraEx();return}
 if(e.target.id==='fOnde'){const u=document.getElementById('zuf').value,i=document.getElementById('zcid'),c=u&&achaCidade(u,i?i.value:'');
 if(!c){document.getElementById('zerro').textContent=!u?'Escolha o estado.':i.value.trim()?`Não achei essa cidade em ${nomeUF(u)}. Confira o nome ou escolha na lista.`:'Escolha a cidade.';(u?i:document.getElementById('zuf')).focus();if(i&&i.value.trim())combo.fecha();return}
 S.zl={uf:u,cid:c};S.zt=false;S.zu=undefined;if(!R&&!S.uf){S.uf=u;S.cidade=c;salva()}mostraAjuda();return}
