@@ -118,4 +118,4 @@ Peça também: ${link}`};
 
 /* Contador de "Já enviei meu pedido" (db/contador.sql, no Supabase). Vazio = o contador não aparece.
    A chave daqui é a publicável (sb_publishable_... ou anon), feita para ficar no site. Nunca coloque aqui a chave secreta (service_role). */
-window.CONTADOR={url:'',chave:''};
+window.CONTADOR={url:'https://bntfyxpxzuvhnzlpplpy.supabase.co',chave:'sb_publishable_y-4A3ejoISxYC2XLLpCuQw_KaeW0XMV'};
