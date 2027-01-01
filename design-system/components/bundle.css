@@ -546,3 +546,6 @@
 .il-l,.il-lg,.il-lm{fill:none;stroke:var(--t-fg-1);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 .il-lg{stroke-width:7}.il-lm{stroke:var(--t-mark-fg);stroke-width:3}
 .il-txt{font:700 15px/1 var(--t-font-display);fill:var(--t-mark-fg)}.il-txt--g{font-size:26px}
+.il-w{fill:color-mix(in srgb,var(--t-mark) 6%,white)}
+.il-b{fill:none;stroke:var(--t-fg-1);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.ee-mascote{display:block;width:100%;max-width:180px;height:auto}

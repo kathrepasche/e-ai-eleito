@@ -135,6 +135,23 @@ a.tr-btn{text-decoration:none}
 .grupo>summary>span{flex:1}
 .grupo>.lista{padding:0 var(--sp-400) var(--sp-400)}
 .grupo .pessoa{border-top:var(--stroke-thin) solid var(--t-border-subtle);padding-top:var(--sp-300)}
+/* Mascote: de quem é esse problema? */
+.ajuda{display:grid;grid-template-columns:180px minmax(0,1fr);gap:var(--sp-600);align-items:start;background:var(--t-brand-subtle);border-radius:var(--r-2xl);padding:var(--sp-600)}
+.ajuda__fala{display:grid;gap:var(--sp-400)}
+.ajuda__fala h2:focus{outline:none}
+.ajuda .tr-field{max-width:420px}
+.ajuda__lugares{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-300)}
+.ajuda__op{display:flex;align-items:center;gap:var(--sp-300);width:100%;min-height:60px;padding:var(--sp-300);border:var(--stroke-thin) solid var(--t-border-control);border-radius:var(--r-lg);background:var(--t-surface-raised);color:var(--t-fg-1);font:600 16px/22px var(--font-sans);text-align:left;cursor:pointer}
+.ajuda__op:hover{border-color:var(--t-brand)}
+.ajuda__lugares .ajuda__op{flex-direction:column;justify-content:center;text-align:center;min-height:112px;gap:var(--sp-200)}
+.ajuda__lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-300)}
+.ajuda__quem{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--sp-300)}
+.ajuda__quem .tr-card{align-content:start;justify-items:start}
+.ajuda__quem .ee-predio{max-width:120px}
+.ajuda__quem p+p{margin-top:0}
+.ajuda__passos{display:grid;gap:var(--sp-300);margin:0;padding:0;list-style:none}
+.ajuda__passos li{display:flex;gap:var(--sp-300);align-items:flex-start}
+.ajuda__passos .ee-ico{color:var(--t-brand);width:var(--icon-lg);height:var(--icon-lg)}
 /* O que cada cargo faz */
 .nivel{display:grid;gap:var(--sp-400)}
 .nivel h2{display:flex;align-items:center;gap:var(--sp-200)}
@@ -164,6 +181,7 @@ a.tr-btn{text-decoration:none}
 @media(max-width:600px){.regras{grid-template-columns:minmax(0,1fr)}.numeros .tr-card{padding:var(--sp-300)}.numeros b{font-size:22px;line-height:28px}
 .capa{grid-template-columns:minmax(0,1fr)}.capa .ee-ilustra{max-width:180px}
 .explica>.lado{grid-column:1/-1}
+.ajuda{grid-template-columns:minmax(0,1fr);padding:var(--sp-400);gap:var(--sp-300)}.ajuda .ee-mascote{max-width:112px}.ajuda__quem .tr-card{grid-template-columns:88px minmax(0,1fr);align-items:center}.ajuda__quem .tr-card>.tr-btn{grid-column:1/-1}.ajuda__lista{grid-template-columns:minmax(0,1fr)}.ajuda__lugares .ajuda__op{min-height:88px}.ajuda__lugares{grid-template-columns:repeat(2,minmax(0,1fr))}
 .feito .explica{margin-left:-52px}.vazio .tr-btn{padding-inline:var(--sp-300);white-space:nowrap}
 .breve .ee-ilustra{width:68px}.vazio{gap:var(--sp-400)}.vazio .ee-ilustra{width:80px}
 .ee-politico__acoes{gap:var(--sp-100)}.ee-politico__acoes .tr-btn{padding-inline:var(--sp-300)}.ee-politico__acoes .tr-btn--subtle{padding-inline:var(--sp-150);gap:var(--sp-100)}
@@ -191,6 +209,7 @@ body{padding-bottom:calc(60px + env(safe-area-inset-bottom))}}
 <p class="tr-body-sm apoio" id="rodAviso">Protótipo: nomes, partidos e votações são fictícios. Nenhum e-mail é enviado.</p>
 </div></footer>
 <script src="visual.js"></script>
+<script src="duvidas.js"></script>
 <!-- Piloto de São Paulo: abra com ?dados=sp depois de rodar coletor/exporta_site.py. Sem isso, o protótipo segue com dados fictícios. -->
 <script>if(/[?&]dados=sp\b/.test(location.search))document.write('<script src="dados/sp.js"><\/script>')</script>
 <script>
@@ -198,7 +217,7 @@ body{padding-bottom:calc(60px + env(safe-area-inset-bottom))}}
 /* R = dados reais do piloto (coletor/exporta_site.py). Sem eles, R é null e tudo abaixo usa os dados fictícios. */
 const R=window.DADOS_SP||null;
 /* Ícones e ilustrações (visual.js) */
-const {I,assunto,icoPauta,ilustra}=EE;
+const {I,assunto,icoPauta,ilustra,mascote}=EE;
 document.querySelectorAll('[data-ico]').forEach(a=>a.insertAdjacentHTML('afterbegin',I(a.dataset.ico)));
 const ICON=(s,small)=>small?`<svg width="${s}" height="${s}" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="28" fill="#3B3486"/><rect x="12" y="14" width="80" height="56" rx="8" fill="#F7F5F0"/><text x="22" y="46" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="24" fill="#5A5A66">FIM</text><path d="M18 38H72" stroke="#1B1B1F" stroke-width="5" stroke-linecap="round"/><path d="M46 50H104A8 8 0 0 1 112 58V90A8 8 0 0 1 104 98H70L56 110V98H46A8 8 0 0 1 38 90V58A8 8 0 0 1 46 50Z" fill="#F5C544"/><text x="75" y="88" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="32" fill="#1B1B1F">?</text></svg>`
 :`<svg viewBox="0 0 120 120" role="img" aria-label="Tela da urna com FIM riscado e um balão E aí?"><rect width="120" height="120" rx="28" fill="#3B3486"/><rect x="14" y="16" width="80" height="54" rx="7" fill="#F7F5F0"/><text x="26" y="42" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="17" fill="#5A5A66">FIM</text><path d="M22 36H64" stroke="#1B1B1F" stroke-width="3" stroke-linecap="round"/><rect x="14" y="78" width="14" height="10" rx="3" fill="#F7F5F0"/><rect x="32" y="78" width="14" height="10" rx="3" fill="#F7F5F0" fill-opacity=".6"/><path d="M50 54H102A6 6 0 0 1 108 60V88A6 6 0 0 1 102 94H68L56 106V94H50A6 6 0 0 1 44 88V60A6 6 0 0 1 50 54Z" fill="#F5C544"/><text x="76" y="80" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="16" fill="#1B1B1F">E aí?</text></svg>`;
@@ -446,7 +465,7 @@ ${avisoPiloto}
 ${S.ocultos.length?`<p class="tr-body-sm apoio">Cargo oculto: ${S.ocultos.map(c=>secoes.find(x=>x[0]===c)[1]).join(', ')} · <button type="button" class="tr-btn tr-btn--subtle tr-btn--sm" data-mostrar="1">Mostrar de novo</button></p>`:''}
 </div></section>`},
 
-cargos(){/* [id, nome, prazo e quantidade, papel, o que faz [ícone, texto], o que não é com o cargo] */
+cargos(){/* O mascote responde primeiro; abaixo, a lista completa. [id, nome, prazo e quantidade, papel, o que faz [ícone, texto], o que não é com o cargo] */
 const N=[['cidade','Na cidade',[
 ['pref','Prefeito','4 anos','Governa',[['hospital','Postos de saúde, creches e escolas municipais'],['transporte','Ruas, lixo e ônibus'],['caneta','Sanciona ou veta leis da cidade']],'Polícia: isso é com o governador.'],
 ['ver','Vereador','4 anos','Faz leis',[['lei','Cria leis da cidade'],['orcamento','Aprova o orçamento da prefeitura'],['fiscaliza','Fiscaliza o prefeito']],'Asfaltar rua ou contratar médico: quem executa é a prefeitura.']]],
@@ -457,7 +476,8 @@ const N=[['cidade','Na cidade',[
 ['pres','Presidente da República','4 anos · 1 no país','Governa',[['ministerio','Comanda os ministérios'],['caneta','Sanciona ou veta leis do Congresso'],['mp','Edita medidas provisórias e decretos']],'Criar lei sozinho: medida provisória só continua valendo se o Congresso aprovar.'],
 ['dep','Deputado federal','4 anos · 513 no país','Faz leis',[['lei','Cria e vota leis para o país todo'],['orcamento','Aprova o orçamento e indica emendas'],['fiscaliza','Fiscaliza o governo federal']],'Administrar hospital, escola ou posto: isso é de quem governa.'],
 ['sen','Senador','8 anos · 81 no país, 3 por estado','Faz leis',[['lei','Revisa e vota leis da Câmara'],['indica','Aprova indicações, como ministros do STF'],['mapa','Representa o seu estado']],'Fazer obras ou contratar serviços.']]]];
-return `<section class="band"><div class="wrap pilha" style="gap:var(--sp-1000)"><div class="pilha"><h1 class="tr-title-1">O que cada cargo faz</h1><p class="suave">Para cobrar a pessoa certa.</p></div>
+return `<section class="band"><div class="wrap pilha" style="gap:var(--sp-1000)"><div class="pilha"><h1 class="tr-title-1">De quem é a responsabilidade?</h1><p class="suave">Para cobrar a pessoa certa.</p></div>
+<section class="ajuda" id="ajuda" aria-label="Tire sua dúvida">${ajuda()}</section>
 ${N.map(([ic,t,cs])=>`<section class="nivel"><h2 class="tr-title-2">${I(ic)}${t}</h2><div class="nivel__cards">${cs.map(([id,n,m,papel,faz,nao])=>`<article class="tr-card cargo"><div class="cargo__desenho">${ilustra(id)}</div><div class="cargo__corpo"><div><h3 class="tr-title-3">${n}</h3><p class="tr-body-sm apoio">${papel} · ${m}</p></div>
 <ul>${faz.map(([k,x])=>`<li>${assunto(k)}<span>${x}</span></li>`).join('')}</ul><div class="cargo__nao">${I('nao')}<p><strong>Não é com esse cargo:</strong> ${nao.charAt(0).toLowerCase()+nao.slice(1)}</p></div></div></article>`).join('')}</div></section>`).join('')}</div></section>`},
 
@@ -513,6 +533,34 @@ ${ev.length?`<section class="pilha"><div><h2 class="tr-title-3">Audiências e co
 <div class="tr-card lista">${ev.slice(0,3).map(e=>linhaEv(p,e)).join('')}
 ${ev.length>3?`<details class="entender"><summary>Ver os outros ${ev.length-3}</summary><div class="lista">${ev.slice(3).map(e=>linhaEv(p,e)).join('')}</div></details>`:''}</div></section>`:''}`,
 cobrar(p.n,contatos([['email','E-mail do gabinete',k.email&&esc(k.email).replace('@','<wbr>@')],['pagina','Página oficial',`<a class="tr-link" href="${esc(k.pag)}">${p.c==='ver'?'Lista de vereadores':p.c==='est'?'Lista de deputados':'Ver contatos'}</a>`]]),msgPadrao(p),k.email))};
+/* Mascote: conversa guiada. S.dl = lugar, S.dp = problema, S.dq = busca. Nada sai do aparelho. */
+const limpo=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const ITENS=DUVIDAS.flatMap(l=>l.itens.map(i=>({...i,lugar:l})));
+const GOV={pref:['A prefeitura','prefeito',['ver','os vereadores']],gov:['O governo do estado','governador',['est','os deputados estaduais']],pres:['O governo federal','presidente',['dep','os deputados federais, os senadores']]};
+const opcao=i=>`<button type="button" class="ajuda__op" data-dp="${i.id}">${assunto(i.ic)}<span>${i.t}</span></button>`;
+const acha=q=>{const ps=limpo(q).split(/\s+/).filter(w=>w.length>2&&!['que','com','sem','meu','minha','rua','tem','uma','dos','das','nao','falta','problema'].includes(w));const todas=ps.length?ps:limpo(q).split(/\s+/).filter(w=>w.length>2);
+return ITENS.map(i=>{const alvo=limpo(`${i.t} ${i.k||''} ${i.lugar.t}`);return [todas.filter(w=>alvo.includes(w.length>4?w.replace(/s$/,''):w)).length,i]}).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,6).map(x=>x[1])};
+const ajudaFala=(pose,titulo,corpo)=>`${mascote(pose)}<div class="ajuda__fala"><h2 class="tr-title-3" tabindex="-1">${titulo}</h2>${corpo}</div>`;
+const ajudaMeio=()=>{const q=(S.dq||'').trim();if(q.length>2){const a=acha(q);return a.length?`<p class="suave" role="status">É algum destes?</p><div class="ajuda__lista">${a.map(opcao).join('')}</div>`:`<p role="status">Essa eu ainda não sei. Tente outra palavra ou escolha onde está o problema:</p>${lugares()}`}return lugares()};
+const lugares=()=>`<div class="ajuda__lugares">${DUVIDAS.map(l=>`<button type="button" class="ajuda__op" data-dl="${l.id}">${I(l.ic,'ee-ico--lg')}<span>${l.t}</span></button>`).join('')}</div>`;
+function ajuda(){
+const item=ITENS.find(i=>i.id===S.dp),lugar=DUVIDAS.find(l=>l.id===S.dl);
+const volta=(t,a)=>`<button type="button" class="tr-btn" ${a}>${t}</button>`;
+if(item){const casos=item.casos||[[null,item.quem]],quem=[...new Set(casos.map(c=>c[1]))];
+const titulo=item.todos?'É com os três governos':item.casos?'Depende, mas dá para descobrir':`É com ${GOV[item.quem][0].charAt(0).toLowerCase()+GOV[item.quem][0].slice(1)}`;
+const naSP={pref:limpo(S.cidade||'').trim()==='sao paulo',gov:S.uf==='SP'},c=item.canal||{};
+const canais=[c.t,...Object.entries(c.sp||{}).filter(([k])=>naSP[k]).map(x=>x[1])].filter(Boolean);
+const cartao=([como,k])=>{const meus=S.seg.map(pol).filter(p=>p&&p.c===k);return `<div class="tr-card">${ilustra(k)}<div>${como?`<p class="suave">${como}:</p>`:''}<p class="tr-subtitle">${GOV[k][0]}</p><p class="tr-body-sm apoio">Quem comanda: ${GOV[k][1]}</p></div>${meus.length?meus.map(p=>`<a class="tr-btn" href="#perfil-${p.id}">Ver ${esc(p.n)}</a>`).join(''):`<a class="tr-btn" href="#cadastro" data-ed="1" data-abre="${k}">${I('olho')}Ficar de olho</a>`}</div>`};
+return ajudaFala('aponta',titulo,`<p><strong>${item.t}.</strong> ${item.x}</p>
+<div class="ajuda__quem">${casos.map(cartao).join('')}</div>
+<ul class="ajuda__passos">${canais.length?`<li>${I('fone')}<span><strong>Para resolver:</strong> ${canais.join(' ')}</span></li>`:`<li>${I('megafone')}<span><strong>Para resolver:</strong> registre na ouvidoria ${quem.includes('pref')?'da prefeitura':quem.includes('gov')?'do governo do estado':'do governo federal, o Fala.BR'} e guarde o número do protocolo.</span></li>`}
+<li>${I('fiscaliza')}<span><strong>Quem tem que fiscalizar:</strong> ${quem.map(k=>GOV[k][2][1]).join(', ').replace(/, ([^,]*)$/,' e $1')}.</span></li></ul>
+<p class="feito__pe">${`<a class="tr-link" href="${item.lei[1]}">${I('fora','ee-ico--sm')}Fonte oficial: ${item.lei[0]}</a>`}</p>
+<div class="tr-btn-group">${volta('Outra dúvida','data-dz="1"')}</div>`)}
+if(lugar)return ajudaFala('pensa',`${lugar.t}. O que está acontecendo?`,`<div class="ajuda__lista">${lugar.itens.map(opcao).join('')}</div><div>${volta(`${I('voltar')}Voltar`,'data-dz="1"')}</div>`);
+return ajudaFala('ola','Viu um problema? Eu digo de quem é.',`<div class="tr-field"><label class="tr-label" for="duvida">Conte em poucas palavras</label><input class="tr-input" id="duvida" type="search" autocomplete="off" value="${esc(S.dq||'')}" placeholder="Ex.: buraco, creche, hospital"></div>
+<div class="ajuda__fala" id="ajudaMeio">${ajudaMeio()}</div>`)}
+const mostraAjuda=()=>{const a=document.getElementById('ajuda');a.innerHTML=ajuda();a.querySelector('h2').focus({preventScroll:true});if(a.getBoundingClientRect().top<0)a.scrollIntoView()};
 views.eleicao=function(){
 if(R)return `<section class="band"><div class="col"><p class="tr-body-sm apoio">Modo eleição</p><h1 class="tr-title-1">Fica ou troca? <span class="ee-grifo">Você decide.</span></h1><div class="breve">${ilustra('breve')}<p class="suave">Esta parte entra depois: as perguntas dependem das explicações revisadas de cada votação.</p></div></div></section>`;
 const abas=[['balanco','Balanço do mandato'],['form','O que você pensa'],['comp','Comparativo']];
@@ -579,7 +627,10 @@ else if(t.id==='prox'){S.passo++;rerender();scrollTo(0,0)}
 else if(t.id==='volta'){S.passo--;rerender()}
 else if(t.dataset.tudo){S.verTudo=t.dataset.tudo;render()}
 else if(t.dataset.fp){S.filtroP=t.dataset.fp;render()}
-else if(t.dataset.ed){S.passo=+t.dataset.ed}
+else if(t.dataset.dl){S.dl=t.dataset.dl;S.dp=null;mostraAjuda()}
+else if(t.dataset.dp){S.dp=t.dataset.dp;mostraAjuda()}
+else if(t.dataset.dz){S.dl=S.dp=null;S.dq='';mostraAjuda()}
+else if(t.dataset.ed){S.passo=+t.dataset.ed;if(t.dataset.abre)S.gr={[t.dataset.abre]:true}}
 else if(t.dataset.cobrar){S.irCobrar=true}
 else if(t.dataset.aba){S.abaE=t.dataset.aba;render();scrollTo(0,0)}
 else if(t.dataset.r){const[q,o]=t.dataset.r.split(':');S.resp[q]=S.resp[q]===o?undefined:o;render()}
@@ -596,7 +647,7 @@ else if(t.id==='apagar'){document.getElementById('apagarMsg').textContent='Na ve
 else if(t.id==='copiar'){const m=document.getElementById('msg').value,o=document.getElementById('copiado');try{navigator.clipboard.writeText(m).then(()=>o.textContent='Mensagem copiada. Cole no e-mail ou na rede social.',()=>o.textContent='Não deu para copiar. Selecione o texto e copie.')}catch(err){o.textContent='Não deu para copiar. Selecione o texto e copie.'}}
 else if(t.id==='mail'){t.href=t.href.split('&body=')[0]+'&body='+encodeURIComponent(document.getElementById('msg').value)}});
 app.addEventListener('change',e=>{if(e.target.id==='uf'){S.uf=e.target.value;rerender()}if(e.target.id==='cidade'){S.cidade=e.target.value.trim();rerender()}if(e.target.id==='cargoE'){S.cargoE=e.target.value;S.cmp=null;render()}});
-app.addEventListener('input',e=>{if(e.target.classList.contains('buscaC')){S.buscaC=e.target.value;const pos=e.target.selectionStart,id=e.target.id;render();const b=document.getElementById(id);b.focus();b.setSelectionRange(pos,pos);return}if(e.target.id==='busca'){S.busca=e.target.value;const pos=e.target.selectionStart;render();const b=document.getElementById('busca');b.focus();b.setSelectionRange(pos,pos)}});
+app.addEventListener('input',e=>{if(e.target.id==='duvida'){S.dq=e.target.value;document.getElementById('ajudaMeio').innerHTML=ajudaMeio();const q=S.dq.trim();document.querySelector('#ajuda .ee-mascote').outerHTML=mascote(q.length<3?'ola':acha(q).length?'pensa':'perdido');return}if(e.target.classList.contains('buscaC')){S.buscaC=e.target.value;const pos=e.target.selectionStart,id=e.target.id;render();const b=document.getElementById(id);b.focus();b.setSelectionRange(pos,pos);return}if(e.target.id==='busca'){S.busca=e.target.value;const pos=e.target.selectionStart;render();const b=document.getElementById('busca');b.focus();b.setSelectionRange(pos,pos)}});
 app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='fEntrar'){const v=document.getElementById('emE').value.trim();document.getElementById('msgE').textContent=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)?`Se ${v} estiver cadastrado, o link chega em instantes. No protótipo, nenhum e-mail é enviado.`:'Confira o e-mail: parece que falta algo.';return}const emI=document.getElementById('em'),em=emI.value.trim(),lg=document.getElementById('lgpd').checked,er=document.getElementById('erro');
 emI.removeAttribute('aria-invalid');er.textContent='';
 if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){emI.setAttribute('aria-invalid','true');er.textContent='Confira o e-mail: parece que falta algo.';emI.focus();return}

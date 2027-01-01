@@ -19,6 +19,13 @@ As ilustrações dão respiro e fazem o trabalho de uma frase: que cargo é este
 
 No Congresso, a cúpula amarela mostra a casa: voltada para baixo é o Senado; voltada para cima, a Câmara.
 
+## Mascote
+
+O balão amarelo da marca com olhos. Tira dúvidas na página Cargos e espia nos vazios. Use `mascote(pose)`: `ola` (convite), `pensa` (pergunta), `aponta` (resposta), `perdido` (não sabe).
+
+- Ele fala de problemas e de quem responde, nunca opina sobre políticos nem comenta votos.
+- Nunca o desenhe como urna: o mascote oficial do TSE (Pilili) é uma urna, e o produto não pode parecer oficial.
+
 ## Boas práticas
 
 - Pessoas são silhuetas iguais, sem gênero, cor de pele ou roupa.
