@@ -1,0 +1,10 @@
+<!-- @dsCard group="Cívico" height=150 subtitle="Pauta e função do cargo" -->
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><title>Ícones de assunto</title>
+<link rel="stylesheet" href="../../tokens.css"><link rel="stylesheet" href="../bundle.css">
+<style>html,body{margin:0;background:var(--t-bg);color:var(--t-fg-1);font:400 16px/24px var(--t-font-sans)}.tr-preview{padding:var(--sp-600)}</style></head>
+<body><script src="../../../site/visual.js"></script>
+<div class="tr-preview tr-demo" id="root"><div class="tr-row" id="l"></div><script>document.getElementById('l').innerHTML=[['saude','Saúde'],['educacao','Educação'],['seguranca','Segurança'],['transporte','Transporte']].map(([k,t])=>`<span class="tr-row">${EE.assunto(k)}${t}</span>`).join('')</script></div>
+</body>
+</html>

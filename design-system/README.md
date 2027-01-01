@@ -54,6 +54,8 @@ E aí, Eleito? é o design system da plataforma cívica e apartidária que ajuda
 
 - **Ícones de voto** (`.ee-voto`): círculo cheio com check (a favor), círculo com X (contra), círculo com traço (abstenção), círculo tracejado (faltou) e balão (discursou). Sempre com rótulo em texto.
 - **Ícones de interface**: Material Symbols Outlined, peso 400, tamanhos `icon-sm` a `icon-lg`, como no kit base. Sem emoji.
+- **Ícones de assunto** (`.ee-assunto`): um por pauta e por função do cargo, num quadrado `t-brand-subtle`. Sempre com rótulo em texto. Guia em `components/IconesDeAssunto`.
+- **Ilustrações** (`.ee-ilustra`, `.ee-predio`): um prédio por cargo e cenas para vazios, silêncio, "em breve" e o passo a passo. Guia em `components/Ilustracoes`.
 - **Olho**: o símbolo de "Ficar de olho" no botão de seguir e na navegação.
 
 ## Logo

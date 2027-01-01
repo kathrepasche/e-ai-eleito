@@ -3,8 +3,8 @@
 Uso (junta um ou mais JSONs do coletor):
     python exporta_site.py saida/semana-2026-12-01.json
 
-O arquivo gerado fica fora do repositório (.gitignore) de propósito: o repositório
-é público e nada vai ao ar sem revisão humana. Para ver: site/index.html?dados=sp
+O arquivo gerado vai ao ar com o site (GitHub Pages) quando entra na main. Para publicar,
+use sempre --so-revisados: nada vai ao ar sem revisão humana. Para ver: site/index.html
 
 Com --textos (JSON de linguagem/saida/), junta a frase simples, a explicação e a pauta
 de cada votação. O que tem `revisado: false` sai marcado, e o site mostra "Aguardando revisão".
@@ -96,6 +96,7 @@ def main():
     ap = argparse.ArgumentParser(description="Gera os dados do piloto para o site")
     ap.add_argument("arquivos", nargs="+", help="JSONs gerados pelo coletor")
     ap.add_argument("--textos", nargs="*", default=[], help="JSONs de linguagem/saida/ com os textos simples")
+    ap.add_argument("--so-revisados", action="store_true", help="para publicar: deixa de fora a votação sem texto revisado por uma pessoa")
     args = ap.parse_args()
     textos = {i["id"]: i for a in args.textos for i in json.loads(Path(a).read_text(encoding="utf-8"))["itens"]}
     votacoes, presencas, periodos = {}, {}, []
@@ -110,13 +111,16 @@ def main():
     nominais = [v for v in votacoes.values() if v["nominal"]]
     with ThreadPoolExecutor(4) as ex:
         vot = list(ex.map(lambda v: votacao(v, ids, textos), nominais))
+    if args.so_revisados:
+        vot = [v for v in vot if v["s"] and v["s"]["rev"]]
     eventos = [{
         "id": e["id"], "casa": CARGO[e["casa"]], "tipo": e["tipo"], "d": e["data"], "com": e["comissao"],
         "t": e["titulo"], "tema": e["tema"], "url": e["fonte_pagina"],
         "s": {r["politico_id"]: r["situacao"] for r in e["registros"] if r["politico_id"] in ids},
     } for e in presencas.values()]
     dados = {
-        "ini": min(p["inicio"] for p in periodos), "fim": max(p["fim"] for p in periodos), "gerado": date.today().isoformat(),
+        # fim = última votação, e não a última coleta: no recesso, o Tô de olho mostraria uma semana vazia.
+        "ini": min(p["inicio"] for p in periodos), "fim": max((v["d"] for v in vot), default=max(p["fim"] for p in periodos)), "gerado": date.today().isoformat(),
         "politicos": INSTITUICOES + politicos,
         "votacoes": sorted(vot, key=lambda v: (v["d"], v["id"]), reverse=True),
         "eventos": sorted(eventos, key=lambda e: (e["d"], e["id"]), reverse=True),

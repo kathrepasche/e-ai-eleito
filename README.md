@@ -8,7 +8,7 @@ Plataforma cívica e apartidária para o eleitor ficar de olho nos políticos qu
 
 | Pasta | O que tem |
 | --- | --- |
-| `site/` | Protótipo navegável do site (HTML único, dados fictícios) |
+| `site/` | Protótipo navegável do site (HTML único; dados reais de São Paulo, ou fictícios com `?exemplo`) |
 | `email/` | Modelo do e-mail semanal "E aí, eleito?" para o Brevo |
 | `coletor/` | Motor de dados: busca votações da Câmara, do Senado, da Câmara de São Paulo e da ALESP, e a presença em audiências, comissões e plenário |
 | `db/` | Esquema do banco de dados (Supabase / Postgres) |
@@ -35,7 +35,7 @@ O resultado vai para `coletor/saida/semana-AAAA-MM-DD.json`.
 
 ## Como gerar os textos em linguagem simples
 
-Para ver o protótipo com os dados reais de São Paulo, rode `python coletor/exporta_site.py coletor/saida/semana-AAAA-MM-DD.json` e abra `site/index.html?dados=sp`.
+Para atualizar os dados do site, rode `python coletor/exporta_site.py coletor/saida/semana-AAAA-MM-DD.json --textos linguagem/saida/textos-AAAA-MM-DD.json --so-revisados`. O que entra em `site/dados/sp.js` vai ao ar quando chega à `main`.
 
 Depois de rodar o coletor:
 
@@ -52,7 +52,7 @@ Use `--sem-ia` para ver só o contexto que seria enviado, sem gastar com a API.
 
 ## Como ver o protótipo
 
-Abra `site/index.html` no navegador. Os nomes, partidos e votações são fictícios.
+Abra `site/index.html?exemplo` no navegador: é o protótipo completo, com login, e-mail e modo eleição. Os nomes, partidos e votações são fictícios. Sem `?exemplo`, abre o site público, com dados reais de São Paulo.
 
 ## Próximos passos
 
