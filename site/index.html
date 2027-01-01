@@ -499,7 +499,7 @@ ${N.map(([ic,t,cs])=>`<section class="nivel"><h2 class="tr-title-2">${I(ic)}${t}
 perfil(id){const p=pol(id);if(!p)return views.semana();
 if(LOCAL.includes(p.c))return `<section class="band"><div class="col"><a class="tr-btn tr-btn--subtle" href="#semana" style="align-self:flex-start">${I('voltar')}Tô de olho</a>
 <div class="pessoa">${avatar(p,true)}<div><h1 class="tr-title-1">${p.n}</h1><p class="tr-body-sm apoio">${meta(p)}</p></div></div>
-${avisoDados(p)}<a class="tr-btn" href="#cargos" style="align-self:flex-start">O que faz ${p.c==='ver'||p.c==='est'?'um':'o'} ${CARGO[p.c].toLowerCase()}</a></div></section>`;
+${avisoDados(p)}${p.pag?`<a class="tr-btn" href="${p.pag}" target="_blank" rel="noopener" style="align-self:flex-start">Página oficial</a>`:''}<a class="tr-btn" href="#cargos" style="align-self:flex-start">O que faz ${p.c==='ver'||p.c==='est'?'um':'o'} ${CARGO[p.c].toLowerCase()}</a></div></section>`;
 const filtros=lista=>`<div class="filtros" role="group" aria-label="Filtrar por pauta">${['todas',...new Set(lista)].map(k=>pauta(`data-fp="${k}"`,k==='todas'?'Todas':comIco(k),S.filtroP===k)).join('')}</div>`;
 if(R)return perfilReal(p,filtros);
 const cabeca=`<a class="tr-btn tr-btn--subtle" href="#semana" style="align-self:flex-start">${I('voltar')}Tô de olho</a>
