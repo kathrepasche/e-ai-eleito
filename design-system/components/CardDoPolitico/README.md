@@ -14,6 +14,10 @@ O card do político resume, na página Tô de olho, o que um político fez na se
 4. **Aviso de silêncio** (`.ee-silencio`), quando houver.
 5. **Menu de opções**: "Histórico", "Cobrar", "O que faz" e, depois de um separador, "Tirar o olho". Fica fechado até a pessoa tocar nos três pontinhos.
 
+## Celular e computador
+
+No celular, o card é vertical. No computador (acima de 900 px), há um card por linha, em duas colunas: faltas e "Como votou" à esquerda, "Nessa semana" à direita. A frase com o total de votações e as bolinhas só aparecem no celular.
+
 ## Boas práticas
 
 **Todos os cards têm o mesmo formato e o mesmo peso visual**, de qualquer partido ou cargo.
