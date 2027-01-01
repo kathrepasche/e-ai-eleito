@@ -92,9 +92,8 @@ a.tr-btn{text-decoration:none}
 /* Nome à esquerda e ações na mesma reta, à direita; sem espaço, as ações descem para a linha de baixo. */
 .topo-card{flex-wrap:wrap}.topo__nome{flex:1 1 170px;min-width:0}.topo__acoes{display:flex;align-items:center;gap:var(--sp-100);margin-left:auto}
 .lista{display:grid;gap:var(--sp-300)}
-.placar-topo{display:flex;align-items:center;flex-wrap:wrap;gap:var(--sp-100) var(--sp-300)}
-.placar-topo b{font:700 28px/36px var(--font-display)}
 .bolinhas{display:flex;flex-wrap:wrap;gap:var(--sp-100)}
+.ee-politico h4{margin:0}.ee-politico .numeros{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.ee-politico .numeros .tr-card,.ee-politico .placar-linhas{background:var(--t-surface-1)}
 .silencio{display:flex;align-items:center;gap:var(--sp-300);font-size:16px;line-height:24px}
 .silencio .ee-ilustra{width:76px;flex:none}
 .entender summary,.mensagem summary{display:inline-flex;align-items:center;gap:var(--sp-150);min-height:var(--c-touch);cursor:pointer;list-style:none;font-weight:600;color:var(--t-link)}
@@ -355,14 +354,9 @@ document.getElementById('logoP').innerHTML=ICON(36,true);
 const fonte=casa=>casa==='dep'?'https://dadosabertos.camara.leg.br/':'https://www12.senado.leg.br/dados-abertos';
 const linhaVoto=(p,v)=>{if(R)return linhaReal(p,v);const o=voto(p.id,v.id);return feito({ico:icoPauta(v.pa),d:dt(v.d),voto:rotulo(o,V[o].t),txt:`${v.f}.`,pe:[v.pa,`Resultado: ${v.r.toLowerCase()}`,linkFonte(fonte(v.casa))]})};
 const linhaFala=x=>feito({ico:icoPauta(x[1]),d:dt(x[0]),voto:rotulo('fala','Discursou'),txt:`Falou sobre ${x[1].toLowerCase()} no plenário.`,pe:[x[1]]});
-/* Um ícone por votação, agrupado por tipo: dá para ver o todo sem ler nada. O texto ao lado diz o mesmo. */
-const ORDEM=['sim','nao','abst','obstrucao','presidente','art17','falta'];
-const bolinhas=(p,vs)=>`<span class="bolinhas" aria-hidden="true">${[...vs].sort((a,b)=>ORDEM.indexOf(voto(p.id,a.id))-ORDEM.indexOf(voto(p.id,b.id))).map(v=>VI(voto(p.id,v.id))).join('')}</span>`;
 /* No card entram duas linhas; o resto abre com um toque. */
 const poucas=l=>l.slice(0,2).join('')+(l.length>2?`<details class="entender"><summary>Ver mais ${l.length-2}</summary><div class="lista">${l.slice(2).join('')}</div></details>`:'');
 const nFaltas=(p,vs)=>vs.filter(v=>voto(p.id,v.id)==='falta').length;
-/* Falta em primeiro plano: o mesmo bloco para todos, também quando a conta é zero. */
-const placarTopo=(p,vs,txt)=>{const n=nFaltas(p,vs);return `<div class="placar-topo"><b>${n} falta${n===1?'':'s'}</b><span class="suave">em ${vs.length} votaç${vs.length===1?'ão':'ões'} ${txt}</span>${bolinhas(p,vs)}</div>`};
 const faltaAntes=p=>(a,b)=>(voto(p.id,b.id)==='falta')-(voto(p.id,a.id)==='falta');
 const aviSil=txt=>`<div class="ee-silencio silencio">${ilustra('silencio')}<p>${txt} E aí, eleito?</p></div>`;
 const numero=(k,n,t)=>`<div class="tr-card">${I(k)}<b>${n}</b><span class="tr-body-sm apoio">${t}</span></div>`;
@@ -468,7 +462,8 @@ const vs=VOT.filter(v=>v.casa===p.c&&v.d>=SEM_INI&&v.d<=SEM_FIM&&minhas().includ
 const fal=(FALAS[p.id]||[]).filter(x=>x[0]>=SEM_INI&&x[0]<=SEM_FIM&&minhas().includes(x[1]));
 const sil=silencios(p,'2026-10-24',SEM_FIM).slice(0,2);
 return `<article class="ee-politico">${topo(p)}
-${vs.length?placarTopo(p,vs,'das suas pautas'):'<p class="suave">Nenhuma votação das suas pautas esta semana.</p>'}
+${panoProto(p,true)}
+<h4 class="tr-subtitle">Nessa semana <span class="tr-body-sm apoio">· ${faixa(SEM_INI,SEM_FIM)}</span></h4>${vs.length?'':'<p class="suave">Nenhuma votação das suas pautas.</p>'}
 ${poucas([...[...vs].sort(faltaAntes(p)).map(v=>linhaVoto(p,v)),...fal.map(linhaFala)])}
 ${sil.length?aviSil(`Faz 30 dias que não fala de <strong>${sil.join(' nem de ').toLowerCase()}</strong>.`):''}
 <div class="ee-politico__acoes"><a class="tr-btn" href="#perfil-${p.id}">Ver histórico</a><a class="tr-btn tr-btn--subtle" href="#perfil-${p.id}" data-cobrar="1">${I('megafone')}Cobrar</a></div></article>`};
@@ -476,7 +471,8 @@ const cardReal=p=>{const naSem=x=>x.d>=SEM_INI&&x.d<=SEM_FIM;const vs=votDe(p).f
 /* Ordem: faltas (em votação e em audiência), depois as suas pautas. */
 const l=[...vs.map(v=>[voto(p.id,v.id)==='falta',minhas().includes(v.pa),()=>linhaVoto(p,v)]),...ev.map(e=>[e.s[p.id]!=='presente',false,()=>linhaEv(p,e)])].sort((a,b)=>b[0]-a[0]||b[1]-a[1]);
 return `<article class="ee-politico">${topo(p)}
-${vs.length?placarTopo(p,vs,'com voto registrado'):'<p class="suave">Nenhuma votação com voto registrado nessa semana.</p>'}
+${panoReal(p,true)}
+<h4 class="tr-subtitle">Nessa semana <span class="tr-body-sm apoio">· ${faixa(SEM_INI,SEM_FIM)}</span></h4>${vs.length?'':'<p class="suave">Nenhuma votação com voto registrado.</p>'}
 ${poucas(l.slice(0,6).map(x=>x[2]()))}${l.length>6?`<p class="tr-body-sm apoio">E mais ${l.length-6} no histórico.</p>`:''}
 <div class="ee-politico__acoes"><a class="tr-btn" href="#perfil-${p.id}">Ver histórico</a><a class="tr-btn tr-btn--subtle" href="#perfil-${p.id}" data-cobrar="1">${I('megafone')}Cobrar</a></div></article>`};
 const picker=c=>{const achou=POL.filter(p=>p.c===c&&!S.seg.includes(p.id)&&acheNome(p,S.buscaC));
@@ -494,14 +490,14 @@ ${seg.length?`<div class="${seg.length>1?'grade2':'pilha'}">${seg.map(card).join
 :c==='pres'?sugestao():S.picker===c?'':`<div class="vazio">${ilustra('espia')}<div><p class="suave">Por aqui, nenhum ${({pref:'prefeito',ver:'vereador',gov:'governador',est:'deputado estadual',sen:'senador',dep:'deputado federal'})[c]} sabe que você está de olho. Ainda.</p>${abre('Ficar de olho em alguém')}</div></div>`}
 </section>`};
 const vis=secoes.filter(([c])=>!S.ocultos.includes(c));
-/* Um cargo por vez (pedido da Kathleen, 01/01/2027). A aba diz quantas faltas houve na semana, para nenhuma ficar escondida. */
-const de=c=>S.seg.map(pol).filter(p=>p.c===c),naSem=v=>v.d>=SEM_INI&&v.d<=SEM_FIM;
-const faltasDe=c=>de(c).reduce((t,p)=>t+nFaltas(p,R?votDe(p).filter(naSem):VOT.filter(v=>v.casa===c&&naSem(v)&&minhas().includes(v.pa))),0);
+/* Um cargo por vez (pedido da Kathleen, 01/01/2027). A aba soma as faltas em votações dos nomes escolhidos, para nenhuma ficar escondida. */
+const de=c=>S.seg.map(pol).filter(p=>p.c===c);
+const faltasDe=c=>de(c).reduce((t,p)=>t+nFaltas(p,R?votDe(p):VOT.filter(v=>v.casa===c)),0);
 const resumoAba=c=>{const n=de(c).length;if(!n)return 'ninguém ainda';if(c==='pres'||LOCAL.includes(c))return n===1?'1 nome':`${n} nomes`;const f=faltasDe(c);return `${f} falta${f===1?'':'s'}`};
 /* Sem escolha da pessoa, abre no primeiro cargo que já tem votos para mostrar. */
 const atual=vis.find(([c])=>c===S.irAtual)||vis.find(([c])=>de(c).length&&!LOCAL.includes(c))||vis.find(([c])=>de(c).length)||vis[0];
 return `<section class="band" style="padding-top:var(--sp-600)"><div class="wrap pilha" style="gap:var(--sp-600)">
-<div class="pilha"><p class="tr-body-sm apoio">Fique de olho nessa semana · ${faixa(SEM_INI,SEM_FIM)}</p><h1 class="tr-title-1">Tô de olho em <span class="ee-grifo">${S.seg.length} polític${S.seg.length===1?'o':'os'}</span></h1>${S.uf?'':'<p class="suave"><a class="tr-link" href="#cadastro" data-ed="1">Escolha seu estado</a> para ver os políticos de lá.</p>'}
+<div class="pilha"><p class="tr-body-sm apoio">${R?`Votações de ${faixa(R.ini,R.fim)}`:`Fique de olho nessa semana · ${faixa(SEM_INI,SEM_FIM)}`}</p><h1 class="tr-title-1">Tô de olho em <span class="ee-grifo">${S.seg.length} polític${S.seg.length===1?'o':'os'}</span></h1>${S.uf?'':'<p class="suave"><a class="tr-link" href="#cadastro" data-ed="1">Escolha seu estado</a> para ver os políticos de lá.</p>'}
 <div class="minhas" aria-label="Suas pautas">${S.todas?`<span>${I('pautas')}Todas as pautas</span>`:S.pautas.map(x=>`<span>${comIco(x)}</span>`).join('')}<a class="tr-btn tr-btn--subtle tr-btn--sm" href="#preferencias">${I('ajustes')}Mudar</a></div></div>
 <div class="tr-tabs abas-cargo" role="tablist" aria-label="Cargos">${vis.map(([c,t])=>`<button type="button" class="tr-tab" role="tab" id="aba-${c}" data-ir="${c}" aria-controls="sec-${c}" aria-selected="${c===atual[0]}" tabindex="${c===atual[0]?0:-1}">${t}<small>${resumoAba(c)}</small></button>`).join('')}</div>
 ${sec(atual)}
@@ -541,8 +537,7 @@ cobrar('presidente',`<p class="suave">Pergunte pelo Fala.BR, a ouvidoria do gove
 const vs=VOT.filter(v=>v.casa===p.c&&(S.filtroP==='todas'||v.pa===S.filtroP)).sort((a,b)=>b.d.localeCompare(a.d));
 const todos=VOT.filter(v=>v.casa===p.c);
 const sil=silencios(p,'2026-08-24',SEM_FIM),k=contato(p),max=S.verTudo===p.id?vs.length:5;
-return moldura(cabeca,`<div class="numeros">${numero('calendario',`${nFaltas(p,todos)} de ${todos.length}`,'votações em que faltou')}${numero('urna',todos.filter(v=>minhas().includes(v.pa)).length,'votações nas suas pautas')}${numero('voz',(FALAS[p.id]||[]).length,'discursos no período')}</div>
-${comoVotou(p,todos,`${todos.length} votações no período.`,v=>v.f)}
+return moldura(cabeca,`${panoProto(p)}
 ${sil.length?aviSil(`Nos últimos 3 meses, nenhuma palavra sobre <strong>${sil.slice(0,3).join(', ').toLowerCase()}</strong>.`):''}
 <section class="pilha"><h2 class="tr-title-3">Histórico completo</h2>${filtros(todos.map(v=>v.pa))}
 <div class="tr-card lista">${vs.slice(0,max).map(v=>linhaVoto(p,v)).join('')||'<p class="suave">Nenhuma votação nessa pauta.</p>'}</div>
@@ -557,17 +552,23 @@ const cobrar=(nome,meio,msg,email)=>`<section class="ee-cobrar" id="cobrar"><h2 
 <details class="mensagem"><summary>${I('editar')}Usar mensagem pronta</summary><div class="tr-field" style="max-width:none"><label class="tr-label" for="msg">Edite como quiser</label><textarea class="tr-textarea" id="msg">${esc(msg)}</textarea></div>
 <div class="tr-btn-group"><button type="button" class="tr-btn tr-btn--primary" id="copiar">${I('copiar')}Copiar</button>${email?`<a class="tr-btn" id="mail" href="mailto:${esc(email)}?subject=${encodeURIComponent('Pergunta de um eleitor')}">${I('email')}Abrir no e-mail</a>`:''}</div><p class="tr-body-sm apoio" id="copiado" role="status"></p><p class="tr-body-sm apoio">Mensagens educadas costumam ter resposta.</p></details></section>`;
 const ROT={sim:'Votou a favor',nao:'Votou contra',abst:'Absteve-se',falta:'Faltou',obstrucao:'Entrou em obstrução',presidente:'Presidiu a sessão'};
-const comoVotou=(p,vs,sub,txt)=>{const cat=v=>{const o=voto(p.id,v.id);return o==='art17'?'presidente':o};
+/* noCard: versão do Tô de olho, com tudo fechado; a lista inteira fica no histórico. */
+const comoVotou=(p,vs,sub,txt,noCard)=>{const H=noCard?'h4':'h2';const cat=v=>{const o=voto(p.id,v.id);return o==='art17'?'presidente':o};
 const g=Object.fromEntries(Object.keys(ROT).map(t=>[t,vs.filter(v=>cat(v)===t).sort((a,b)=>b.d.localeCompare(a.d))]));
 const tipos=Object.keys(ROT).filter(t=>['sim','nao','abst','falta'].includes(t)||g[t].length);
-return `<section class="pilha como"><div><h2 class="tr-title-3">Como votou</h2><p class="suave">${sub} Toque para ver em quais.</p></div>${vs.length?`<div class="bolinhas" aria-hidden="true">${tipos.map(t=>g[t].map(()=>VI(t)).join('')).join('')}</div>`:''}<div class="tr-card placar-linhas">${tipos.map(t=>`<details class="ee-placar-linha" ${t==='falta'&&g[t].length?'open':''}><summary>${VI(t)}<span>${ROT[t]}</span><b>${g[t].length}</b></summary>${g[t].length?`<ul>${g[t].slice(0,S.verTudo===p.id?999:5).map(v=>`<li><span class="ee-politico__data">${[dt(v.d),v.pa,R&&v.t&&v.t!==v.f?esc(v.t):''].filter(Boolean).join(' · ')}</span>${txt(v)} <span class="apoio">(${v.r.toLowerCase()})</span></li>`).join('')}${S.verTudo!==p.id&&g[t].length>5?`<li style="list-style:none"><button type="button" class="tr-btn" data-tudo="${p.id}">Ver mais ${g[t].length-5}</button></li>`:''}</ul>`:'<p class="suave" style="margin:0 0 var(--sp-300)">Nenhuma.</p>'}</details>`).join('')}</div></section>`};
+return `<section class="pilha como"><div><${H} class="${noCard?'tr-subtitle':'tr-title-3'}">Como votou</${H}><p class="suave">${sub} Toque para ver em quais.</p></div>${vs.length?`<div class="bolinhas" aria-hidden="true">${tipos.map(t=>g[t].map(()=>VI(t)).join('')).join('')}</div>`:''}<div class="tr-card placar-linhas">${tipos.map(t=>`<details class="ee-placar-linha" ${!noCard&&t==='falta'&&g[t].length?'open':''}><summary>${VI(t)}<span>${ROT[t]}</span><b>${g[t].length}</b></summary>${g[t].length?`<ul>${g[t].slice(0,!noCard&&S.verTudo===p.id?999:5).map(v=>`<li><span class="ee-politico__data">${[dt(v.d),v.pa,R&&v.t&&v.t!==v.f?esc(v.t):''].filter(Boolean).join(' · ')}</span>${txt(v)} <span class="apoio">(${v.r.toLowerCase()})</span></li>`).join('')}${noCard&&g[t].length>5?`<li style="list-style:none"><a class="tr-link" href="#perfil-${p.id}">Mais ${g[t].length-5} no histórico</a></li>`:S.verTudo!==p.id&&g[t].length>5?`<li style="list-style:none"><button type="button" class="tr-btn" data-tudo="${p.id}">Ver mais ${g[t].length-5}</button></li>`:''}</ul>`:'<p class="suave" style="margin:0 0 var(--sp-300)">Nenhuma.</p>'}</details>`).join('')}</div></section>`};
 
-const perfilReal=(p,filtros)=>{const vs=votDe(p),hist=vs.filter(v=>S.filtroP==='todas'||v.pa===S.filtroP),ev=evDe(p),au=evDe(p,'audiencia_publica'),k=contato(p);const foi=l=>l.filter(e=>e.s[p.id]==='presente').length;
+/* Números de faltas e "Como votou": o mesmo bloco no perfil e no card do Tô de olho (pedido da Kathleen, 01/01/2027). */
+const panoReal=(p,noCard)=>{const vs=votDe(p),au=evDe(p,'audiencia_publica'),fa=au.filter(e=>e.s[p.id]!=='presente').length;
+return `<div class="numeros">${numero('calendario',vs.length?`${nFaltas(p,vs)} de ${vs.length}`:'–',`votaç${vs.length===1?'ão':'ões'} em que faltou`)}${p.c==='ver'?numero('grupo',au.length?`${fa} de ${au.length}`:'–','audiências públicas das suas comissões em que faltou, em 2026'):''}</div>
+${comoVotou(p,vs,`${vs.length} votaç${vs.length===1?'ão':'ões'} com voto registrado, de ${faixa(R.ini,R.fim)}.`,v=>esc(v.s?v.s.f:curto(v.f,160)),noCard)}`};
+const panoProto=(p,noCard)=>{const vs=VOT.filter(v=>v.casa===p.c);return `<div class="numeros">${numero('calendario',`${nFaltas(p,vs)} de ${vs.length}`,'votações em que faltou')}${numero('urna',vs.filter(v=>minhas().includes(v.pa)).length,'votações nas suas pautas')}${numero('voz',(FALAS[p.id]||[]).length,'discursos no período')}</div>
+${comoVotou(p,vs,`${vs.length} votações no período.`,v=>v.f,noCard)}`};
+const perfilReal=(p,filtros)=>{const vs=votDe(p),hist=vs.filter(v=>S.filtroP==='todas'||v.pa===S.filtroP),ev=evDe(p),k=contato(p);const foi=l=>l.filter(e=>e.s[p.id]==='presente').length;
 const n=S.verTudo===p.id?hist.length:5;
 return moldura(`<a class="tr-btn tr-btn--subtle" href="#semana" style="align-self:flex-start">${I('voltar')}Tô de olho</a>
 <div class="pessoa">${avatar(p,true)}<div><h1 class="tr-title-1">${esc(p.n)}</h1><p class="tr-body-sm apoio">${meta(p)}</p></div></div>${avisoPiloto}`,
-`<div class="numeros">${numero('calendario',vs.length?`${nFaltas(p,vs)} de ${vs.length}`:'–','votações em que faltou')}${p.c==='ver'?numero('grupo',au.length?`${au.length-foi(au)} de ${au.length}`:'–','audiências públicas das suas comissões em que faltou, em 2026'):''}</div>
-${comoVotou(p,vs,`${vs.length} votações com voto registrado, de ${faixa(R.ini,R.fim)}.`,v=>esc(v.s?v.s.f:curto(v.f,160)))}
+`${panoReal(p)}
 <section class="pilha"><h2 class="tr-title-3">Histórico completo</h2>
 ${vs.some(v=>v.pa)?filtros(PAUTAS.filter(k=>vs.some(v=>v.pa===k))):''}
 <div class="tr-card lista">${hist.slice(0,n).map(v=>linhaVoto(p,v)).join('')||'<p class="suave">Nenhuma votação no período.</p>'}</div>
