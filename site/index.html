@@ -127,15 +127,11 @@ a.tr-btn{text-decoration:none}
 .pautas-grade .ee-pauta .ee-ico{width:var(--icon-xl);height:var(--icon-xl);color:var(--t-brand)}
 .pautas-grade .ee-pauta[aria-pressed="true"] .ee-ico{color:inherit}
 .pautas-grade .ee-pauta[aria-pressed="true"]::before{position:absolute;top:var(--sp-300);right:var(--sp-300)}
-.grupo{border:var(--stroke-thin) solid var(--t-border-subtle);border-radius:var(--r-lg);background:var(--t-surface-raised)}
-.grupo>summary{display:flex;align-items:center;gap:var(--sp-400);padding:var(--sp-300) var(--sp-400);min-height:72px;cursor:pointer;list-style:none}
-.grupo>summary::-webkit-details-marker{display:none}
-.grupo>summary::after{content:"";flex:none;width:9px;height:9px;margin-right:var(--sp-100);border-right:2px solid;border-bottom:2px solid;transform:translateY(-2px) rotate(45deg)}
-.grupo[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
-.grupo .ee-predio{width:80px;flex:none}
-.grupo>summary>span{flex:1}
-.grupo>.lista{padding:0 var(--sp-400) var(--sp-400)}
-.grupo .pessoa{border-top:var(--stroke-thin) solid var(--t-border-subtle);padding-top:var(--sp-300)}
+.grupo{display:grid;gap:var(--sp-300);padding:var(--sp-400);border:var(--stroke-thin) solid var(--t-border-subtle);border-radius:var(--r-lg);background:var(--t-surface-raised)}
+.grupo .pessoa~.pessoa,.grupo .tr-field~.pessoa{border-top:var(--stroke-thin) solid var(--t-border-subtle);padding-top:var(--sp-300)}
+.etapas-cargo{position:relative;padding:0 0 var(--sp-200);border:0}
+.etapa__topo{display:flex;align-items:center;gap:var(--sp-400)}.etapa__topo>div{display:grid;gap:var(--sp-100);min-width:0}.etapa__topo .ee-predio{width:112px;flex:none}.etapa__topo h1:focus{outline:0}
+.etapa__acoes{position:sticky;bottom:0;z-index:var(--z-1);display:flex;align-items:center;justify-content:space-between;gap:var(--sp-300);padding:var(--sp-300) 0;background:var(--t-bg);border-top:var(--stroke-thin) solid var(--t-border-subtle)}.etapa__acoes>span{flex:1}
 /* Mascote: de quem é esse problema? */
 .ajuda{display:grid;grid-template-columns:180px minmax(0,1fr);gap:var(--sp-600);align-items:start;background:var(--t-brand-subtle);border-radius:var(--r-2xl);padding:var(--sp-600)}
 .ajuda__fala{display:grid;gap:var(--sp-400)}
@@ -201,7 +197,8 @@ a.tr-btn{text-decoration:none}
 .tr-header__nav a{flex:1 1 auto;flex-direction:column;justify-content:center;gap:var(--sp-50);height:60px;padding:0;font-size:12px;line-height:16px}
 .tr-header__nav .ee-ico{display:block;width:var(--icon-lg);height:var(--icon-lg)}
 .tr-header__nav a[aria-current="page"]{color:var(--t-brand)}.tr-header__nav a[aria-current="page"]::after{bottom:auto;top:0;border-radius:0 0 3px 3px}
-body{padding-bottom:calc(60px + env(safe-area-inset-bottom))}}
+body{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+.etapa__acoes{bottom:calc(60px + env(safe-area-inset-bottom))}.etapa__topo .ee-predio{width:84px}}
 @media(prefers-reduced-motion:no-preference){.pic .mail{animation:sobe var(--m-slower) var(--m-ease-enter) both .2s}@keyframes sobe{from{transform:translateY(24px);opacity:0}}}
 </style>
 </head>
@@ -307,8 +304,8 @@ const OPC=['sim','sim','nao','sim','falta','abst','nao','sim','falta'];
 const voto=(pid,vid)=>{if(R)return VOT.find(v=>v.id===vid).vt[pid];let h=0;for(const ch of pid+vid)h=(h*31+ch.charCodeAt(0))%997;return OPC[h%OPC.length]};
 const dt=s=>{const[a,m,d]=s.split('-');return `${+d}/${+m}`};
 const CHAVE=R?'eaieleito-sp':'eaieleito';
-let S={abertos:{},resp:{},imp:{},cargoE:'dep',abaE:'balanco',cmp:null,uf:'',seg:[],ocultos:[],pautas:['Saúde','Educação','Segurança'],todas:false,email:'',nome:'',ok:false,passo:1,busca:'',gr:{pref:true},filtroC:'todos',filtroP:'todas'};
-try{const g=JSON.parse(localStorage.getItem(CHAVE)||'null');if(g)S={...S,...g,passo:1,busca:''}}catch(e){}
+let S={abertos:{},resp:{},imp:{},cargoE:'dep',abaE:'balanco',cmp:null,uf:'',seg:[],ocultos:[],pautas:['Saúde','Educação','Segurança'],todas:false,email:'',nome:'',ok:false,passo:1,et:0,filtroC:'todos',filtroP:'todas'};
+try{const g=JSON.parse(localStorage.getItem(CHAVE)||'null');if(g)S={...S,...g,passo:1}}catch(e){}
 if(R){S.uf='SP';S.cidade='São Paulo'}
 const salva=()=>{try{localStorage.setItem(CHAVE,JSON.stringify({uf:S.uf,cidade:S.cidade,seg:S.seg,pautas:S.pautas,todas:S.todas,ocultos:S.ocultos,email:S.email,nome:S.nome,ok:S.ok}))}catch(e){}};
 /* Votações em que a pessoa podia votar (nos dados reais, quem não estava no cargo não aparece na lista). */
@@ -343,8 +340,6 @@ const nomeCom=t=>t.toLowerCase().replace(/(^|[\s.(-])(\p{L})/gu,(m,a,b)=>a+b.toU
 const semRevisao=R?VOT.filter(v=>!(v.s&&v.s.rev)).length:0,tudoRevisado=!!R&&!semRevisao;
 const avisoPiloto=R?`<div class="tr-msg"><span class="tr-msg__icon" aria-hidden="true">i</span><div><p class="tr-msg__title">Dados oficiais de ${faixa(R.ini,R.fim)}${tudoRevisado?'':semRevisao<VOT.length?', em revisão':', ainda sem revisão'}</p><details class="entender"><summary>De onde vêm</summary><p>Votos e presenças de ${faixa(R.ini,R.fim)}, direto das fontes oficiais. ${tudoRevisado?'As explicações em linguagem simples foram escritas por IA e revisadas por uma pessoa. O texto oficial está em “Entender a votação”.':semRevisao<VOT.length?'As explicações em linguagem simples foram escritas por IA. As que uma pessoa ainda não revisou têm o selo “Aguardando revisão”. O texto oficial está em “Entender a votação”.':VOT.some(v=>v.s)?'As explicações em linguagem simples foram escritas por IA e ainda esperam a revisão de uma pessoa. O texto oficial está em “Entender a votação”.':'Os textos são os originais: a versão em linguagem simples e a separação por pauta vêm depois.'}</p></details></div></div>`:'';
 const app=document.getElementById('app');
-/* Lembra quais cargos estão abertos no cadastro quando a tela é redesenhada. */
-app.addEventListener('toggle',e=>{const c=e.target.dataset.gr;if(c&&!S.busca)S.gr[c]=e.target.open},true);
 document.getElementById('logoP').innerHTML=ICON(36,true);
 const fonte=casa=>casa==='dep'?'https://dadosabertos.camara.leg.br/':'https://www12.senado.leg.br/dados-abertos';
 const linhaVoto=(p,v)=>{if(R)return linhaReal(p,v);const o=voto(p.id,v.id);return feito({ico:icoPauta(v.pa),d:dt(v.d),voto:rotulo(o,V[o].t),txt:`${v.f}.`,pe:[v.pa,`Resultado: ${v.r.toLowerCase()}`,linkFonte(fonte(v.casa))]})};
@@ -365,6 +360,8 @@ const silencios=(p,ini,fim)=>{if(R)return [];const f=(FALAS[p.id]||[]).filter(x=
 const LOTE=10,LISTA={q:{},n:{}};
 const acheNome=(p,q)=>limpo(p.n).includes(limpo((q||'').trim()));
 const verLote=(l,c,linha)=>{const n=LISTA.n[c]||LOTE,f=l.length-n;return l.slice(0,n).map(linha).join('')+(l.length>LOTE?`<div class="lote"><p class="tr-body-sm apoio" role="status">Mostrando ${Math.min(n,l.length)} de ${l.length}, em ordem alfabética</p>${f>0?`<button type="button" class="tr-btn" data-lote="${c}">Ver mais ${Math.min(LOTE,f)}</button>`:''}</div>`:'')};
+/* Etapas do cadastro: [cargo, nome curto, título, o que faz em uma linha]. */
+const ETAPAS=[['pref','Prefeito',c=>`Prefeito de ${c}`,'Cuida de postos de saúde, creches, ruas e ônibus.'],['ver','Vereadores',c=>`Vereadores de ${c}`,'Fazem as leis da cidade e fiscalizam o prefeito.'],['gov','Governador',(c,u)=>`Governador de ${u}`,'Cuida da polícia, das escolas estaduais e das estradas do estado.'],['est','Deputados estaduais',(c,u)=>`Deputados estaduais de ${u}`,'Fazem as leis do estado e fiscalizam o governador.'],['sen','Senadores',(c,u)=>`Senadores de ${u}`,'Votam as leis do país e representam o estado.'],['dep','Deputados federais',(c,u)=>`Deputados federais de ${u}`,'Votam as leis do país e fiscalizam o governo federal.'],['pres','Presidente',()=>'Presidente da República','Comanda os ministérios e sanciona ou veta as leis do Congresso.']];
 const avatar=(p,xl)=>`<span class="tr-avatar${xl?' avatar-grande':''}" aria-hidden="true">${ini(p.n)}</span>`;
 const meta=p=>[CARGO[p.c],p.p,onde(p)].filter(Boolean).join(' · ');
 const pauta=(attrs,txt,on)=>`<button type="button" class="ee-pauta" ${attrs} aria-pressed="${!!on}">${txt}</button>`;
@@ -410,22 +407,24 @@ if(S.passo===4)return `<section class="band"><div class="col" style="text-align:
 <p class="tr-body-sm apoio">No protótipo, nenhum e-mail é enviado.</p>
 <a class="${B.pri}" href="#semana">Abrir o Tô de olho</a></div></section>`;
 let corpo='';
-if(S.passo===1){const lista=POL.filter(p=>acheNome(p,S.busca));
-const linha=p=>{const on=S.seg.includes(p.id);return `<div class="pessoa">${avatar(p)}<div style="flex:1 1 90px"><p class="nome">${p.n}</p><p class="tr-body-sm apoio">${[p.p,p.m].filter(Boolean).join(' · ')}</p></div><button type="button" class="${on?'tr-btn tr-btn--primary':'tr-btn'}" data-seg="${p.id}" aria-pressed="${on}" aria-label="${on?'Tô de olho em':'Ficar de olho em'} ${p.n}">${I('olho')}${on?'Tô de olho':'Ficar de olho'}</button></div>`};
-/* Quem a pessoa já escolheu fica fixo no topo do cargo, fora da busca e do "Ver mais". */
-const grupo=(c,t)=>{const todos=POL.filter(p=>p.c===c),g=lista.filter(p=>p.c===c);if(!g.length)return '';
-const meus=todos.filter(p=>S.seg.includes(p.id)),q=S.busca?'':LISTA.q[c]||'',resto=g.filter(p=>!S.seg.includes(p.id)&&acheNome(p,q)),n=meus.length;
-return `<details class="grupo" data-gr="${c}" ${S.busca||S.gr[c]?'open':''}><summary>${ilustra(c)}<span><strong class="tr-subtitle">${t}</strong><br><span class="tr-body-sm apoio">${n?`de olho em ${n<3?meus.map(p=>p.n).join(' e '):n}`:c==='pres'?'sugestão':todos.length===1?'1 nome':todos.length+' nomes'}</span></span></summary><div class="lista">
-${n&&todos.length>1?`<div class="fixos"><p class="tr-label">Você está de olho</p>${meus.map(linha).join('')}</div>`:meus.map(linha).join('')}
-${!S.busca&&todos.length>LOTE?`<div class="tr-field"><label class="tr-label" for="bg-${c}">${n?'Buscar mais nomes':'Buscar pelo nome'}</label><input class="tr-input buscaG" id="bg-${c}" data-c="${c}" type="search" value="${esc(q)}" placeholder="Ex.: Maria"></div>`:''}
-${verLote(resto,c,linha)||(q?'<p class="suave" role="status">Ninguém com esse nome neste cargo.</p>':'')}</div></details>`};
-const cid=esc(S.cidade||'sua cidade');
-corpo=`${avisoPiloto}<h1 class="tr-title-1">De quem você quer ficar de olho?</h1><p class="suave">Siga quem você escolheu, eleito ou não. Ninguém fica sabendo em quem você votou.</p>
-<div class="tr-field"><label class="tr-label" for="uf">Seu estado</label><select class="tr-select" id="uf" ${R?'disabled':''}><option value="">Escolha</option>${UFS.map(u=>`<option ${S.uf===u?'selected':''}>${u}</option>`).join('')}</select></div>
-${S.uf?`<div class="tr-field"><label class="tr-label" for="cidade">Sua cidade</label><input class="tr-input" id="cidade" type="text" autocomplete="address-level2" ${R?'disabled':''} value="${esc(S.cidade||'')}" placeholder="Ex.: Florianópolis"><p class="tr-hint">${R?'Começamos pela cidade de São Paulo. Outros lugares chegam depois.':'A cidade onde você vota.'}</p></div>
-<div class="tr-field"><label class="tr-label" for="busca">Buscar por nome em todos os cargos</label><input class="tr-input" id="busca" type="search" value="${esc(S.busca)}" placeholder="Ex.: ${R?'Maria':'Marina'}"></div>
-<div class="pilha">${[['pref',`Prefeito de ${cid}`],['ver',`Vereadores de ${cid}`],['gov',`Governador de ${S.uf}`],['est',`Deputados estaduais de ${S.uf}`],['sen',`Senadores de ${S.uf}`],['dep',`Deputados federais de ${S.uf}`],['pres','Presidente da República']].map(([c,t])=>grupo(c,t)).join('')||'<p class="suave">Ninguém com esse nome.</p>'}</div>`:''}
-<div class="linha entre"><span class="tr-body-sm apoio">${S.seg.length?'De olho em '+S.seg.length:'Ninguém no seu radar ainda'}</span><button type="button" class="${B.pri}" id="prox" ${S.seg.length?'':'disabled'}>Continuar</button></div>`}
+/* Um cargo por tela (pedido da Kathleen, 01/01/2027). Os botões no alto mostram onde a pessoa está e deixam pular para qualquer cargo. */
+if(S.passo===1){const cid=esc(S.cidade||'sua cidade'),[c,,t,faz]=ETAPAS[S.et],fim=S.et===ETAPAS.length-1,semUF=!S.uf;
+const linha=(p,outro)=>{const on=S.seg.includes(p.id);return `<div class="pessoa">${avatar(p)}<div style="flex:1 1 90px"><p class="nome">${p.n}</p><p class="tr-body-sm apoio">${[outro&&CARGO[p.c],p.p,p.m].filter(Boolean).join(' · ')}</p></div><button type="button" class="${on?'tr-btn tr-btn--primary':'tr-btn'}" data-seg="${p.id}" aria-pressed="${on}" aria-label="${on?'Tô de olho em':'Ficar de olho em'} ${p.n}">${I('olho')}${on?'Tô de olho':'Ficar de olho'}</button></div>`};
+/* Quem a pessoa já escolheu fica fixo no topo, fora da busca e do "Ver mais". */
+const todos=POL.filter(p=>p.c===c),meus=todos.filter(p=>S.seg.includes(p.id)),q=LISTA.q[c]||'',resto=todos.filter(p=>!S.seg.includes(p.id)&&acheNome(p,q)),n=meus.length;
+const outros=q.trim().length>2?POL.filter(p=>p.c!==c&&acheNome(p,q)).slice(0,5):[];
+const lista=`<div class="grupo" data-gr="${c}">
+${n&&todos.length>1?`<div class="fixos"><h2 class="tr-label">Você está de olho</h2>${meus.map(p=>linha(p)).join('')}</div>`:meus.map(p=>linha(p)).join('')}
+${todos.length>LOTE?`<div class="tr-field"><label class="tr-label" for="bg-${c}">${n?'Buscar mais nomes':'Buscar pelo nome'}</label><input class="tr-input buscaG" id="bg-${c}" data-c="${c}" type="search" value="${esc(q)}" placeholder="Ex.: Maria"></div>`:''}
+${verLote(resto,c,p=>linha(p))||(q?'<p class="suave" role="status">Ninguém com esse nome neste cargo.</p>':'')}
+${outros.length?`<h2 class="tr-label">Em outros cargos</h2>${outros.map(p=>linha(p,true)).join('')}`:''}</div>`;
+corpo=`<nav class="ee-cargos etapas-cargo" aria-label="Cargos">${ETAPAS.map(([k,b],i)=>{const m=S.seg.map(pol).filter(p=>p.c===k).length;return `<button type="button" data-et="${i}" ${i===S.et?'aria-current="true"':''} ${semUF?'disabled':''}>${b}${m?` <span class="ee-cargos__n" aria-label="${m} na sua lista">${m}</span>`:''}</button>`}).join('')}</nav>
+<div class="etapa__topo">${ilustra(c)}<div><p class="tr-body-sm apoio">Cargo ${S.et+1} de ${ETAPAS.length}</p><h1 class="tr-title-1" tabindex="-1">${t(cid,S.uf||'seu estado')}</h1><p class="suave">${faz}</p></div></div>
+${S.et||R?'':`<div class="tr-field"><label class="tr-label" for="uf">Seu estado</label><select class="tr-select" id="uf"><option value="">Escolha</option>${UFS.map(u=>`<option ${S.uf===u?'selected':''}>${u}</option>`).join('')}</select></div>
+${S.uf?`<div class="tr-field"><label class="tr-label" for="cidade">Sua cidade</label><input class="tr-input" id="cidade" type="text" autocomplete="address-level2" value="${esc(S.cidade||'')}" placeholder="Ex.: Florianópolis"><p class="tr-hint">A cidade onde você vota.</p></div>`:''}`}
+${semUF?'':lista}
+${S.et?'':`<p class="suave">Escolha quem você quiser, eleito ou não. Ninguém fica sabendo em quem você votou.${R?' Começamos por São Paulo; outros lugares chegam depois.':''}</p>${avisoPiloto}`}
+<div class="etapa__acoes">${S.et?'<button type="button" class="tr-btn tr-btn--subtle tr-btn--lg" id="volta">Voltar</button>':''}<span class="tr-body-sm apoio" role="status">${S.seg.length?'De olho em&nbsp;'+S.seg.length:fim?'Escolha pelo menos um nome, em qualquer cargo':''}</span><button type="button" class="${n||fim?B.pri:'tr-btn tr-btn--lg'}" id="prox" ${semUF||(fim&&!S.seg.length)?'disabled':''}>${fim?'Ver pautas':n?'Continuar':'Pular este cargo'}</button></div>`}
 if(S.passo===2){const n=S.pautas.length;
 corpo=`<h1 class="tr-title-1">O que importa pra você?</h1><p class="suave">Escolha de 3 a 5 pautas, ou acompanhe todas.</p>
 ${pauta('id="todas" style="justify-content:center;min-height:var(--c-h-lg)"',I('pautas')+'Todas as pautas',S.todas)}
@@ -678,17 +677,21 @@ function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 if(R){delete views.eleicao;delete views.entrar;document.querySelector('.tr-header__nav [data-v=eleicao]').remove()}
 function render(){const nc=document.getElementById('navConta'),pref=S.ok||R;nc.querySelector('span').textContent=pref?'Preferências':'Entrar';nc.href=pref?'#preferencias':'#entrar';nc.dataset.v=pref?'preferencias':'entrar';const h=(location.hash||'#inicio').slice(1);let v=h.startsWith('perfil-')?'perfil':(views[h]?h:'inicio');
 app.innerHTML=v==='perfil'?views.perfil(h.slice(7)):views[v]();
+const et=app.querySelector('.etapas-cargo [aria-current]');if(et)et.parentNode.scrollLeft=et.offsetLeft-et.parentNode.offsetLeft-40;
 document.querySelectorAll('.tr-header__nav a').forEach(a=>{const on=a.dataset.v===v||(v==='perfil'&&a.dataset.v==='semana');if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
 const rerender=()=>{render();salva()};
+/* Troca de etapa: volta ao topo e leva o leitor de tela para o título novo. */
+const mudaEtapa=()=>{LISTA.q={};LISTA.n={};rerender();scrollTo(0,0);const h=app.querySelector('h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}};
 
 app.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;
 if(t.dataset.seg){const id=t.dataset.seg;S.seg=S.seg.includes(id)?S.seg.filter(x=>x!==id):[...S.seg,id];rerender();const b=document.querySelector(`[data-seg="${id}"]`);if(b)b.focus({preventScroll:true})}
-else if(t.dataset.lote){const c=t.dataset.lote,antes=[...t.closest('.lista,.picker').querySelectorAll('[data-seg]')].length;LISTA.n[c]=(LISTA.n[c]||LOTE)+LOTE;const a=t.closest('.grupo')?`.grupo[data-gr="${c}"]`:'.picker';render();const b=document.querySelectorAll(a+' [data-seg]')[antes];if(b)b.focus({preventScroll:true})}
+else if(t.dataset.lote){const c=t.dataset.lote,antes=[...t.closest('.grupo,.picker').querySelectorAll('[data-seg]')].length;LISTA.n[c]=(LISTA.n[c]||LOTE)+LOTE;const a=t.closest('.grupo')?`.grupo[data-gr="${c}"]`:'.picker';render();const b=document.querySelectorAll(a+' [data-seg]')[antes];if(b)b.focus({preventScroll:true})}
 else if(t.dataset.pa){const p=t.dataset.pa;if(S.todas){S.todas=false;S.pautas=[p]}else if(S.pautas.includes(p))S.pautas=S.pautas.filter(x=>x!==p);else if(S.pautas.length<5)S.pautas=[...S.pautas,p];rerender()}
 else if(t.id==='todas'){S.todas=!S.todas;rerender()}
 else if(t.id==='prox'&&R&&S.passo===2){S.passo=1;salva();location.hash='#semana'}
-else if(t.id==='prox'){S.passo++;rerender();scrollTo(0,0)}
-else if(t.id==='volta'){S.passo--;rerender()}
+else if(t.id==='prox'){if(S.passo===1&&S.et<ETAPAS.length-1)S.et++;else S.passo++;mudaEtapa()}
+else if(t.dataset.et){S.et=+t.dataset.et;mudaEtapa()}
+else if(t.id==='volta'){if(S.passo===1)S.et--;else S.passo--;mudaEtapa()}
 else if(t.dataset.tudo){S.verTudo=t.dataset.tudo;render()}
 else if(t.dataset.fp){S.filtroP=t.dataset.fp;render()}
 else if(t.dataset.zpula){S.zl={};S.zt=false;S.zu=undefined;mostraAjuda()}
@@ -696,7 +699,7 @@ else if(t.dataset.zt){S.zt=true;S.zu=undefined;mostraAjuda()}
 else if(t.dataset.dl){S.dl=t.dataset.dl;S.dp=null;mostraAjuda()}
 else if(t.dataset.dp){S.dp=t.dataset.dp;mostraAjuda()}
 else if(t.dataset.dz){S.dl=S.dp=null;S.dq='';mostraAjuda()}
-else if(t.dataset.ed){S.passo=+t.dataset.ed;if(t.dataset.abre)S.gr={[t.dataset.abre]:true}}
+else if(t.dataset.ed){S.passo=+t.dataset.ed;if(S.passo===1)S.et=Math.max(0,ETAPAS.findIndex(x=>x[0]===t.dataset.abre))}
 else if(t.dataset.cobrar){S.irCobrar=true}
 else if(t.dataset.aba){S.abaE=t.dataset.aba;render();scrollTo(0,0)}
 else if(t.dataset.r){const[q,o]=t.dataset.r.split(':');S.resp[q]=S.resp[q]===o?undefined:o;render()}
@@ -708,12 +711,12 @@ else if(t.dataset.mostrar){S.ocultos=[];rerender()}
 else if(t.dataset.unf){S.seg=S.seg.filter(x=>x!==t.dataset.unf);rerender()}
 else if(t.dataset.pick!==undefined){S.picker=t.dataset.pick||null;S.buscaC='';LISTA.n={};render();const i=document.querySelector('.buscaC');if(i)i.focus()}
 else if(t.dataset.ir){S.irAtual=t.dataset.ir;document.querySelectorAll('.ee-cargos button').forEach(b=>b.toggleAttribute('aria-current',b===t));if(t.hasAttribute('aria-current'))t.setAttribute('aria-current','true');const el=document.getElementById('sec-'+t.dataset.ir);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
-else if(t.id==='sair'){S={...S,seg:[],email:'',nome:'',ok:false,uf:R?'SP':'',pautas:['Saúde','Educação','Segurança'],todas:false,ocultos:[],zl:null,passo:1};try{localStorage.removeItem(CHAVE)}catch(err){}location.hash='#inicio'}
+else if(t.id==='sair'){S={...S,seg:[],email:'',nome:'',ok:false,uf:R?'SP':'',pautas:['Saúde','Educação','Segurança'],todas:false,ocultos:[],zl:null,passo:1,et:0};try{localStorage.removeItem(CHAVE)}catch(err){}location.hash='#inicio'}
 else if(t.id==='apagar'){document.getElementById('apagarMsg').textContent='Na versão real, isto apaga sua conta e seus dados dos nossos servidores, como prevê a LGPD. Aqui no protótipo, use “Sair deste aparelho”.'}
 else if(t.id==='copiar'){const m=document.getElementById('msg').value,o=document.getElementById('copiado');try{navigator.clipboard.writeText(m).then(()=>o.textContent='Mensagem copiada. Cole no e-mail ou na rede social.',()=>o.textContent='Não deu para copiar. Selecione o texto e copie.')}catch(err){o.textContent='Não deu para copiar. Selecione o texto e copie.'}}
 else if(t.id==='mail'){t.href=t.href.split('&body=')[0]+'&body='+encodeURIComponent(document.getElementById('msg').value)}});
 app.addEventListener('change',e=>{if(e.target.id==='zuf'){S.zu=e.target.value;mostraAjuda();document.getElementById(S.zu&&S.zu!=='DF'?'zcid':'zuf').focus();return}if(e.target.id==='uf'||e.target.id==='cidade')S.zl=null;if(e.target.id==='uf'){S.uf=e.target.value;rerender()}if(e.target.id==='cidade'){S.cidade=e.target.value.trim();rerender()}if(e.target.id==='cargoE'){S.cargoE=e.target.value;S.cmp=null;render()}});
-app.addEventListener('input',e=>{if(e.target.id==='zcid'){combo.abre();return}if(e.target.id==='duvida'){S.dq=e.target.value;document.getElementById('ajudaMeio').innerHTML=ajudaMeio();const q=S.dq.trim();document.querySelector('#ajuda .ee-mascote').outerHTML=mascote(q.length<3?'ola':acha(q).length?'pensa':'perdido');return}if(e.target.matches('.buscaC,.buscaG')){const g=e.target.dataset.c;if(g){LISTA.q[g]=e.target.value;delete LISTA.n[g]}else{S.buscaC=e.target.value;LISTA.n={}}const pos=e.target.selectionStart,id=e.target.id;render();const b=document.getElementById(id);b.focus();b.setSelectionRange(pos,pos);return}if(e.target.id==='busca'){S.busca=e.target.value;LISTA.n={};const pos=e.target.selectionStart;render();const b=document.getElementById('busca');b.focus();b.setSelectionRange(pos,pos)}});
+app.addEventListener('input',e=>{if(e.target.id==='zcid'){combo.abre();return}if(e.target.id==='duvida'){S.dq=e.target.value;document.getElementById('ajudaMeio').innerHTML=ajudaMeio();const q=S.dq.trim();document.querySelector('#ajuda .ee-mascote').outerHTML=mascote(q.length<3?'ola':acha(q).length?'pensa':'perdido');return}if(e.target.matches('.buscaC,.buscaG')){const g=e.target.dataset.c;if(g){LISTA.q[g]=e.target.value;delete LISTA.n[g]}else{S.buscaC=e.target.value;LISTA.n={}}const pos=e.target.selectionStart,id=e.target.id;render();const b=document.getElementById(id);b.focus();b.setSelectionRange(pos,pos);return}});
 /* Em páginas embutidas o envio de formulário pode estar bloqueado: o botão e o Enter chamam o mesmo caminho sem depender dele. */
 const envia=f=>f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
 app.addEventListener('click',e=>{const b=e.target.closest('button[type=submit]');if(b&&b.form){e.preventDefault();envia(b.form);return}
