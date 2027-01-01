@@ -140,6 +140,8 @@ a.tr-btn{text-decoration:none}
 .ajuda__fala{display:grid;gap:var(--sp-400)}
 .ajuda__fala h2:focus{outline:none}
 .ajuda .tr-field{max-width:420px}
+.ajuda__local{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-200)}.ajuda__local .ee-ico{color:var(--t-brand)}
+.ajuda__onde{display:grid;gap:var(--sp-400);justify-items:start}.ajuda__onde .tr-field{width:100%}#zerro:empty{display:none}
 .ajuda__lugares{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-300)}
 .ajuda__op{display:flex;align-items:center;gap:var(--sp-300);width:100%;min-height:60px;padding:var(--sp-300);border:var(--stroke-thin) solid var(--t-border-control);border-radius:var(--r-lg);background:var(--t-surface-raised);color:var(--t-fg-1);font:600 16px/22px var(--font-sans);text-align:left;cursor:pointer}
 .ajuda__op:hover{border-color:var(--t-brand)}
@@ -210,6 +212,7 @@ body{padding-bottom:calc(60px + env(safe-area-inset-bottom))}}
 </div></footer>
 <script src="visual.js"></script>
 <script src="duvidas.js"></script>
+<script src="cidades.js"></script>
 <!-- Piloto de São Paulo: abra com ?dados=sp depois de rodar coletor/exporta_site.py. Sem isso, o protótipo segue com dados fictícios. -->
 <script>if(/[?&]dados=sp\b/.test(location.search))document.write('<script src="dados/sp.js"><\/script>')</script>
 <script>
@@ -537,28 +540,50 @@ cobrar(p.n,contatos([['email','E-mail do gabinete',k.email&&esc(k.email).replace
 const limpo=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const ITENS=DUVIDAS.flatMap(l=>l.itens.map(i=>({...i,lugar:l})));
 const GOV={pref:['A prefeitura','prefeito',['ver','os vereadores']],gov:['O governo do estado','governador',['est','os deputados estaduais']],pres:['O governo federal','presidente',['dep','os deputados federais, os senadores']]};
-const opcao=i=>`<button type="button" class="ajuda__op" data-dp="${i.id}">${assunto(i.ic)}<span>${i.t}</span></button>`;
+/* Lugar: a pessoa escolhe antes das perguntas. S.zl = {uf,cid} ou {} (respostas gerais); sem S.zl, vale o que ela já disse no cadastro. */
+const EST={AC:'do Acre',AL:'de Alagoas',AP:'do Amapá',AM:'do Amazonas',BA:'da Bahia',CE:'do Ceará',DF:'do Distrito Federal',ES:'do Espírito Santo',GO:'de Goiás',MA:'do Maranhão',MT:'de Mato Grosso',MS:'de Mato Grosso do Sul',MG:'de Minas Gerais',PA:'do Pará',PB:'da Paraíba',PR:'do Paraná',PE:'de Pernambuco',PI:'do Piauí',RJ:'do Rio de Janeiro',RN:'do Rio Grande do Norte',RS:'do Rio Grande do Sul',RO:'de Rondônia',RR:'de Roraima',SC:'de Santa Catarina',SP:'de São Paulo',SE:'de Sergipe',TO:'do Tocantins'};
+const nomeUF=u=>EST[u].replace(/^d[aeo] /,''),chaveCid=t=>limpo(t).replace(/[^a-z]+/g,' ').trim();
+const cidadesDe=u=>(CIDADES[u]||'').split('|'),achaCidade=(u,t)=>u==='DF'?'Brasília':cidadesDe(u).find(c=>chaveCid(c)===chaveCid(t));
+const local=()=>{if(S.zl)return S.zl;const c=!R&&S.uf&&achaCidade(S.uf,S.cidade||'');return c?{uf:S.uf,cid:c}:null};
+/* Sem prefeito nem vereadores: o governo do DF ou de Pernambuco faz os dois papéis. */
+const semPrefeitura=l=>l.uf==='DF'||l.cid==='Fernando de Noronha';
+const SEM_PREF={DF:['O Distrito Federal não tem prefeito nem vereadores. O governo do DF faz o papel da cidade e o do estado.',['Constituição, art. 32','https://legis.senado.leg.br/norma/579494/publicacao/16434817']],PE:['Fernando de Noronha não tem prefeito nem vereadores. Quem cuida da ilha é o governo de Pernambuco.',['TSE, eleição do Conselho Distrital','https://www.tse.jus.br/comunicacao/noticias/2026/Outubro/eleitores-de-fernando-de-noronha-elegem-7-conselheiros-distritais']]};
+const min1=t=>t.charAt(0).toLowerCase()+t.slice(1);
+const nomeGov=k=>{const l=local()||{};if(k==='pref'&&l.cid)return `A prefeitura ${['Rio de Janeiro','Recife'].includes(l.cid)?'do':'de'} ${l.cid}`;if(k==='gov'&&l.uf)return l.uf==='DF'?'O governo do Distrito Federal':`O governo do estado ${EST[l.uf]}`;return GOV[k][0]};
+const fiscal=k=>k==='gov'&&(local()||{}).uf==='DF'?'os deputados distritais':GOV[k][2][1];
+/* Resposta para o lugar escolhido */
+const noLugar=i=>{const l=local()||{};let r={...i,...(l.uf?(i.uf||{})[l.uf]||i.outros:{}),...(i.cid||{})[`${l.uf}|${l.cid}`]};
+let casos=(r.casos||[[null,r.quem]]).map(([c,k])=>[c&&c.replace('{UF}',l.uf==='RS'?'ERS':l.uf||'SP'),k]);r.fontes=[r.lei];
+if(semPrefeitura(l)&&casos.some(c=>c[1]!=='pres')){const j=[];casos.forEach(([c,k])=>{k=k==='pref'?'gov':k;const a=j.find(x=>x[1]===k);if(a)a[0]+=`${r.todos?' e ':' ou '}${min1(c)}`;else j.push([c,k])});casos=j.length>1?j:[[null,j[0][1]]];r.x=`${SEM_PREF[l.uf][0]}${r.ux?' '+r.ux:''}`;r.fontes.push(SEM_PREF[l.uf][1])}
+return {...r,casos}};
+const opcao=i=>`<button type="button" class="ajuda__op" data-dp="${i.id}">${assunto(i.ic)}<span>${noLugar(i).t}</span></button>`;
 const acha=q=>{const ps=limpo(q).split(/\s+/).filter(w=>w.length>2&&!['que','com','sem','meu','minha','rua','tem','uma','dos','das','nao','falta','problema'].includes(w));const todas=ps.length?ps:limpo(q).split(/\s+/).filter(w=>w.length>2);
 return ITENS.map(i=>{const alvo=limpo(`${i.t} ${i.k||''} ${i.lugar.t}`);return [todas.filter(w=>alvo.includes(w.length>4?w.replace(/s$/,''):w)).length,i]}).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,6).map(x=>x[1])};
 const ajudaFala=(pose,titulo,corpo)=>`${mascote(pose)}<div class="ajuda__fala"><h2 class="tr-title-3" tabindex="-1">${titulo}</h2>${corpo}</div>`;
 const ajudaMeio=()=>{const q=(S.dq||'').trim();if(q.length>2){const a=acha(q);return a.length?`<p class="suave" role="status">É algum destes?</p><div class="ajuda__lista">${a.map(opcao).join('')}</div>`:`<p role="status">Essa eu ainda não sei. Tente outra palavra ou escolha onde está o problema:</p>${lugares()}`}return lugares()};
 const lugares=()=>`<div class="ajuda__lugares">${DUVIDAS.map(l=>`<button type="button" class="ajuda__op" data-dl="${l.id}">${I(l.ic,'ee-ico--lg')}<span>${l.t}</span></button>`).join('')}</div>`;
+const ajudaOnde=()=>{const u=S.zu??((local()||{}).uf||'');return ajudaFala('ola','Oi, eu sou o Zoinho. Em que cidade você está?',`<p>Quem resolve cada problema pode mudar de um lugar para outro.</p>
+<form class="ajuda__onde" id="fOnde" novalidate><div class="tr-field"><label class="tr-label" for="zuf">Estado</label><select class="tr-select" id="zuf"><option value="">Escolha</option>${Object.keys(EST).sort((a,b)=>nomeUF(a).localeCompare(nomeUF(b))).map(k=>`<option value="${k}" ${u===k?'selected':''}>${nomeUF(k)}</option>`).join('')}</select></div>
+${u&&u!=='DF'?`<div class="tr-field"><label class="tr-label" for="zcid">Cidade</label><input class="tr-input" id="zcid" type="text" list="zlista" autocomplete="off" aria-describedby="zerro" placeholder="Digite e escolha na lista" value="${esc(S.zu===undefined?(local()||{}).cid||'':'')}"><datalist id="zlista">${cidadesDe(u).map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>`:''}
+<p id="zerro" role="alert"></p><div class="tr-btn-group"><button type="submit" class="tr-btn tr-btn--primary">Continuar</button><button type="button" class="tr-btn tr-btn--subtle" data-zpula="1">Continuar sem escolher</button></div></form>`)};
+const barraLocal=()=>{const l=local();return `<div class="ajuda__local">${I('mapa')}<span>${l.uf?`Respostas para <strong>${l.uf==='DF'?'Distrito Federal':`${esc(l.cid)}, ${l.uf}`}</strong>`:'Respostas gerais, sem cidade'}</span><button type="button" class="tr-btn tr-btn--sm" data-zt="1">${l.uf?'Trocar':'Escolher cidade'}</button></div>`};
 function ajuda(){
-const item=ITENS.find(i=>i.id===S.dp),lugar=DUVIDAS.find(l=>l.id===S.dl);
+if(S.zt||!local())return ajudaOnde();
+const achado=ITENS.find(i=>i.id===S.dp),item=achado&&noLugar(achado),lugar=DUVIDAS.find(l=>l.id===S.dl);
 const volta=(t,a)=>`<button type="button" class="tr-btn" ${a}>${t}</button>`;
-if(item){const casos=item.casos||[[null,item.quem]],quem=[...new Set(casos.map(c=>c[1]))];
-const titulo=item.todos?'É com os três governos':item.casos?'Depende, mas dá para descobrir':`É com ${GOV[item.quem][0].charAt(0).toLowerCase()+GOV[item.quem][0].slice(1)}`;
-const naSP={pref:limpo(S.cidade||'').trim()==='sao paulo',gov:S.uf==='SP'},c=item.canal||{};
+if(item){const casos=item.casos,quem=[...new Set(casos.map(c=>c[1]))];
+const titulo=item.todos?`É com os ${quem.length===3?'três':'dois'} governos`:casos.length>1?'Depende, mas dá para descobrir':`É com ${min1(nomeGov(quem[0]))}`;
+const lg=local(),naSP={pref:lg.uf==='SP'&&lg.cid==='São Paulo',gov:lg.uf==='SP'},c=item.canal||{};
 const canais=[c.t,...Object.entries(c.sp||{}).filter(([k])=>naSP[k]).map(x=>x[1])].filter(Boolean);
-const cartao=([como,k])=>{const meus=S.seg.map(pol).filter(p=>p&&p.c===k);return `<div class="tr-card">${ilustra(k)}<div>${como?`<p class="suave">${como}:</p>`:''}<p class="tr-subtitle">${GOV[k][0]}</p><p class="tr-body-sm apoio">Quem comanda: ${GOV[k][1]}</p></div>${meus.length?meus.map(p=>`<a class="tr-btn" href="#perfil-${p.id}">Ver ${esc(p.n)}</a>`).join(''):`<a class="tr-btn" href="#cadastro" data-ed="1" data-abre="${k}">${I('olho')}Ficar de olho</a>`}</div>`};
+const cartao=([como,k])=>{const meus=S.seg.map(pol).filter(p=>p&&p.c===k);return `<div class="tr-card">${ilustra(k)}<div>${como?`<p class="suave">${como}:</p>`:''}<p class="tr-subtitle">${nomeGov(k)}</p><p class="tr-body-sm apoio">Quem comanda: ${GOV[k][1]}</p></div>${meus.length?meus.map(p=>`<a class="tr-btn" href="#perfil-${p.id}">Ver ${esc(p.n)}</a>`).join(''):`<a class="tr-btn" href="#cadastro" data-ed="1" data-abre="${k}">${I('olho')}Ficar de olho</a>`}</div>`};
 return ajudaFala('aponta',titulo,`<p><strong>${item.t}.</strong> ${item.x}</p>
 <div class="ajuda__quem">${casos.map(cartao).join('')}</div>
-<ul class="ajuda__passos">${canais.length?`<li>${I('fone')}<span><strong>Para resolver:</strong> ${canais.join(' ')}</span></li>`:`<li>${I('megafone')}<span><strong>Para resolver:</strong> registre na ouvidoria ${quem.includes('pref')?'da prefeitura':quem.includes('gov')?'do governo do estado':'do governo federal, o Fala.BR'} e guarde o número do protocolo.</span></li>`}
-<li>${I('fiscaliza')}<span><strong>Quem tem que fiscalizar:</strong> ${quem.map(k=>GOV[k][2][1]).join(', ').replace(/, ([^,]*)$/,' e $1')}.</span></li></ul>
-<p class="feito__pe">${`<a class="tr-link" href="${item.lei[1]}">${I('fora','ee-ico--sm')}Fonte oficial: ${item.lei[0]}</a>`}</p>
-<div class="tr-btn-group">${volta('Outra dúvida','data-dz="1"')}</div>`)}
-if(lugar)return ajudaFala('pensa',`${lugar.t}. O que está acontecendo?`,`<div class="ajuda__lista">${lugar.itens.map(opcao).join('')}</div><div>${volta(`${I('voltar')}Voltar`,'data-dz="1"')}</div>`);
-return ajudaFala('ola','Oi, eu sou o Zoinho. Viu um problema? Eu digo de quem é.',`<div class="tr-field"><label class="tr-label" for="duvida">Conte em poucas palavras</label><input class="tr-input" id="duvida" type="search" autocomplete="off" value="${esc(S.dq||'')}" placeholder="Ex.: buraco, creche, hospital"></div>
+<ul class="ajuda__passos">${canais.length?`<li>${I('fone')}<span><strong>Para resolver:</strong> ${canais.join(' ')}</span></li>`:`<li>${I('megafone')}<span><strong>Para resolver:</strong> registre na ouvidoria ${(n=>n==='pres'?'do governo federal (Fala.BR)':nomeGov(n).replace(/^O /,'do ').replace(/^A /,'da '))(['pref','gov','pres'].find(k=>quem.includes(k)))} e guarde o número do protocolo.</span></li>`}
+<li>${I('fiscaliza')}<span><strong>Quem tem que fiscalizar:</strong> ${quem.map(fiscal).join(', ').replace(/, ([^,]*)$/,' e $1')}.</span></li></ul>
+<p class="feito__pe">${item.fontes.map(f=>`<a class="tr-link" href="${f[1]}">${I('fora','ee-ico--sm')}Fonte oficial: ${f[0]}</a>`).join('')}</p>
+${barraLocal()}<div class="tr-btn-group">${volta('Outra dúvida','data-dz="1"')}</div>`)}
+if(lugar)return ajudaFala('pensa',`${lugar.t}. O que está acontecendo?`,`${barraLocal()}<div class="ajuda__lista">${lugar.itens.map(opcao).join('')}</div><div>${volta(`${I('voltar')}Voltar`,'data-dz="1"')}</div>`);
+return ajudaFala('ola','Viu um problema? Eu digo de quem é.',`${barraLocal()}<div class="tr-field"><label class="tr-label" for="duvida">Conte em poucas palavras</label><input class="tr-input" id="duvida" type="search" autocomplete="off" value="${esc(S.dq||'')}" placeholder="Ex.: buraco, creche, hospital"></div>
 <div class="ajuda__fala" id="ajudaMeio">${ajudaMeio()}</div>`)}
 const mostraAjuda=()=>{const a=document.getElementById('ajuda');a.innerHTML=ajuda();a.querySelector('h2').focus({preventScroll:true});if(a.getBoundingClientRect().top<0)a.scrollIntoView()};
 views.eleicao=function(){
@@ -627,6 +652,8 @@ else if(t.id==='prox'){S.passo++;rerender();scrollTo(0,0)}
 else if(t.id==='volta'){S.passo--;rerender()}
 else if(t.dataset.tudo){S.verTudo=t.dataset.tudo;render()}
 else if(t.dataset.fp){S.filtroP=t.dataset.fp;render()}
+else if(t.dataset.zpula){S.zl={};S.zt=false;S.zu=undefined;mostraAjuda()}
+else if(t.dataset.zt){S.zt=true;S.zu=undefined;mostraAjuda()}
 else if(t.dataset.dl){S.dl=t.dataset.dl;S.dp=null;mostraAjuda()}
 else if(t.dataset.dp){S.dp=t.dataset.dp;mostraAjuda()}
 else if(t.dataset.dz){S.dl=S.dp=null;S.dq='';mostraAjuda()}
@@ -646,9 +673,13 @@ else if(t.id==='sair'){S={...S,seg:[],email:'',nome:'',ok:false,uf:R?'SP':''};tr
 else if(t.id==='apagar'){document.getElementById('apagarMsg').textContent='Na versão real, isto apaga sua conta e seus dados dos nossos servidores, como prevê a LGPD. Aqui no protótipo, use “Sair deste aparelho”.'}
 else if(t.id==='copiar'){const m=document.getElementById('msg').value,o=document.getElementById('copiado');try{navigator.clipboard.writeText(m).then(()=>o.textContent='Mensagem copiada. Cole no e-mail ou na rede social.',()=>o.textContent='Não deu para copiar. Selecione o texto e copie.')}catch(err){o.textContent='Não deu para copiar. Selecione o texto e copie.'}}
 else if(t.id==='mail'){t.href=t.href.split('&body=')[0]+'&body='+encodeURIComponent(document.getElementById('msg').value)}});
-app.addEventListener('change',e=>{if(e.target.id==='uf'){S.uf=e.target.value;rerender()}if(e.target.id==='cidade'){S.cidade=e.target.value.trim();rerender()}if(e.target.id==='cargoE'){S.cargoE=e.target.value;S.cmp=null;render()}});
+app.addEventListener('change',e=>{if(e.target.id==='zuf'){S.zu=e.target.value;mostraAjuda();document.getElementById(S.zu&&S.zu!=='DF'?'zcid':'zuf').focus();return}if(e.target.id==='uf'||e.target.id==='cidade')S.zl=null;if(e.target.id==='uf'){S.uf=e.target.value;rerender()}if(e.target.id==='cidade'){S.cidade=e.target.value.trim();rerender()}if(e.target.id==='cargoE'){S.cargoE=e.target.value;S.cmp=null;render()}});
 app.addEventListener('input',e=>{if(e.target.id==='duvida'){S.dq=e.target.value;document.getElementById('ajudaMeio').innerHTML=ajudaMeio();const q=S.dq.trim();document.querySelector('#ajuda .ee-mascote').outerHTML=mascote(q.length<3?'ola':acha(q).length?'pensa':'perdido');return}if(e.target.classList.contains('buscaC')){S.buscaC=e.target.value;const pos=e.target.selectionStart,id=e.target.id;render();const b=document.getElementById(id);b.focus();b.setSelectionRange(pos,pos);return}if(e.target.id==='busca'){S.busca=e.target.value;const pos=e.target.selectionStart;render();const b=document.getElementById('busca');b.focus();b.setSelectionRange(pos,pos)}});
-app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='fEntrar'){const v=document.getElementById('emE').value.trim();document.getElementById('msgE').textContent=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)?`Se ${v} estiver cadastrado, o link chega em instantes. No protótipo, nenhum e-mail é enviado.`:'Confira o e-mail: parece que falta algo.';return}const emI=document.getElementById('em'),em=emI.value.trim(),lg=document.getElementById('lgpd').checked,er=document.getElementById('erro');
+app.addEventListener('submit',e=>{e.preventDefault();
+if(e.target.id==='fOnde'){const u=document.getElementById('zuf').value,i=document.getElementById('zcid'),c=u&&achaCidade(u,i?i.value:'');
+if(!c){document.getElementById('zerro').textContent=!u?'Escolha o estado.':i.value.trim()?`Não achei essa cidade em ${nomeUF(u)}. Confira o nome ou escolha na lista.`:'Escolha a cidade.';(u?i:document.getElementById('zuf')).focus();return}
+S.zl={uf:u,cid:c};S.zt=false;S.zu=undefined;if(!R&&!S.uf){S.uf=u;S.cidade=c;salva()}mostraAjuda();return}
+if(e.target.id==='fEntrar'){const v=document.getElementById('emE').value.trim();document.getElementById('msgE').textContent=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)?`Se ${v} estiver cadastrado, o link chega em instantes. No protótipo, nenhum e-mail é enviado.`:'Confira o e-mail: parece que falta algo.';return}const emI=document.getElementById('em'),em=emI.value.trim(),lg=document.getElementById('lgpd').checked,er=document.getElementById('erro');
 emI.removeAttribute('aria-invalid');er.textContent='';
 if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){emI.setAttribute('aria-invalid','true');er.textContent='Confira o e-mail: parece que falta algo.';emI.focus();return}
 if(!lg){er.textContent='Para receber o resumo, marque a concordância com o uso dos dados.';return}
