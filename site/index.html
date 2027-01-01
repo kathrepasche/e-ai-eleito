@@ -419,10 +419,10 @@ inicio(){return `<section class="band hero tr-inverse"><div class="wrap">
 <p class="sub">${R?'Escolha os políticos que você quer acompanhar e veja o que eles fizeram, e o que deixaram de fazer, em linguagem simples. Nesta primeira versão: deputados federais e senadores de todo o país. Os outros cargos, só em São Paulo.':'Escolha os políticos que você quer acompanhar e as pautas que importam pra você. Toda segunda, um e-mail conta o que eles fizeram, e o que deixaram de fazer, em linguagem simples.'}</p>
 <div class="tr-btn-group"><a class="${B.pri}" href="#cadastro">${I('olho')}Quero ficar de olho</a><a class="tr-btn tr-btn--subtle tr-btn--lg" href="#como">Como funciona</a></div></div>
 <div class="pic"><div class="ico">${ICON(0)}</div>
-<div class="mail">${R?`<span class="tr-body-sm apoio">Exemplo de como aparece</span><b>Tô de olho</b>
-<div class="ee-politico__item">${VI('sim')}<p>Votou a favor do horário estendido dos postos de saúde</p></div>
-<div class="ee-politico__item">${VI('falta')}<p><span class="ee-grifo">Faltou</span> à votação sobre golpes pelo celular</p></div>
-<div class="ee-politico__item">${VI('nao')}<p>Votou contra o aumento do limite do MEI</p></div></div>`:`<span class="tr-body-sm apoio">Segunda, 8h · para você</span><b>E aí, eleito? Sua semana</b>
+<div class="mail">${R?`<b>Tô de olho</b>
+<div class="ee-politico__item">${VI('sim')}<p>Fulano votou a favor do horário estendido dos postos de saúde</p></div>
+<div class="ee-politico__item">${VI('falta')}<p>Ciclano <span class="ee-grifo">faltou</span> à votação sobre golpes pelo celular</p></div>
+<div class="ee-politico__item">${VI('nao')}<p>Fulaninho votou contra o aumento do limite do MEI</p></div></div>`:`<span class="tr-body-sm apoio">Segunda, 8h · para você</span><b>E aí, eleito? Sua semana</b>
 <div class="ee-politico__item">${VI('sim')}<p>Marina Duarte votou sim no horário estendido dos postos de saúde</p></div>
 <div class="ee-politico__item">${VI('falta')}<p>Faltou à votação sobre golpes pelo celular</p></div>
 <div class="ee-politico__item">${VI('fala')}<p>Nenhuma palavra sobre <span class="ee-grifo">segurança</span></p></div></div>`}</div>
