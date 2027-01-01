@@ -1,5 +1,7 @@
 # Barra de cargos
 
+> Desde 01/01/2027, o Tô de olho mostra um cargo por vez e usa Abas (`.tr-tabs`). Esta barra fica para páginas com todos os cargos abertos.
+
 A barra de cargos fica fixa no topo da página Tô de olho e leva a pessoa à seção de cada cargo.
 
 **Quando usar.** Na página Tô de olho, acima das seções de cargo.
