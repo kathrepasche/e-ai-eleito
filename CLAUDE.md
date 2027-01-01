@@ -20,6 +20,7 @@ Público: qualquer eleitor, inclusive leigos em política (teste de clareza: alg
 
 ## Decisões já tomadas (não reabrir sem a Kathleen)
 - **Canais do MVP:** site + e-mail semanal (Brevo). A ideia de lançar só com o site foi avaliada e descartada em 24/11/2026: o e-mail vai até a pessoa (58% só acompanham "quando aparece na mídia"). WhatsApp e SMS foram descartados nesta fase (custo; política da Meta proíbe entidades que oferecem serviços relacionados à política).
+- **Ordem do lançamento (Kathleen, 01/01/2027): primeiro o site, e-mail em seguida.** A primeira versão pública traz São Paulo com dados reais, sem conta, sem e-mail e sem modo eleição; as escolhas ficam só no aparelho. Login, Supabase e Brevo são a segunda etapa. No código, é o que aparece quando `R` existe (dados reais); sem `R`, o protótipo completo continua. Para publicar, gere os dados com `--so-revisados`.
 - **Só resumo personalizado**, nunca resumo geral.
 - **Acesso sem senha** por link mágico; sessão longa; dados no servidor (Supabase sugerido).
 - **Cargos (mudou em 28/11/2026, prioridade urgente): todos os cargos entram no MVP**: vereador, prefeito, deputado estadual, governador, deputado federal, senador e presidente. Motivo: a cobrança mais visível no dia a dia é local (ex.: 39 vereadores de Manaus faltaram à audiência sobre as queimadas). Presidente continua como **sugestão** ("Ficar de olho" ou "Agora não, ocultar cargo"). Executivos (prefeito, governador, presidente) mostram decisões (sanções, vetos, decretos), não votos.

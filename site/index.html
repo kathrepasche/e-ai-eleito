@@ -246,7 +246,7 @@ const CARGO={pref:'Prefeito',ver:'Vereador',gov:'Governador',est:'Deputado estad
 /* Cargos locais e estaduais entram no MVP (28/11/2026). Onde ainda não lemos a fonte, o card avisa "dados em breve". */
 const LOCAL=R?['pref','gov','pres']:['pref','ver','gov','est'];
 const onde=p=>p.c==='pres'?'Brasil':(p.c==='pref'||p.c==='ver')?(S.cidade||'sua cidade'):(S.uf||'UF');
-const avisoDados=p=>{const cid=p.c==='pref'||p.c==='ver';return `<div class="breve">${ilustra('breve')}<div><p class="tr-msg__title">${R?'Dados em breve':`Dados ${cid?'da sua cidade':'do seu estado'} em breve`}</p><p class="suave">${R?'O piloto começa por quem vota. Sanções, vetos e decretos chegam depois.':`${p.c==='pref'?'A prefeitura':p.c==='ver'?'A câmara municipal':p.c==='gov'?'O governo do estado':'A assembleia'} ainda não publica ${p.c==='pref'||p.c==='gov'?'decisões':'votos e presenças'} num formato que a gente consiga ler. Avisamos quando chegar.`}</p></div></div>`};
+const avisoDados=p=>{const cid=p.c==='pref'||p.c==='ver';return `<div class="breve">${ilustra('breve')}<div><p class="tr-msg__title">${R?'Dados em breve':`Dados ${cid?'da sua cidade':'do seu estado'} em breve`}</p><p class="suave">${R?'Começamos por quem vota. Sanções, vetos e decretos chegam depois.':`${p.c==='pref'?'A prefeitura':p.c==='ver'?'A câmara municipal':p.c==='gov'?'O governo do estado':'A assembleia'} ainda não publica ${p.c==='pref'||p.c==='gov'?'decisões':'votos e presenças'} num formato que a gente consiga ler. Avisamos quando chegar.`}</p></div></div>`};
 const VOT=R?R.votacoes:[
 {id:'c1',casa:'dep',d:'2026-11-18',pa:'Saúde',f:'Amplia o horário dos postos de saúde até as 22h em cidades grandes',r:'Aprovado'},
 {id:'c2',casa:'dep',d:'2026-11-18',pa:'Educação',f:'Cria bolsa para alunos do ensino médio que fizerem estágio',r:'Aprovado'},
@@ -333,7 +333,7 @@ const evDe=(p,t)=>R?R.eventos.filter(e=>e.casa===p.c&&e.s[p.id]&&(!t||e.tipo===t
 const linhaEv=(p,e)=>{const s=e.s[p.id],foi=s==='presente';return feito({ico:'grupo',d:dt(e.d),voto:rotulo(foi?'sim':'falta',`${foi?'Esteve na':'Faltou à'} ${TE[e.tipo]}`),obs:s==='ausencia_justificada'?'ausência justificada ou licença':'',txt:e.tema?esc(curto(e.tema,160)):'',pe:[e.com?esc(nomeCom(e.com)):'',linkFonte(esc(e.url))]})};
 const nomeCom=t=>t.toLowerCase().replace(/(^|[\s.(-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()).replace(/ (Da|De|Do|Das|Dos|E|Com|À|A)(?= )/g,m=>m.toLowerCase());
 const semRevisao=R?VOT.filter(v=>!(v.s&&v.s.rev)).length:0,tudoRevisado=!!R&&!semRevisao;
-const avisoPiloto=R?`<div class="tr-msg"><span class="tr-msg__icon" aria-hidden="true">i</span><div><p class="tr-msg__title">Piloto com dados reais${tudoRevisado?'':semRevisao<VOT.length?', em revisão':', ainda sem revisão'}</p><details class="entender"><summary>De onde vêm</summary><p>Votos e presenças de ${faixa(R.ini,R.fim)}, direto das fontes oficiais. ${tudoRevisado?'As explicações em linguagem simples foram escritas por IA e revisadas por uma pessoa. O texto oficial está em “Entender a votação”.':semRevisao<VOT.length?'As explicações em linguagem simples foram escritas por IA. As que uma pessoa ainda não revisou têm o selo “Aguardando revisão”. O texto oficial está em “Entender a votação”.':VOT.some(v=>v.s)?'As explicações em linguagem simples foram escritas por IA e ainda esperam a revisão de uma pessoa. O texto oficial está em “Entender a votação”.':'Os textos são os originais: a versão em linguagem simples e a separação por pauta vêm depois.'}</p></details></div></div>`:'';
+const avisoPiloto=R?`<div class="tr-msg"><span class="tr-msg__icon" aria-hidden="true">i</span><div><p class="tr-msg__title">Dados oficiais de ${faixa(R.ini,R.fim)}${tudoRevisado?'':semRevisao<VOT.length?', em revisão':', ainda sem revisão'}</p><details class="entender"><summary>De onde vêm</summary><p>Votos e presenças de ${faixa(R.ini,R.fim)}, direto das fontes oficiais. ${tudoRevisado?'As explicações em linguagem simples foram escritas por IA e revisadas por uma pessoa. O texto oficial está em “Entender a votação”.':semRevisao<VOT.length?'As explicações em linguagem simples foram escritas por IA. As que uma pessoa ainda não revisou têm o selo “Aguardando revisão”. O texto oficial está em “Entender a votação”.':VOT.some(v=>v.s)?'As explicações em linguagem simples foram escritas por IA e ainda esperam a revisão de uma pessoa. O texto oficial está em “Entender a votação”.':'Os textos são os originais: a versão em linguagem simples e a separação por pauta vêm depois.'}</p></details></div></div>`:'';
 const app=document.getElementById('app');
 /* Lembra quais cargos estão abertos no cadastro quando a tela é redesenhada. */
 app.addEventListener('toggle',e=>{const c=e.target.dataset.gr;if(c&&!S.busca)S.gr[c]=e.target.open},true);
@@ -361,29 +361,34 @@ const comIco=pa=>I(icoPauta(pa))+pa;
 const views={
 inicio(){return `<section class="band hero tr-inverse"><div class="wrap">
 <div><h1>Na urna aparece <span class="risca">FIM</span>.<br><span class="ee-grifo">Pra gente, é só o começo.</span></h1>
-<p class="sub">Escolha os políticos que você quer acompanhar e as pautas que importam pra você. Toda segunda, um e-mail conta o que eles fizeram, e o que deixaram de fazer, em linguagem simples.</p>
+<p class="sub">${R?'Escolha os políticos que você quer acompanhar e veja o que eles fizeram, e o que deixaram de fazer, em linguagem simples. Nesta primeira versão, políticos de São Paulo.':'Escolha os políticos que você quer acompanhar e as pautas que importam pra você. Toda segunda, um e-mail conta o que eles fizeram, e o que deixaram de fazer, em linguagem simples.'}</p>
 <div class="tr-btn-group"><a class="${B.pri}" href="#cadastro">${I('olho')}Quero ficar de olho</a><a class="tr-btn tr-btn--subtle tr-btn--lg" href="#como">Como funciona</a></div></div>
 <div class="pic"><div class="ico">${ICON(0)}</div>
-<div class="mail"><span class="tr-body-sm apoio">Segunda, 8h · para você</span><b>E aí, eleito? Sua semana</b>
+<div class="mail">${R?`<span class="tr-body-sm apoio">Exemplo de como aparece</span><b>Tô de olho</b>
+<div class="ee-politico__item">${VI('sim')}<p>Votou a favor do horário estendido dos postos de saúde</p></div>
+<div class="ee-politico__item">${VI('falta')}<p><span class="ee-grifo">Faltou</span> à votação sobre golpes pelo celular</p></div>
+<div class="ee-politico__item">${VI('nao')}<p>Votou contra o aumento do limite do MEI</p></div></div>`:`<span class="tr-body-sm apoio">Segunda, 8h · para você</span><b>E aí, eleito? Sua semana</b>
 <div class="ee-politico__item">${VI('sim')}<p>Marina Duarte votou sim no horário estendido dos postos de saúde</p></div>
 <div class="ee-politico__item">${VI('falta')}<p>Faltou à votação sobre golpes pelo celular</p></div>
-<div class="ee-politico__item">${VI('fala')}<p>Nenhuma palavra sobre <span class="ee-grifo">segurança</span></p></div></div></div>
+<div class="ee-politico__item">${VI('fala')}<p>Nenhuma palavra sobre <span class="ee-grifo">segurança</span></p></div></div>`}</div>
 </div></section>
 <section class="band" id="como"><div class="wrap"><h2 class="tr-title-2">Como funciona</h2>
 <div class="passos">
 <div class="passo">${ilustra('olho')}<h3 class="tr-title-3">Fique de olho</h3><p class="suave">Escolha seus políticos. Ninguém fica sabendo em quem você votou.</p></div>
 <div class="passo">${ilustra('pautas')}<h3 class="tr-title-3">Escolha suas pautas</h3><p class="suave">Saúde, educação, segurança ou todas.</p></div>
-<div class="passo">${ilustra('carta')}<h3 class="tr-title-3">Leia em 2 minutos</h3><p class="suave">Toda segunda, um e-mail só seu. O histórico completo fica no site.</p></div>
+<div class="passo">${ilustra('carta')}<h3 class="tr-title-3">Leia em 2 minutos</h3><p class="suave">${R?'Votos e faltas em linguagem simples, com link para a fonte oficial.':'Toda segunda, um e-mail só seu. O histórico completo fica no site.'}</p></div>
 </div></div></section>
 <section class="band faixa-clara"><div class="wrap"><h2 class="tr-title-2">Nossas regras</h2>
 <div class="regras">
-${[['igual','Apartidário','O mesmo critério para todos os partidos.'],['fatos','Fato, não opinião','Mostramos o que fizeram. Quem julga é você.'],['fora','Fonte oficial','Toda informação tem link para conferir.'],['cadeado','Seus dados são seus','Não vendemos nem compartilhamos.']].map(([k,t,x])=>`<div class="regra">${assunto(k)}<div><h3 class="tr-subtitle">${t}</h3><p class="suave">${x}</p></div></div>`).join('')}
+${[['igual','Apartidário','O mesmo critério para todos os partidos.'],['fatos','Fato, não opinião','Mostramos o que fizeram. Quem julga é você.'],['fora','Fonte oficial','Toda informação tem link para conferir.'],['cadeado','Seus dados são seus',R?'Sem conta e sem cadastro. Suas escolhas ficam só no seu aparelho.':'Não vendemos nem compartilhamos.']].map(([k,t,x])=>`<div class="regra">${assunto(k)}<div><h3 class="tr-subtitle">${t}</h3><p class="suave">${x}</p></div></div>`).join('')}
 </div></div></section>
 <section class="band"><div class="wrap duvidas">${ilustra('espia')}<div class="pilha" style="gap:var(--sp-500)"><h2 class="tr-title-2">Perguntas frequentes</h2><div class="tr-accordion">
-<details><summary>Quanto custa?</summary><p>Nada. O resumo semanal é gratuito.</p></details>
-<details><summary>Quais cargos vocês acompanham?</summary><p>De vereador a presidente. Onde a cidade ou o estado ainda não publica os dados, avisamos.</p></details>
+<details><summary>Quanto custa?</summary><p>${R?'Nada. O site é gratuito.':'Nada. O resumo semanal é gratuito.'}</p></details>
+<details><summary>Quais cargos vocês acompanham?</summary><p>${R?'Os vereadores da cidade de São Paulo e os deputados estaduais, deputados federais e senadores do estado de São Paulo. Prefeito, governador, presidente e outros lugares chegam depois.':'De vereador a presidente. Onde a cidade ou o estado ainda não publica os dados, avisamos.'}</p></details>
 <details><summary>Vocês sabem em quem eu votei?</summary><p>Não. Você escolhe quem quer acompanhar, eleito ou não, e isso não revela seu voto.</p></details>
-<details><summary>O que é “silêncio”?</summary><p>Quando o político não discursou nem apresentou projeto sobre uma pauta sua no período, avisamos. Não falar também é informação.</p></details>
+${R?`<details><summary>Preciso criar conta?</summary><p>Não. Suas escolhas ficam guardadas só neste aparelho. Se você limpar os dados do navegador, elas somem.</p></details>
+<details><summary>De quando são os dados?</summary><p>Mostramos votações de ${faixa(R.ini,R.fim)}, tiradas das fontes oficiais.</p></details>
+<details><summary>Quem escreve as explicações?</summary><p>Uma IA escreve e uma pessoa revisa. O texto oficial está sempre em “Entender a votação”.</p></details>`:'<details><summary>O que é “silêncio”?</summary><p>Quando o político não discursou nem apresentou projeto sobre uma pauta sua no período, avisamos. Não falar também é informação.</p></details>'}
 </div><a class="${B.pri}" href="#cadastro" style="align-self:flex-start">Começar agora</a></div></div></section>`},
 
 cadastro(){
@@ -400,7 +405,7 @@ const grupo=(c,t)=>{const g=lista.filter(p=>p.c===c),n=g.filter(p=>S.seg.include
 const cid=esc(S.cidade||'sua cidade');
 corpo=`${avisoPiloto}<h1 class="tr-title-1">De quem você quer ficar de olho?</h1><p class="suave">Siga quem você escolheu, eleito ou não. Ninguém fica sabendo em quem você votou.</p>
 <div class="tr-field"><label class="tr-label" for="uf">Seu estado</label><select class="tr-select" id="uf" ${R?'disabled':''}><option value="">Escolha</option>${UFS.map(u=>`<option ${S.uf===u?'selected':''}>${u}</option>`).join('')}</select></div>
-${S.uf?`<div class="tr-field"><label class="tr-label" for="cidade">Sua cidade</label><input class="tr-input" id="cidade" type="text" autocomplete="address-level2" ${R?'disabled':''} value="${esc(S.cidade||'')}" placeholder="Ex.: Florianópolis"><p class="tr-hint">${R?'O piloto começa pela cidade de São Paulo.':'A cidade onde você vota.'}</p></div>
+${S.uf?`<div class="tr-field"><label class="tr-label" for="cidade">Sua cidade</label><input class="tr-input" id="cidade" type="text" autocomplete="address-level2" ${R?'disabled':''} value="${esc(S.cidade||'')}" placeholder="Ex.: Florianópolis"><p class="tr-hint">${R?'Começamos pela cidade de São Paulo. Outros lugares chegam depois.':'A cidade onde você vota.'}</p></div>
 <div class="tr-field"><label class="tr-label" for="busca">Buscar por nome em todos os cargos</label><input class="tr-input" id="busca" type="search" value="${esc(S.busca)}" placeholder="Ex.: ${R?'Maria':'Marina'}"></div>
 <div class="pilha">${[['pref',`Prefeito de ${cid}`],['ver',`Vereadores de ${cid}`],['gov',`Governador de ${S.uf}`],['est',`Deputados estaduais de ${S.uf}`],['sen',`Senadores de ${S.uf}`],['dep',`Deputados federais de ${S.uf}`],['pres','Presidente da República']].map(([c,t])=>grupo(c,t)).join('')||'<p class="suave">Ninguém com esse nome.</p>'}</div>`:''}
 <div class="linha entre"><span class="tr-body-sm apoio">${S.seg.length?'De olho em '+S.seg.length:'Ninguém no seu radar ainda'}</span><button type="button" class="${B.pri}" id="prox" ${S.seg.length?'':'disabled'}>Continuar</button></div>`}
@@ -410,14 +415,14 @@ ${pauta('id="todas" style="justify-content:center;min-height:var(--c-h-lg)"',I('
 <p class="tr-body-sm apoio" style="text-align:center">ou escolha</p>
 <div class="pautas-grade">${PAUTAS.map(p=>pauta(`data-pa="${p}"`,comIco(p),S.todas||S.pautas.includes(p))).join('')}</div>
 <p class="tr-body-sm apoio" role="status">${S.todas?'Acompanhando todas as pautas':n<3?`Escolha mais ${3-n}`:`${n} de 5 escolhidas`}</p>
-<div class="linha entre"><button type="button" class="tr-btn tr-btn--subtle tr-btn--lg" id="volta">Voltar</button><button type="button" class="${B.pri}" id="prox" ${S.todas||n>=3?'':'disabled'}>Continuar</button></div>`}
+<div class="linha entre"><button type="button" class="tr-btn tr-btn--subtle tr-btn--lg" id="volta">Voltar</button><button type="button" class="${B.pri}" id="prox" ${S.todas||n>=3?'':'disabled'}>${R?'Ver o Tô de olho':'Continuar'}</button></div>`}
 if(S.passo===3)corpo=`<h1 class="tr-title-1">Para onde mandamos seu resumo?</h1><p class="suave">Um e-mail por semana, toda segunda às 8h. Sem propaganda.</p>
 <form id="f" class="pilha" style="gap:var(--sp-600)" novalidate>
 <div class="tr-field"><label class="tr-label" for="nome">Como podemos te chamar? <span class="tr-hint">(opcional)</span></label><input class="tr-input" id="nome" type="text" autocomplete="given-name" value="${esc(S.nome)}"></div>
 <div class="tr-field"><label class="tr-label" for="em">Seu e-mail</label><input class="tr-input" id="em" type="email" autocomplete="email" required aria-describedby="erro" value="${esc(S.email)}"><p class="tr-error-msg" id="erro" role="alert"></p></div>
 <label class="tr-check"><input type="checkbox" id="lgpd" required><span>Concordo em receber o resumo semanal e com o uso dos meus dados só para isso, conforme a LGPD. Posso cancelar quando quiser.</span></label>
 <div class="linha entre"><button type="button" class="tr-btn tr-btn--subtle tr-btn--lg" id="volta">Voltar</button><button class="${B.pri}" type="submit">Começar a receber</button></div></form>`;
-const etapas=['Políticos','Pautas','E-mail'];
+const etapas=R?['Políticos','Pautas']:['Políticos','Pautas','E-mail'];
 return `<section class="band"><div class="col"><ol class="tr-steps" aria-label="Etapas do cadastro">${etapas.map((t,i)=>`<li ${i+1<S.passo?'data-state="done"':''} ${i+1===S.passo?'aria-current="step"':''}>${t}</li>`).join('')}</ol>${corpo}</div></section>`},
 
 semana(){
@@ -450,7 +455,7 @@ const picker=c=>{const q=(S.buscaC||'').toLowerCase();const achou=POL.filter(p=>
 return `<div class="tr-card tracejado picker"><div class="tr-field"><label class="tr-label" for="bc-${c}">Em quem mais você quer ficar de olho?</label><input class="tr-input buscaC" id="bc-${c}" type="search" value="${esc(S.buscaC||'')}" placeholder="Nome ${c==='sen'?'do senador ou da senadora':c==='pres'?'':c==='ver'?'do vereador ou da vereadora':'do deputado ou da deputada'}${S.uf?' de '+(c==='ver'&&S.cidade?S.cidade:S.uf):''}"></div>
 ${op.map(p=>`<div class="pessoa">${avatar(p)}<div style="flex:1"><p class="nome">${p.n}</p><p class="tr-body-sm apoio">${[p.p,p.m].filter(Boolean).join(' · ')}</p></div><button type="button" class="tr-btn" data-seg="${p.id}">Ficar de olho</button></div>`).join('')||'<p class="suave">Ninguém com esse nome por aqui.</p>'}${achou.length>op.length?`<p class="tr-body-sm apoio">Mostrando ${op.length} de ${achou.length}, em ordem alfabética. Busque pelo nome.</p>`:''}
 <button type="button" class="tr-btn tr-btn--subtle" style="justify-self:start" data-pick="">Pronto</button></div>`};
-const sugestao=()=>{const p=pol('pr');return `<div class="tr-card tracejado"><span class="tr-badge tr-badge--brand" style="justify-self:start">Sugestão para você</span><div class="pessoa">${avatar(p)}<div style="flex:1"><p class="nome">${p.n}</p><p class="tr-body-sm apoio">${meta(p)}</p></div></div><p class="suave">Sanções, vetos e medidas provisórias sobre as suas pautas, ligados ao que seus políticos votaram.${R?' No piloto, esses dados ainda não chegaram.':''}</p><div class="tr-btn-group"><button type="button" class="tr-btn tr-btn--primary" data-seg="pr">Ficar de olho</button><button type="button" class="tr-btn tr-btn--subtle" data-ocultar="pres">Agora não, ocultar cargo</button></div></div>`};
+const sugestao=()=>{const p=pol('pr');return `<div class="tr-card tracejado"><span class="tr-badge tr-badge--brand" style="justify-self:start">Sugestão para você</span><div class="pessoa">${avatar(p)}<div style="flex:1"><p class="nome">${p.n}</p><p class="tr-body-sm apoio">${meta(p)}</p></div></div><p class="suave">Sanções, vetos e medidas provisórias sobre as suas pautas, ligados ao que seus políticos votaram.${R?' Esses dados ainda não chegaram.':''}</p><div class="tr-btn-group"><button type="button" class="tr-btn tr-btn--primary" data-seg="pr">Ficar de olho</button><button type="button" class="tr-btn tr-btn--subtle" data-ocultar="pres">Agora não, ocultar cargo</button></div></div>`};
 const sec=([c,t,ok])=>{const seg=S.seg.map(pol).filter(p=>p.c===c);
 const abre=(t,cls='')=>`<button type="button" class="tr-btn ${cls}" data-pick="${c}">${I('mais')}${t}</button>`;
 return `<section class="cargo-sec${seg.length>1||S.picker===c?' larga':''}" id="sec-${c}">
@@ -464,7 +469,7 @@ const vis=secoes.filter(([c])=>!S.ocultos.includes(c));
 return `<nav class="ee-cargos" aria-label="Cargos">${vis.map(([c,t,ok])=>`<button type="button" data-ir="${c}" ${S.irAtual===c?'aria-current="true"':''}>${t}${ok?` <span class="ee-cargos__n">${S.seg.map(pol).filter(p=>p.c===c).length}</span>`:''}</button>`).join('')}</nav>
 <section class="band" style="padding-top:var(--sp-500)"><div class="wrap pilha" style="gap:var(--sp-800)">
 ${avisoPiloto}
-<div class="pilha"><p class="tr-body-sm apoio">Fique de olho nessa semana · ${faixa(SEM_INI,SEM_FIM)}</p><h1 class="tr-title-1">Tô de olho em <span class="ee-grifo">${S.seg.length} polític${S.seg.length===1?'o':'os'}</span></h1>${S.uf?'':'<p class="suave"><a class="tr-link" href="#cadastro" data-ed="1">Escolha seu estado</a> para ver os políticos de lá.</p>'}
+<div class="pilha"><p class="tr-body-sm apoio">Fique de olho nessa semana · ${faixa(SEM_INI,SEM_FIM)}</p><h1 class="tr-title-1">Tô de olho em <span class="ee-grifo">${S.seg.length} polític${S.seg.length===1?'o':'os'}</span></h1>${S.uf?'':'<p class="suave"><a class="tr-link" href="#cadastro" data-ed="1">Escolha seu estado</a> para ver os políticos de lá.</p>'}${R?'<p class="suave">Esta é a última semana com votação registrada.</p>':''}
 <div class="minhas" aria-label="Suas pautas">${S.todas?`<span>${I('pautas')}Todas as pautas</span>`:S.pautas.map(x=>`<span>${comIco(x)}</span>`).join('')}<a class="tr-btn tr-btn--subtle tr-btn--sm" href="#preferencias">${I('ajustes')}Mudar</a></div></div>
 <div class="cargos-grade">${vis.map(sec).join('')}</div>
 ${S.ocultos.length?`<p class="tr-body-sm apoio">Cargo oculto: ${S.ocultos.map(c=>secoes.find(x=>x[0]===c)[1]).join(', ')} · <button type="button" class="tr-btn tr-btn--subtle tr-btn--sm" data-mostrar="1">Mostrar de novo</button></p>`:''}
@@ -588,7 +593,7 @@ if(item){const casos=item.casos,quem=[...new Set(casos.map(c=>c[1]))];
 const titulo=item.todos?`É com os ${quem.length===3?'três':'dois'} governos`:casos.length>1?'Depende, mas dá para descobrir':`É com ${min1(nomeGov(quem[0]))}`;
 const lg=local(),naSP={pref:lg.uf==='SP'&&lg.cid==='São Paulo',gov:lg.uf==='SP'},c=item.canal||{};
 const canais=[c.t,...Object.entries(c.sp||{}).filter(([k])=>naSP[k]).map(x=>x[1])].filter(Boolean);
-const cartao=([como,k])=>{const meus=S.seg.map(pol).filter(p=>p&&p.c===k);return `<div class="tr-card">${ilustra(k)}<div>${como?`<p class="suave">${como}:</p>`:''}<p class="tr-subtitle">${nomeGov(k)}</p><p class="tr-body-sm apoio">Quem comanda: ${GOV[k][1]}</p></div>${meus.length?meus.map(p=>`<a class="tr-btn" href="#perfil-${p.id}">Ver ${esc(p.n)}</a>`).join(''):`<a class="tr-btn" href="#cadastro" data-ed="1" data-abre="${k}">${I('olho')}Ficar de olho</a>`}</div>`};
+const cartao=([como,k])=>{const meus=S.seg.map(pol).filter(p=>p&&p.c===k);return `<div class="tr-card">${ilustra(k)}<div>${como?`<p class="suave">${como}:</p>`:''}<p class="tr-subtitle">${nomeGov(k)}</p><p class="tr-body-sm apoio">Quem comanda: ${GOV[k][1]}</p></div>${meus.length?meus.map(p=>`<a class="tr-btn" href="#perfil-${p.id}">Ver ${esc(p.n)}</a>`).join(''):!R||k==='pres'||naSP[k]?`<a class="tr-btn" href="#cadastro" data-ed="1" data-abre="${k}">${I('olho')}Ficar de olho</a>`:''}</div>`};
 return ajudaFala('aponta',titulo,`<p><strong>${item.t}.</strong> ${item.x}</p>
 <div class="ajuda__quem">${casos.map(cartao).join('')}</div>
 <ul class="ajuda__passos">${canais.length?`<li>${I('fone')}<span><strong>Para resolver:</strong> ${canais.join(' ')}</span></li>`:`<li>${I('megafone')}<span><strong>Para resolver:</strong> registre na ouvidoria ${(n=>n==='pres'?'do governo federal (Fala.BR)':nomeGov(n).replace(/^O /,'do ').replace(/^A /,'da '))(['pref','gov','pres'].find(k=>quem.includes(k)))} e guarde o número do protocolo.</span></li>`}
@@ -639,20 +644,22 @@ ${qs.map(v=>`<tr><td class="tema"><span class="regra">${I(icoPauta(v.pa))}<span>
 </tbody></table></div>
 <p class="tr-body-sm apoio">Isto não é recomendação de voto nem pesquisa eleitoral: mostra só como cada um votou ou respondeu nos temas que você escolheu. Candidatos sem mandato aparecem com as respostas que enviaram ao nosso questionário. Bens declarados e plano de governo estão na ficha de cada candidato no TSE.</p>`}
 return `<section class="band"><div class="col" style="max-width:900px">${topo}${corpo}</div></section>`};
-views.preferencias=function(){if(!S.ok&&!S.seg.length)return views.entrar();
+views.preferencias=function(){if(!R&&!S.ok&&!S.seg.length)return views.entrar();
 return `<section class="band"><div class="col conta"><h1 class="tr-title-1">Preferências</h1>
 <div class="tr-card">${assunto('olho')}<div><h2 class="tr-subtitle">Você está de olho em</h2><p>${S.seg.length?S.seg.map(pol).map(p=>p.n).join(', '):'Nenhum ainda'}</p><a class="tr-btn" style="justify-self:start" href="#cadastro" data-ed="1">Mudar de quem estou de olho</a></div></div>
 ${S.ocultos.length?`<div class="tr-card">${assunto('oculto')}<div><h2 class="tr-subtitle">Cargos ocultos</h2><p>Presidente</p><button type="button" class="tr-btn" style="justify-self:start" data-mostrar="1">Mostrar de novo</button></div></div>`:''}
 <div class="tr-card">${assunto('pautas')}<div><h2 class="tr-subtitle">Pautas</h2><div class="minhas">${S.todas?'<span>Todas as pautas</span>':S.pautas.map(x=>`<span>${comIco(x)}</span>`).join('')}</div><a class="tr-btn" style="justify-self:start" href="#cadastro" data-ed="2">Mudar pautas</a></div></div>
-<div class="tr-card">${assunto('email')}<div><h2 class="tr-subtitle">Resumo por e-mail</h2><p>${S.ok?`Toda segunda, às 8h, em <strong>${esc(S.email)}</strong>`:'Nenhum e-mail cadastrado'}</p><a class="tr-btn" style="justify-self:start" href="#cadastro" data-ed="3">${S.ok?'Mudar e-mail':'Cadastrar e-mail'}</a></div></div>
-<div class="tr-card">${assunto('cadeado')}<div><h2 class="tr-subtitle">Seus dados</h2><p class="suave">Guardamos só seu e-mail, estado, quem você acompanha e suas pautas. Nunca em quem você votou.</p><div class="tr-btn-group"><button type="button" class="tr-btn" id="sair">${I('sair')}Sair deste aparelho</button><button type="button" class="tr-btn tr-btn--subtle" id="apagar">${I('apagar')}Apagar minha conta</button></div><p class="tr-body-sm apoio" id="apagarMsg" role="status"></p></div></div>
+${R?'':`<div class="tr-card">${assunto('email')}<div><h2 class="tr-subtitle">Resumo por e-mail</h2><p>${S.ok?`Toda segunda, às 8h, em <strong>${esc(S.email)}</strong>`:'Nenhum e-mail cadastrado'}</p><a class="tr-btn" style="justify-self:start" href="#cadastro" data-ed="3">${S.ok?'Mudar e-mail':'Cadastrar e-mail'}</a></div></div>`}
+<div class="tr-card">${assunto('cadeado')}<div><h2 class="tr-subtitle">Seus dados</h2><p class="suave">${R?'Suas escolhas ficam só neste aparelho. Não recebemos nenhuma delas.':'Guardamos só seu e-mail, estado, quem você acompanha e suas pautas. Nunca em quem você votou.'}</p><div class="tr-btn-group">${R?`<button type="button" class="tr-btn" id="sair">${I('apagar')}Apagar minhas escolhas</button>`:`<button type="button" class="tr-btn" id="sair">${I('sair')}Sair deste aparelho</button><button type="button" class="tr-btn tr-btn--subtle" id="apagar">${I('apagar')}Apagar minha conta</button>`}</div><p class="tr-body-sm apoio" id="apagarMsg" role="status"></p></div></div>
 </div></section>`};
 views.entrar=function(){return `<section class="band"><div class="col"><h1 class="tr-title-1">Entrar</h1><p class="suave">Sem senha: digite seu e-mail e enviamos um link de acesso. É o mesmo link que vem no resumo de toda segunda.</p>
 <form id="fEntrar" class="pilha" novalidate><div class="tr-field"><label class="tr-label" for="emE">Seu e-mail</label><input class="tr-input" id="emE" type="email" autocomplete="email" required></div><button class="${B.pri}" type="submit" style="align-self:flex-start">Enviar link de acesso</button><p class="tr-body-sm" id="msgE" role="status"></p></form>
 <p class="tr-body-sm apoio">Ainda não tem cadastro? <a class="tr-link" href="#cadastro">Comece aqui</a>.</p></div></section>`};
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
-function render(){const nc=document.getElementById('navConta');nc.querySelector('span').textContent=S.ok?'Preferências':'Entrar';nc.href=S.ok?'#preferencias':'#entrar';nc.dataset.v=S.ok?'preferencias':'entrar';const h=(location.hash||'#inicio').slice(1);let v=h.startsWith('perfil-')?'perfil':(views[h]?h:'inicio');
+/* Primeira versão pública (dados reais): sem login, sem e-mail e sem modo eleição. Decisão da Kathleen, 01/01/2027. */
+if(R){delete views.eleicao;delete views.entrar;document.querySelector('.tr-header__nav [data-v=eleicao]').remove()}
+function render(){const nc=document.getElementById('navConta'),pref=S.ok||R;nc.querySelector('span').textContent=pref?'Preferências':'Entrar';nc.href=pref?'#preferencias':'#entrar';nc.dataset.v=pref?'preferencias':'entrar';const h=(location.hash||'#inicio').slice(1);let v=h.startsWith('perfil-')?'perfil':(views[h]?h:'inicio');
 app.innerHTML=v==='perfil'?views.perfil(h.slice(7)):views[v]();
 document.querySelectorAll('.tr-header__nav a').forEach(a=>{const on=a.dataset.v===v||(v==='perfil'&&a.dataset.v==='semana');if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
 const rerender=()=>{render();salva()};
@@ -661,6 +668,7 @@ app.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)retu
 if(t.dataset.seg){const id=t.dataset.seg;S.seg=S.seg.includes(id)?S.seg.filter(x=>x!==id):[...S.seg,id];rerender()}
 else if(t.dataset.pa){const p=t.dataset.pa;if(S.todas){S.todas=false;S.pautas=[p]}else if(S.pautas.includes(p))S.pautas=S.pautas.filter(x=>x!==p);else if(S.pautas.length<5)S.pautas=[...S.pautas,p];rerender()}
 else if(t.id==='todas'){S.todas=!S.todas;rerender()}
+else if(t.id==='prox'&&R&&S.passo===2){S.passo=1;salva();location.hash='#semana'}
 else if(t.id==='prox'){S.passo++;rerender();scrollTo(0,0)}
 else if(t.id==='volta'){S.passo--;rerender()}
 else if(t.dataset.tudo){S.verTudo=t.dataset.tudo;render()}
@@ -682,7 +690,7 @@ else if(t.dataset.mostrar){S.ocultos=[];rerender()}
 else if(t.dataset.unf){S.seg=S.seg.filter(x=>x!==t.dataset.unf);rerender()}
 else if(t.dataset.pick!==undefined){S.picker=t.dataset.pick||null;S.buscaC='';render();const i=document.querySelector('.buscaC');if(i)i.focus()}
 else if(t.dataset.ir){S.irAtual=t.dataset.ir;document.querySelectorAll('.ee-cargos button').forEach(b=>b.toggleAttribute('aria-current',b===t));if(t.hasAttribute('aria-current'))t.setAttribute('aria-current','true');const el=document.getElementById('sec-'+t.dataset.ir);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
-else if(t.id==='sair'){S={...S,seg:[],email:'',nome:'',ok:false,uf:R?'SP':''};try{localStorage.removeItem(CHAVE)}catch(err){}location.hash='#inicio'}
+else if(t.id==='sair'){S={...S,seg:[],email:'',nome:'',ok:false,uf:R?'SP':'',pautas:['Saúde','Educação','Segurança'],todas:false,ocultos:[],zl:null,passo:1};try{localStorage.removeItem(CHAVE)}catch(err){}location.hash='#inicio'}
 else if(t.id==='apagar'){document.getElementById('apagarMsg').textContent='Na versão real, isto apaga sua conta e seus dados dos nossos servidores, como prevê a LGPD. Aqui no protótipo, use “Sair deste aparelho”.'}
 else if(t.id==='copiar'){const m=document.getElementById('msg').value,o=document.getElementById('copiado');try{navigator.clipboard.writeText(m).then(()=>o.textContent='Mensagem copiada. Cole no e-mail ou na rede social.',()=>o.textContent='Não deu para copiar. Selecione o texto e copie.')}catch(err){o.textContent='Não deu para copiar. Selecione o texto e copie.'}}
 else if(t.id==='mail'){t.href=t.href.split('&body=')[0]+'&body='+encodeURIComponent(document.getElementById('msg').value)}});
@@ -708,7 +716,7 @@ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){emI.setAttribute('aria-invalid','true
 if(!lg){er.textContent='Para receber o resumo, marque a concordância com o uso dos dados.';return}
 S.email=em;S.nome=document.getElementById('nome').value.trim();S.ok=true;S.passo=4;rerender();scrollTo(0,0)});
 addEventListener('hashchange',()=>{if(location.hash==='#cadastro'&&S.passo===4)S.passo=1;S.filtroP='todas';S.picker=null;S.verTudo=null;render();const c=S.irCobrar&&document.getElementById('cobrar');S.irCobrar=false;if(c){const m=c.querySelector('.mensagem');if(m)m.open=true;c.scrollIntoView()}else scrollTo(0,0)});
-if(R){document.getElementById('rodFontes').textContent='Fontes: Câmara dos Deputados, Senado Federal, Assembleia Legislativa e Câmara Municipal de São Paulo.';document.getElementById('rodAviso').textContent='Piloto: dados oficiais'+(tudoRevisado?'':', textos em revisão')+'. Nenhum e-mail é enviado. O exemplo da página inicial é fictício.'}
+if(R){document.getElementById('rodFontes').textContent='Fontes: Câmara dos Deputados, Senado Federal, Assembleia Legislativa e Câmara Municipal de São Paulo.';document.getElementById('rodAviso').textContent=`Primeira versão, com votações de ${faixa(R.ini,R.fim)}${tudoRevisado?'':' e textos em revisão'}. O exemplo da página inicial é fictício.`}
 render();
 }
 </script>
