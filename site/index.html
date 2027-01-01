@@ -246,7 +246,7 @@ body{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
 </header>
 <main id="app"></main>
 <footer class="rodape"><div class="wrap pilha">
-<p><strong style="color:var(--t-fg-1)">E aí, Eleito?</strong> · Apartidário. Não pedimos seu voto e não vendemos seus dados.</p>
+<p><strong style="color:var(--t-fg-1)">E aí, Eleito?</strong> · Projeto independente e apartidário. Não pedimos seu voto e não vendemos seus dados.</p>
 <p class="tr-body-sm" id="rodFontes">Fontes: Dados Abertos da Câmara dos Deputados e do Senado Federal.</p>
 <p class="tr-body-sm apoio" id="rodAviso">Protótipo: nomes, partidos e votações são fictícios. Nenhum e-mail é enviado.</p>
 </div></footer>
@@ -435,7 +435,7 @@ inicio(){return `<section class="band hero tr-inverse"><div class="wrap">
 </div></div></section>
 <section class="band faixa-clara"><div class="wrap"><h2 class="tr-title-2">Nossas regras</h2>
 <div class="regras">
-${[['igual','Apartidário','O mesmo critério para todos os partidos.'],['fatos','Fato, não opinião','Mostramos o que fizeram. Quem julga é você.'],['fora','Fonte oficial','Toda informação tem link para conferir.'],['cadeado','Seus dados são seus',R?'Sem conta e sem cadastro. Suas escolhas ficam só no seu aparelho.':'Não vendemos nem compartilhamos.']].map(([k,t,x])=>`<div class="regra">${assunto(k)}<div><h3 class="tr-subtitle">${t}</h3><p class="suave">${x}</p></div></div>`).join('')}
+${[['igual','Independente e apartidário','Sem dinheiro de partido ou candidato. O mesmo critério para todos.'],['fatos','Fato, não opinião','Mostramos o que fizeram. Quem julga é você.'],['fora','Fonte oficial','Toda informação tem link para conferir.'],['cadeado','Seus dados são seus',R?'Sem conta e sem cadastro. Suas escolhas ficam só no seu aparelho.':'Não vendemos nem compartilhamos.']].map(([k,t,x])=>`<div class="regra">${assunto(k)}<div><h3 class="tr-subtitle">${t}</h3><p class="suave">${x}</p></div></div>`).join('')}
 </div></div></section>
 <section class="band"><div class="wrap chama">${ilustra('breve')}<div class="pilha"><h2 class="tr-title-2">Sua cidade ou seu estado ainda não está aqui?</h2><p class="suave">A lei garante: você pode pedir os votos e as faltas dos seus políticos, de graça. O pedido já vem pronto.</p><a class="tr-btn tr-btn--lg" href="#exigir" data-ex="">${I('megafone')}Exigir os dados</a></div></div></section>
 <section class="band faixa-clara"><div class="wrap duvidas">${ilustra('espia')}<div class="pilha" style="gap:var(--sp-500)"><h2 class="tr-title-2">Perguntas frequentes</h2><div class="tr-accordion">
