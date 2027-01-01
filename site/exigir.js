@@ -1,0 +1,97 @@
+/* "Exigir os dados" (ideia da Kathleen, 01/01/2027): onde ainda não temos dados, a pessoa manda um pedido pela Lei de Acesso à Informação.
+   CANAIS: endereço que o site oficial de cada órgão indica, conferido na página inicial em 01/01/2027. Reconferir de tempos em tempos.
+   Tipos: sic = canal de pedidos de informação; ouv = só achamos a ouvidoria; fale = atendimento geral; email = e-mail da ouvidoria; site = só o site oficial.
+   Sem canal aqui, a tela ensina a procurar. Não incluir endereço que não tenha sido conferido.
+   Ficaram de fora: Câmara do Recife (certificado do site vencido) e Assembleia de Mato Grosso (site não abriu). */
+window.CANAIS={
+ver:{
+'AC|Rio Branco':['sic','https://www.riobranco.ac.leg.br/transparencia/acesso-a-informacao'],
+'AL|Maceió':['sic','https://www.maceio.al.leg.br/transparencia/esic'],
+'AM|Manaus':['sic','https://www.cmm.am.gov.br/sic/'],
+'AP|Macapá':['sic','https://www.macapa.ap.leg.br/sic'],
+'BA|Salvador':['ouv','https://www.cms.ba.gov.br/ouvidoria/estamos-te-ouvindo'],
+'CE|Fortaleza':['sic','https://portaltransparencia.cmfor.ce.gov.br/ouvidoria'],
+'ES|Vitória':['sic','https://www.cmv.es.gov.br/e-sic'],
+'GO|Goiânia':['sic','https://camaragoiania.nucleogov.com.br/cidadao/informacao/sic'],
+'MA|São Luís':['ouv','https://www.cmsaoluis.ma.gov.br/ouvidoria'],
+'MG|Belo Horizonte':['sic','https://www.cmbh.mg.gov.br/node/add/lai'],
+'MS|Campo Grande':['site','https://www.camara.ms.gov.br/'],
+'MT|Cuiabá':['sic','https://www.camaracuiaba.mt.gov.br/sic'],
+'PA|Belém':['sic','https://www.cmb.pa.gov.br/esic'],
+'PB|João Pessoa':['sic','https://joaopessoa.pb.leg.br/esic'],
+'PI|Teresina':['site','https://www.teresina.pi.leg.br/'],
+'PR|Curitiba':['sic','https://www.cmc.pr.gov.br/atendimento/acesso-a-informacao-sic'],
+'RJ|Rio de Janeiro':['ouv','https://www.camara.rio/cidadania-ativa/ouvidoria'],
+'RN|Natal':['ouv','https://www.cmnat.rn.gov.br/ouvidoria'],
+'RO|Porto Velho':['sic','https://www.portovelho.ro.leg.br/pagina/17/e-sic'],
+'RR|Boa Vista':['sic','https://www.boavista.rr.leg.br/transparencia/ouvidoria-e-sic-1'],
+'RS|Porto Alegre':['sic','https://transparencia.camarapoa.rs.gov.br/acesso_a_informacao'],
+'SC|Florianópolis':['email','ouvidoria@cmf.sc.gov.br'],
+'SE|Aracaju':['sic','https://www.aracaju.se.leg.br/transparencia/acesso-a-informacao/acesso-a-informacao'],
+'TO|Palmas':['sic','https://acessoainformacao.palmas.to.leg.br/cidadao/informacao/sic']},
+pref:{'AM|Manaus':['sic','https://www.manaus.am.gov.br/cgm/sic/']},
+est:{
+AC:['ouv','https://www.al.ac.leg.br/?page_id=41640'],
+AL:['sic','https://www.al.al.leg.br/ouvidoria'],
+AM:['ouv','https://www.aleam.gov.br/contato/#ouv'],
+AP:['sic','http://www.al.ap.leg.br/ecidadao/pagina.php?pg=requisicao_novo&idtipo_requisicao=10'],
+BA:['ouv','https://www.al.ba.gov.br/ouvidoria'],
+CE:['sic','https://canalalece.al.ce.gov.br/inicio'],
+DF:['sic','https://www.cl.df.gov.br/acesso-informacao'],
+ES:['sic','http://esic.al.es.gov.br/'],
+GO:['site','https://portal.al.go.leg.br/'],
+MA:['ouv','https://sistemas.al.ma.leg.br/ouvidoria/public/index.html'],
+MG:['fale','https://www.almg.gov.br/servicos/fale-com-a-assembleia/'],
+MS:['sic','https://www.transparencia.al.ms.gov.br/pages/index.php/sic'],
+PA:['sic','https://www.alepa.pa.gov.br/Home/Page/FaleConosco'],
+PB:['sic','https://www.al.pb.leg.br/sic/'],
+PE:['sic','https://transparencia.alepe.pe.gov.br/ouvidoria'],
+PI:['sic','https://www.al.pi.leg.br/servicos/acesso-a-informacao'],
+PR:['email','ouvidoria@assembleia.pr.leg.br'],
+RJ:['site','https://www.alerj.rj.gov.br/'],
+RN:['ouv','https://transparencia.al.rn.leg.br/ouvidoria'],
+RO:['ouv','https://transparencia.al.ro.leg.br/ouvidoria/'],
+RR:['ouv','https://ouvidoria.al.rr.leg.br/'],
+RS:['ouv','https://ouvidoriageral.al.rs.gov.br/envie-sua-manifestacao'],
+SC:['site','https://www.alesc.sc.gov.br/'],
+SE:['sic','https://al.se.leg.br/sic-ouvidoria/'],
+TO:['sic','https://www.al.to.leg.br/loginExterno']},
+gov:{
+AC:['ouv','https://www.ac.gov.br/ouvidoria'],
+CE:['sic','https://cearatransparente.ce.gov.br/'],
+DF:['sic','https://www.participa.df.gov.br/'],
+ES:['sic','https://www.es.gov.br/servico-de-informacao-ao-cidadao-sic'],
+GO:['sic','https://goias.gov.br/controladoria/acesso-a-informacao/'],
+MG:['sic','https://www.mg.gov.br/servico/solicitar-informacao-publica'],
+SC:['sic','https://www.ouvidoria.sc.gov.br/']}};
+
+/* Lei 12.527/2011, lida no site do Senado em 01/01/2027. Artigos usados: 8º, § 3º (formato aberto); 10 (qualquer pessoa, sem dizer o motivo); 11 (20 + 10 dias); 12 (de graça); 15 (recurso em 10 dias); 32 (recusar ou atrasar de propósito). */
+window.LAI='https://legis.senado.leg.br/norma/584383/publicacao/34951398';
+
+/* O pedido. quem = "vereador" ou "deputado"; câmaras e assembleias pedem votos e presença; prefeitura e governo, decisões. */
+window.PEDIDO=({c,orgao,quem})=>{
+const itens=c==='ver'||c==='est'?[
+`Votações em plenário: data, projeto votado (tipo, número e ano), resultado e tipo de votação (nominal, simbólica ou secreta).`,
+`Votos: nas votações nominais, como cada ${quem} votou (sim, não, abstenção, obstrução ou não votou).`,
+`Presença em plenário: presença ou ausência de cada ${quem} em cada sessão, com o motivo da ausência, quando houver justificativa.`,
+`Comissões: presença de cada integrante em cada reunião e, quando houver registro, como votou.`,
+`Audiências públicas: data, tema e lista de presença dos ${quem==='vereador'?'vereadores':'deputados'}.`]:[
+`Leis sancionadas: número, data, assunto e endereço do texto completo.`,
+`Vetos: projeto vetado, data, se o veto foi total ou parcial, os motivos e se ele foi mantido ou derrubado.`,
+`Decretos: número, data, assunto e endereço do texto completo.`,
+`Agenda oficial ${c==='pref'?'do prefeito ou da prefeita':'do governador ou da governadora'}: data, assunto e participantes dos compromissos públicos.`];
+return `À ${orgao}`.replace(/^À Governo/,'Ao Governo')+`
+
+Assunto: ${c==='ver'||c==='est'?'votos e presença':'decisões e agenda'} em dados abertos
+
+Com base na Lei de Acesso à Informação (Lei nº 12.527/2011, artigos 10 e 11), peço as informações abaixo, de 1º de janeiro de 2025 até a data da resposta:
+
+${itens.map((t,i)=>`${i+1}. ${t}`).join('\n\n')}
+
+Peço os dados em formato aberto, que possa ser lido por computador (CSV, JSON ou XML), como prevê o artigo 8º, § 3º, incisos II e III, e não em documento digitalizado.
+
+Se essas informações já estiverem publicadas, basta indicar o endereço. Se não estiverem, peço que passem a ser publicadas na internet e atualizadas com frequência.
+
+Se alguma parte não puder ser enviada, peço que a resposta diga qual é e por quê, e que as outras sejam enviadas.
+
+Atenciosamente,`};
