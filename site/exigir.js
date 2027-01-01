@@ -95,3 +95,27 @@ Se essas informações já estiverem publicadas, basta indicar o endereço. Se n
 Se alguma parte não puder ser enviada, peço que a resposta diga qual é e por quê, e que as outras sejam enviadas.
 
 Atenciosamente,`};
+
+/* "Cobre nas redes" (ideia da Kathleen, 01/01/2027). A hashtag segue uma regra só: Abre + órgão + lugar, sem acento. Nome de cidade que se repete no país leva a sigla do estado.
+   Conferidas em busca na web em 01/01/2027, sem uso encontrado; dentro das redes ainda não. */
+window.SITE='https://kathrepasche.github.io/e-ai-eleito/site/';
+window.HASHTAG=({c,uf,cid})=>{
+const junta=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^A-Za-z]+/).filter(Boolean).map(p=>p[0].toUpperCase()+p.slice(1)).join('');
+if(c==='est')return `#AbreAssembleia${uf}`;
+if(c==='gov')return `#AbreGoverno${uf}`;
+const nome=junta(cid).toLowerCase(),repete=Object.values(CIDADES).join('|').split('|').filter(n=>junta(n).toLowerCase()===nome).length>1;
+return `#Abre${c==='ver'?'Camara':'Prefeitura'}${junta(cid)}${repete?uf:''}`};
+/* O texto cobra o órgão, nunca uma pessoa, e pergunta: não sabemos se os dados já são abertos. Só afirma o que foi conferido, em SABEMOS.
+   Florianópolis: votos e presença em PDF em cada pauta do plenário, vistos em cmf.sc.gov.br em 12/12/2026. */
+window.SABEMOS={'ver|SC|Florianópolis':'hoje os votos e a presença dos vereadores saem em PDF, pauta por pauta. Quando vão estar em dados abertos, para qualquer pessoa consultar sem precisar pedir?'};
+window.POSTAGEM=({c,uf,cid,orgao,link})=>{
+const o=c==='ver'?'os votos e as faltas dos vereadores':c==='est'?`os votos e as faltas dos deputados ${uf==='DF'?'distritais':'estaduais'}`:'as leis sancionadas, os vetos, os decretos e a agenda oficial';
+return `${orgao}, ${(SABEMOS[`${c}|${uf}|${cid}`]||`${o} estão em dados abertos? Se sim, onde? Se não, quando vão estar?`)}
+
+${HASHTAG({c,uf,cid})}
+
+Peça também: ${link}`};
+
+/* Contador de "Já enviei meu pedido" (db/contador.sql, no Supabase). Vazio = o contador não aparece.
+   A chave daqui é a publicável (sb_publishable_... ou anon), feita para ficar no site. Nunca coloque aqui a chave secreta (service_role). */
+window.CONTADOR={url:'',chave:''};
