@@ -133,7 +133,7 @@ def contexto_senado(votacao):
 
 
 def contexto_local(votacao):
-    """Câmara e Assembleia de São Paulo: a ementa oficial já vem do coletor."""
+    """Casas de São Paulo e Santa Catarina: a ementa oficial já vem do coletor."""
     return {"projeto": votacao.get("materia"), "ementa_projeto": votacao.get("ementa")}
 
 
@@ -142,6 +142,7 @@ CASAS = {
     "senado": ("Senado Federal", contexto_senado),
     "cmsp": ("Câmara Municipal de São Paulo", contexto_local),
     "alesp": ("Assembleia Legislativa do Estado de São Paulo", contexto_local),
+    "alesc": ("Assembleia Legislativa do Estado de Santa Catarina", contexto_local),
 }
 
 
