@@ -1,8 +1,8 @@
 """Gera site/dados/sc.js: deputados estaduais de Santa Catarina, no formato de sp.js.
 
-    python exporta_sc.py saida/semana-2026-12-01.json --textos textos-alesc-2026-12.json --so-revisados
+    python exporta_sc.py saida/semana-2026-12-01.json --textos textos-alesc-2026-12.json --so-conferidos
 
-Para publicar, use sempre --so-revisados: o arquivo vai ao ar quando entra na main.
+Para publicar, use sempre --so-conferidos: o arquivo vai ao ar quando entra na main.
 O site junta este arquivo aos dados de sp.js; sem ele, nada de SC aparece.
 
 Duas regras próprias daqui (prometidas à Kathleen em 01/01/2027):
@@ -43,13 +43,13 @@ def main():
     ap = argparse.ArgumentParser(description="Gera os dados de Santa Catarina para o site")
     ap.add_argument("arquivos", nargs="+", help="JSONs gerados pelo coletor")
     ap.add_argument("--textos", nargs="*", default=[], help="JSONs com os textos simples")
-    ap.add_argument("--so-revisados", action="store_true", help="para publicar: deixa de fora a votação sem texto revisado por uma pessoa")
+    ap.add_argument("--so-conferidos", action="store_true", help="para publicar: deixa de fora a votação sem texto conferido na fonte oficial")
     args = ap.parse_args()
     textos = {i["id"]: i for a in args.textos for i in json.loads(Path(a).read_text(encoding="utf-8"))["itens"]}
     brutas = {v["id"]: v for a in args.arquivos for v in json.loads(Path(a).read_text(encoding="utf-8"))["votacoes"] if v["casa"] == "alesc" and v["nominal"]}
     vot = [votacao(v, textos.get(i)) for i, v in brutas.items()]
-    if args.so_revisados:
-        vot = [v for v in vot if v["s"] and v["s"]["rev"]]
+    if args.so_conferidos:
+        vot = [v for v in vot if v["s"] and v["s"]["conf"]]
     if not vot:
         raise SystemExit("Nenhuma votação para publicar: sc.js não foi gerado.")
     nomes = {x["politico_id"]: x for v in sorted(brutas.values(), key=lambda v: v["data"]) for x in v["votos"]}

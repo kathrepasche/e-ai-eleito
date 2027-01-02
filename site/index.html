@@ -261,7 +261,7 @@ a.tr-btn{text-decoration:none}
 .breve .ee-ilustra{width:68px}.vazio{gap:var(--sp-400)}.vazio .ee-ilustra{width:80px}
 .ee-politico__acoes{gap:var(--sp-100)}.ee-politico__acoes .tr-btn{padding-inline:var(--sp-300)}.ee-politico__acoes .tr-btn--subtle{padding-inline:var(--sp-150);gap:var(--sp-100)}
 .pautas-grade{grid-template-columns:repeat(2,minmax(0,1fr))}
-.parte--num b{font-size:24px;line-height:32px}.detalhe__chips .ee-pauta{padding-inline:var(--sp-300)}
+.parte--num b{font-size:24px;line-height:32px}.parte--num{padding-inline:var(--sp-300)}.parte--num::after{right:var(--sp-200)}.parte--num .numero__rotulo{gap:var(--sp-100)}.detalhe__chips .ee-pauta{padding-inline:var(--sp-300)}
 .detalhe__chips--pautas{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*var(--sp-500));padding:var(--sp-100) var(--sp-500)}.detalhe__chips--pautas .ee-pauta{flex:none}
 .filtros{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*var(--sp-400));padding:var(--sp-100) var(--sp-400)}.filtros .ee-pauta{flex:none}
 .grupo .pessoa,.picker .pessoa{flex-wrap:wrap}
@@ -291,8 +291,8 @@ body{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
 <script src="duvidas.js"></script>
 <script src="cidades.js"></script>
 <script src="exigir.js"></script>
-<!-- Dados reais de São Paulo (coletor/exporta_site.py --so-revisados). Com ?exemplo, abre o protótipo completo com dados fictícios. -->
-<script>if(!/[?&]exemplo\b/.test(location.search))document.write('<script src="dados/sp.js"><\/script><script src="dados/brasil.js"><\/script><script src="dados/sc.js"><\/script>')</script>
+<!-- Dados reais de São Paulo (coletor/exporta_site.py --so-conferidos). Com ?exemplo, abre o protótipo completo com dados fictícios. -->
+<script>if(!/[?&]exemplo\b/.test(location.search))document.write('<script src="dados/sp.js"><\/script><script src="dados/brasil.js"><\/script><script src="dados/sc.js"><\/script><script src="dados/atos.js"><\/script>')</script>
 <script>
 {
 /* R = dados reais do piloto (coletor/exporta_site.py). Sem eles, R é null e tudo abaixo usa os dados fictícios. */
@@ -332,11 +332,15 @@ const POL=R?R.politicos:[
 {id:'gv1',n:'Ana Medeiros',c:'gov',p:'Partido A',m:'mandato até 2026'},
 {id:'e1',n:'Eduardo Faria',c:'est',p:'Partido E'},{id:'e2',n:'Lúcia Barros',c:'est',p:'Partido G'}];
 const CARGO={pref:'Prefeito',ver:'Vereador',gov:'Governador',est:'Deputado estadual',dep:'Deputado federal',sen:'Senador',pres:'Presidente da República'};
+/* Quem governa não vota: o que conta são sanções, vetos e medidas provisórias (coletor/exporta_atos.py). EXEC = cargos com essas decisões carregadas. */
+const AT=R&&window.DADOS_ATOS||{atos:[]},EXEC=['pref','gov','pres'].filter(c=>AT.atos.some(a=>a.c===c));
 /* Cargos locais e estaduais entram no MVP (28/11/2026). Onde ainda não lemos a fonte, o card avisa "dados em breve". */
-const LOCAL=R?['pref','gov','pres']:['pref','ver','gov','est'];
+const LOCAL=R?['pref','gov','pres'].filter(c=>!EXEC.includes(c)):['pref','ver','gov','est'];
 /* Lugar de cada político. Nos dados reais, quem não tem `uf` é de São Paulo (sp.js). */
 const ufDe=p=>p.uf||'SP',doLugar=p=>!R||p.c==='pres'||(ufDe(p)===S.uf&&(!exLocal(p.c)||S.cidade==='São Paulo'));
-const temDados=c=>POL.some(p=>p.c===c&&doLugar(p));
+/* Quem não tem nenhum voto nem presença no período não aparece para escolher (pedido da Kathleen, 01/01/2027). Quem já tinha sido escolhido continua na lista da pessoa. */
+const COM=R&&new Set([...R.votacoes.flatMap(v=>Object.keys(v.vt)),...R.eventos.flatMap(e=>Object.keys(e.s))]),temNada=p=>R&&!['pref','gov','pres'].includes(p.c)&&!COM.has(p.id);
+const daLista=p=>doLugar(p)&&!temNada(p),temDados=c=>POL.some(p=>p.c===c&&daLista(p));
 const onde=p=>p.c==='pres'?'Brasil':R?(exLocal(p.c)?'São Paulo':ufDe(p)):(p.c==='pref'||p.c==='ver')?(S.cidade||'sua cidade'):(S.uf||'UF');
 const avisoDados=p=>{const cid=p.c==='pref'||p.c==='ver';return `<div class="breve">${ilustra('breve')}<div><p class="tr-msg__title">${R?'Dados em breve':`Dados ${cid?'da sua cidade':'do seu estado'} em breve`}</p><p class="suave">${R?'Começamos por quem vota. Sanções, vetos e decretos chegam depois.':`${p.c==='pref'?'A prefeitura':p.c==='ver'?'A câmara municipal':p.c==='gov'?'O governo do estado':'A assembleia'} ainda não publica ${p.c==='pref'||p.c==='gov'?'decisões':'votos e presenças'} num formato que a gente consiga ler. Avisamos quando chegar.`}</p>${R?'':`<div class="tr-btn-group" style="margin-top:var(--sp-200)"><a class="tr-btn" href="#exigir" data-ex="${p.c}">${I('megafone')}Exigir os dados</a><a class="tr-btn" href="#redes" data-ex="${p.c}">${I('voz')}Cobre nas redes</a></div>`}</div></div>`};
 const VOT=R?R.votacoes:[
@@ -411,24 +415,47 @@ if(f)return `Olá, ${pn}. Sou eleitor(a) de ${S.uf||'seu estado'} e acompanho se
 if(sil)return `Olá, ${pn}. Sou eleitor(a) de ${S.uf||'seu estado'} e acompanho seu mandato. Nos últimos meses não vi você falar sobre ${sil.toLowerCase()}. Qual é sua posição e o que pretende fazer sobre o tema?`;
 return `Olá, ${pn}. Sou eleitor(a) de ${S.uf||'seu estado'} e acompanho seu mandato. Gostaria de saber sua posição sobre ${minhas()[0].toLowerCase()}.`};
 const curto=(t,n)=>{t=(t||'').replace(/\s+/g,' ').trim();return t.length<=n?t:t.slice(0,n).replace(/[\s,;:.]+\S*$/,'')+'…'};
-const msgReal=p=>{const ola=`Olá, ${p.n}. Sou eleitor(a) ${S.uf?EST[S.uf]:'daqui'} e acompanho seu mandato.`;const f=votDe(p).find(v=>voto(p.id,v.id)==='falta');
+const msgReal=p=>{const ola=`Olá, ${p.n}. Sou eleitor(a) ${S.uf?EST[S.uf]:'daqui'} e acompanho seu mandato.`;
+const ve=AT.atos.find(a=>a.c===p.c&&a.t==='veto'&&!a.vice&&a.q),ob=ve&&ve.s.f.match(/barrou (o projeto .+?)\.$/);if(ob)return `${ola} Vi que você vetou, em ${dt(ve.d)}, ${ob[1]}. Pode explicar o motivo e o que pretende fazer sobre o tema?`;const f=votDe(p).find(v=>voto(p.id,v.id)==='falta');
 return f?`${ola} Vi que você não votou em ${dt(f.d)}, na votação ${f.s?`em que ${f.s.f.charAt(0).toLowerCase()+f.s.f.slice(1).replace(/\.$/,'')}`:f.t?'sobre '+f.t:`“${curto(f.f,140)}”`}. Pode explicar o motivo e qual é sua posição sobre o tema?`:`${ola} Gostaria de saber quais são suas prioridades para os próximos meses.`};
 /* Transparência: o app diz "faltou" e conta aqui o que a fonte registra. */
 const FD={nao_votou:'estava na sessão, mas não votou',nao_compareceu:'não registrou presença na sessão',ausencia_justificada:'ausência justificada ou licença'};
 const extra=(p,v)=>({semreg:v.fd[p.id]==='pode_ter_presidido'?'pode ter presidido a sessão, e quem preside não vota. Não conta como falta':'a Assembleia não publicou a lista de presença completa dessa sessão. Não conta como falta',falta:FD[v.fd[p.id]]||'a Casa ainda não informou o motivo',obstrucao:'não votou de propósito, para tentar travar a votação',presidente:'quem preside não vota',art17:'quem preside não vota'})[voto(p.id,v.id)];
 const oficialReal=v=>`${esc(curto(v.f,220))}${v.em&&!v.f.includes(v.em)?`<span class="ee-politico__data">Sobre o projeto: ${esc(curto(v.em,220))}</span>`:''}`;
-const seloRev=v=>v.s&&!v.s.rev?'<span class="tr-badge">Aguardando revisão</span>':'';
+/* Quem escreveu cada texto. `rev` = lido por uma pessoa. Desde 02/01/2027 os textos novos saem conferidos pela IA na fonte oficial, sem revisão de uma pessoa (decisão da Kathleen), e o site diz isso. */
+const autoria=s=>`<div><dt>${I('info')}Quem escreveu</dt><dd>${s.rev?'Inteligência artificial, com revisão de uma pessoa.':'Inteligência artificial, a partir da fonte oficial. Nenhuma pessoa revisou este texto. Na dúvida, vale o texto oficial.'}</dd></div>`;
 /* O título do bloco já diz quem fala; tira o "Quem defende diz que" do começo. */
 const fala=t=>{t=t.replace(/^Quem (defende|critica)( o veto)? diz que /,'');return t.charAt(0).toUpperCase()+t.slice(1)};
-const explica=(x,pe='',vet)=>`<dl class="explica">${[['antes','Como era até esta votação',x.h],['muda','O que muda',x.m]].filter(l=>l[2]).map(([k,t,d])=>`<div><dt>${I(k)}${t}</dt><dd>${d}</dd></div>`).join('')}${x.a?`<div class="lado"><dt>${VI('sim')}${vet?'Quem quer manter o veto diz':'Quem é a favor diz'}</dt><dd>${x.a}</dd></div><div class="lado"><dt>${VI('nao')}${vet?'Quem quer derrubar o veto diz':'Quem é contra diz'}</dt><dd>${x.c}</dd></div>`:''}${pe}</dl>`;
-const entender=v=>`<details class="entender"><summary>${I('livro')}Entender a votação</summary>${explica({h:v.s.h&&esc(v.s.h),m:esc(v.s.m),a:v.s.a&&esc(fala(v.s.a)),c:v.s.a&&esc(fala(v.s.c))},`${v.s.ok?'':`<div><dt>${I('falta')}O que ainda falta</dt><dd>O registro oficial não traz detalhes suficientes para explicar tudo com segurança.</dd></div>`}<div><dt>${I('texto')}Texto oficial</dt><dd>${oficialReal(v)}</dd></div>`,v.vet)}</details>`;
-const linhaReal=(p,v)=>{const o=cat(p,v);return feito({ico:icoPauta(v.pa),d:dt(v.d),voto:rotulo(o,V[o].t),obs:extra(p,v),txt:v.s?esc(v.s.f):oficialReal(v),mais:v.s?entender(v):'',pe:[v.pa||'',v.t!==v.f?esc(v.t||''):'',`Resultado: ${v.r.toLowerCase()}`,linkFonte(esc(v.url)),seloRev(v)]})};
+const explica=(x,pe='',vet)=>`<dl class="explica">${[['antes',`Como era até esta ${x.ato?'decisão':'votação'}`,x.h],['muda','O que muda',x.m]].filter(l=>l[2]).map(([k,t,d])=>`<div><dt>${I(k)}${t}</dt><dd>${d}</dd></div>`).join('')}${x.a?`<div class="lado"><dt>${VI('sim')}${x.ato?'Quem defende o veto diz':vet?'Quem quer manter o veto diz':'Quem é a favor diz'}</dt><dd>${x.a}</dd></div><div class="lado"><dt>${VI('nao')}${x.ato?'Quem critica o veto diz':vet?'Quem quer derrubar o veto diz':'Quem é contra diz'}</dt><dd>${x.c}</dd></div>`:''}${pe}</dl>`;
+const entender=v=>`<details class="entender"><summary>${I('livro')}Entender a votação</summary>${explica({h:v.s.h&&esc(v.s.h),m:esc(v.s.m),a:v.s.a&&esc(fala(v.s.a)),c:v.s.a&&esc(fala(v.s.c))},`${v.s.ok?'':`<div><dt>${I('falta')}O que ainda falta</dt><dd>O registro oficial não traz detalhes suficientes para explicar tudo com segurança.</dd></div>`}<div><dt>${I('texto')}Texto oficial</dt><dd>${oficialReal(v)}</dd></div>${autoria(v.s)}`,v.vet)}</details>`;
+const linhaReal=(p,v)=>{const o=cat(p,v);return feito({ico:icoPauta(v.pa),d:dt(v.d),voto:rotulo(o,V[o].t),obs:extra(p,v),txt:v.s?esc(v.s.f):oficialReal(v),mais:v.s?entender(v):'',pe:[v.pa||'',v.t!==v.f?esc(v.t||''):'',`Resultado: ${v.r.toLowerCase()}`,linkFonte(esc(v.url))]})};
+/* Decisões de quem governa. `vice` = assinadas pelo vice no exercício do cargo: contam à parte. */
+const PA={sancao:['Sancionou','caneta'],sancao_veto:['Sancionou com vetos','caneta'],veto:['Vetou','veto'],mp:['Editou','mp']},SEM_TEMA='Homenagens e outros';
+const atosDe=p=>AT.atos.filter(a=>a.c===p.c),LUGAR_DE={pref:'da Prefeitura',gov:'do governo do estado',pres:'da Presidência'};
+const contaAtos=(p,vice=false)=>{const l=atosDe(p).filter(a=>!!a.vice===vice),t=(...k)=>l.filter(a=>k.includes(a.t));return {l,veto:t('veto'),trecho:t('sancao_veto'),san:t('sancao','sancao_veto'),mp:t('mp')}};
+const linhaAto=a=>feito({ico:icoPauta(a.pa),d:dt(a.d),voto:`<span class="ee-voto">${I(PA[a.t][1])}${PA[a.t][0]}</span>`,obs:a.vice?`assinado por ${esc(a.q)}, vice, no exercício ${LUGAR_DE[a.c]}`:'',txt:esc(a.s.f),
+mais:`<details class="entender"><summary>${I('livro')}Entender a decisão</summary>${explica({ato:1,h:esc(a.s.h),m:esc(a.s.m),a:a.s.a&&esc(fala(a.s.a)),c:a.s.a&&esc(fala(a.s.c))},`${a.s.ok?'':`<div><dt>${I('falta')}O que ainda falta</dt><dd>Ainda não conseguimos abrir o documento oficial que explica o motivo.</dd></div>`}<div><dt>${I('texto')}Texto oficial</dt><dd>${esc(a.em)}</dd></div>${autoria(a.s)}`)}</details>`,
+pe:[a.pa||SEM_TEMA,esc(a.t==='veto'&&a.pr?a.pr.replace('Projeto de Lei','PL'):a.ti),linkFonte(esc(a.url))]});
+/* Primeiro as pautas da pessoa; homenagens por último. */
+const ordemAto=(a,b)=>minhas().includes(b.pa)-minhas().includes(a.pa)||!a.pa-!b.pa||b.d.localeCompare(a.d);
+const subVeto=n=>`projeto${n.veto.length===1?' inteiro':'s inteiros'}${n.trecho.length?` e trechos de ${n.trecho.length} lei${n.trecho.length===1?'':'s'}`:''}`;
+const semNome=p=>atosDe(p).every(a=>a.q)?'':'<p class="tr-body-sm apoio">A fonte oficial não diz se quem assinou foi o governador ou o vice no exercício do cargo.</p>';
+const partesExec=p=>{const n=contaAtos(p),v=contaAtos(p,true),m=l=>l.slice().sort(ordemAto).map(a=>()=>linhaAto(a)),fim=semNome(p),l=[
+{k:'vetos',num:n.veto.length,rot:'Vetou',ico:'veto',sub:subVeto(n),t:'O que vetou',itens:[...m(n.veto),...m(n.trecho)],nada:'Nenhum veto no período.',fim},
+{k:'sancoes',num:n.san.length,rot:'Sancionou',ico:'caneta',sub:`lei${n.san.length===1?'':'s'}`,t:'Leis que sancionou',itens:m(n.san),nada:'Nenhuma lei sancionada no período.',fim}];
+if(p.c==='pres')l.push({k:'mps',ico:'mp',r:'Medidas provisórias',sub:`${n.mp.length} no período`,t:'Medidas provisórias',itens:m(n.mp),nada:'Nenhuma medida provisória no período.'});
+const pas=[...new Set(n.l.map(a=>a.pa||SEM_TEMA))].sort((a,b)=>(a===SEM_TEMA)-(b===SEM_TEMA)||minhas().includes(b)-minhas().includes(a)||a.localeCompare(b)),q=pas.filter(x=>x!==SEM_TEMA).length;
+l.push({k:'pautas',ico:'pautas',r:'Por pauta',sub:q?`${q} pauta${q===1?'':'s'}`:'Nenhuma ainda',t:'Por pauta',filtros:pas.map(x=>[x,x===SEM_TEMA?x:comIco(x),m(n.l.filter(a=>(a.pa||SEM_TEMA)===x))]),nada:'Nenhuma decisão no período.'});
+if(v.l.length)l.push({k:'vice',ico:'grupo',r:'Assinado pelo vice',sub:`${v.l.length} decis${v.l.length===1?'ão':'ões'} de ${esc(v.l[0].q)}`,t:'Assinado pelo vice',itens:m(v.l),nada:''});
+return l};
 const TE={audiencia_publica:'audiência pública',comissao:'reunião de comissão',plenario:'sessão no plenário'};
 const evDe=(p,t)=>R?R.eventos.filter(e=>e.casa===p.c&&e.s[p.id]&&(!t||e.tipo===t)):[];
 const linhaEv=(p,e)=>{const s=e.s[p.id],foi=s==='presente';return feito({ico:'grupo',d:dt(e.d),voto:rotulo(foi?'sim':'falta',`${foi?'Esteve na':'Faltou à'} ${TE[e.tipo]}`),obs:s==='ausencia_justificada'?'ausência justificada ou licença':'',txt:e.tema?esc(curto(e.tema,160)):'',pe:[e.com?esc(nomeCom(e.com)):'',linkFonte(esc(e.url))]})};
 const nomeCom=t=>t.toLowerCase().replace(/(^|[\s.(-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()).replace(/ (Da|De|Do|Das|Dos|E|Com|À|A)(?= )/g,m=>m.toLowerCase());
-const semRevisao=R?VOT.filter(v=>!(v.s&&v.s.rev)).length:0,tudoRevisado=!!R&&!semRevisao;
-const avisoPiloto=R?`<div class="tr-msg"><span class="tr-msg__icon" aria-hidden="true">i</span><div><p class="tr-msg__title">Dados oficiais de ${faixa(R.ini,R.fim)}${tudoRevisado?'':semRevisao<VOT.length?', em revisão':', ainda sem revisão'}</p><details class="entender"><summary>De onde vêm</summary><p>Votos e presenças de ${faixa(R.ini,R.fim)}, direto das fontes oficiais. ${tudoRevisado?'As explicações em linguagem simples foram escritas por IA e revisadas por uma pessoa. O texto oficial está em “Entender a votação”.':semRevisao<VOT.length?'As explicações em linguagem simples foram escritas por IA. As que uma pessoa ainda não revisou têm o selo “Aguardando revisão”. O texto oficial está em “Entender a votação”.':VOT.some(v=>v.s)?'As explicações em linguagem simples foram escritas por IA e ainda esperam a revisão de uma pessoa. O texto oficial está em “Entender a votação”.':'Os textos são os originais: a versão em linguagem simples e a separação por pauta vêm depois.'}</p></details></div></div>`:'';
+/* Frase única sobre a autoria, usada nos avisos, nas perguntas frequentes e no rodapé. */
+const IA_TXT='As explicações em linguagem simples são escritas por inteligência artificial, a partir da fonte oficial. As mais novas vão ao ar sem a revisão de uma pessoa e podem ter erros. Cada explicação diz quem escreveu e mostra o texto oficial.';
+const avisoPiloto=R?`<div class="tr-msg"><span class="tr-msg__icon" aria-hidden="true">i</span><div><p class="tr-msg__title">Dados oficiais de ${faixa(R.ini,R.fim)}, explicados por IA</p><details class="entender"><summary>De onde vêm</summary><p>Votos e presenças de ${faixa(R.ini,R.fim)}, direto das fontes oficiais. ${IA_TXT}</p></details></div></div>`:'';
+const avisoAtos=EXEC.length?`<div class="tr-msg"><span class="tr-msg__icon" aria-hidden="true">i</span><div><p class="tr-msg__title">Decisões oficiais de ${faixa(AT.ini,AT.fim)}, explicadas por IA</p><details class="entender"><summary>De onde vêm</summary><p>Leis sancionadas, vetos e medidas provisórias, direto do Senado, da Assembleia Legislativa e da Câmara Municipal de São Paulo. ${IA_TXT} Decretos ainda não entram.</p></details></div></div>`:'',avisoDe=c=>EXEC.includes(c)?avisoAtos:avisoPiloto;
 const app=document.getElementById('app');
 document.getElementById('logoP').innerHTML=ICON(36,true);
 const fonte=casa=>casa==='dep'?'https://dadosabertos.camara.leg.br/':'https://www12.senado.leg.br/dados-abertos';
@@ -440,9 +467,9 @@ const aviSil=txt=>`<div class="ee-silencio silencio">${ilustra('silencio')}<p>${
 /* Faltas: ícone ao lado de "Faltou em", número grande e o assunto embaixo (edição da Kathleen no Figma, 01/01/2027). */
 const numeroFalta=(k,n,t)=>`<div class="tr-card"><span class="numero__rotulo">${I(k)}Faltou em</span><b>${n}</b><span class="tr-body-sm apoio">${t}</span></div>`;
 /* Partes do card (pedido da Kathleen, 01/01/2027: navegar e abrir os detalhes com facilidade). Mesmas partes, na mesma ordem, para todos. S.parte[id] = {k: parte aberta, f: filtro, n: linhas}. */
-const LARGO=matchMedia('(min-width:901px)'),doCard=id=>(S.parte??={})[id]??={k:LARGO.matches?'faltas':null};
+const LARGO=matchMedia('(min-width:901px)'),parte1=id=>EXEC.includes(pol(id)?.c)?'vetos':'faltas',doCard=id=>(S.parte??={})[id]??={k:LARGO.matches?parte1(id):null};
 const SEM_PAUTA='Procedimento e outros';
-const partesDe=p=>{const real=!!R,vs=(real?votDe(p):VOT.filter(v=>v.casa===p.c)).slice().sort((a,b)=>b.d.localeCompare(a.d)),vt=v=>cat(p,v),cs=contam(p,vs),falta=vs.filter(v=>vt(v)==='falta'),
+const partesDe=p=>{if(EXEC.includes(p.c))return partesExec(p);const real=!!R,vs=(real?votDe(p):VOT.filter(v=>v.casa===p.c)).slice().sort((a,b)=>b.d.localeCompare(a.d)),vt=v=>cat(p,v),cs=contam(p,vs),falta=vs.filter(v=>vt(v)==='falta'),
 sem=x=>x.d>=SEM_INI&&x.d<=SEM_FIM,linha=v=>()=>linhaVoto(p,v),conta=(n,a,b)=>`${n} ${n===1?a:b}`,periodo=real?faixa(R.ini,R.fim):'',au=evDe(p,'audiencia_publica'),faltaAu=au.filter(e=>e.s[p.id]!=='presente'),l=[];
 l.push({k:'faltas',num:cs.length?`${falta.length} de ${cs.length}`:'–',ico:'ausencia',sub:cs.length===1?'votação':'votações',t:'Votações em que faltou',itens:falta.map(linha),nada:cs.length?'Não faltou a nenhuma votação com voto registrado.':'Nenhuma votação com voto registrado no período.'});
 if(p.c==='ver')l.push({k:'audiencias',num:au.length?`${faltaAu.length} de ${au.length}`:'–',ico:'grupo',sub:'audiências públicas das suas comissões em 2026',t:'Audiências em que faltou',itens:faltaAu.map(e=>()=>linhaEv(p,e)),nada:'Nenhuma falta em audiência pública registrada.'});
@@ -455,18 +482,18 @@ const vsem=vs.filter(sem),ev=evDe(p).filter(sem),fal=real?[]:(FALAS[p.id]||[]).f
 const ls=[...vsem.map(v=>[vt(v)==='falta',minhas().includes(v.pa),linha(v)]),...ev.map(e=>[e.s[p.id]!=='presente',false,()=>linhaEv(p,e)]),...fal.map(x=>[false,minhas().includes(x[1]),()=>linhaFala(x)])].sort((a,b)=>b[0]-a[0]||b[1]-a[1]).map(x=>x[2]),sil=silencios(p,'2026-10-24',SEM_FIM).slice(0,2);
 l.push({k:'semana',ico:'calendario',r:'Nessa semana',sub:`${conta(vsem.length,'votação','votações')}, faltou em ${fs}`,t:`Nessa semana <span class="tr-body-sm apoio">· ${faixa(SEM_INI,SEM_FIM)}</span>`,itens:ls,nada:'Nenhuma votação com voto registrado.',fim:sil.length?aviSil(`Faz 30 dias que não fala de <strong>${sil.join(' nem de ').toLowerCase()}</strong>.`):''});
 return l};
-const partes=p=>{const e=doCard(p.id),l=partesDe(p),sozinha=l.filter(x=>x.num).length===1;
+const partes=p=>{const e=doCard(p.id),l=partesDe(p),ehNum=x=>x.num!==undefined,sozinha=l.filter(ehNum).length===1;
 return `<div class="partes" style="--n:${l.length}">${l.map(x=>{const on=e.k===x.k,a=`type="button" id="pt-${p.id}-${x.k}" data-parte="${p.id}|${x.k}" aria-expanded="${on}"${on?` aria-controls="dt-${p.id}"`:''}`;
-const b=x.num?`<button ${a} class="parte parte--num${sozinha?' parte--larga':''}"><span class="numero__rotulo">${I(x.ico)}Faltou em</span><b>${x.num}</b><small>${x.sub}</small></button>`:`<button ${a} class="parte">${I(x.ico)}<span class="parte__txt"><strong>${x.r}</strong><small>${x.sub}</small></span></button>`;
-return [x,b,on]}).reduce((h,[x,b,on],i,todos)=>{/* No celular, o detalhe dos números abre embaixo dos dois, e não entre eles. */const d=x=>detalhe(p,x,e);return h+b+(x.num?(todos[i+1][0].num?'':(y=>y?d(y[0]):'')(todos.find(t=>t[2]&&t[0].num))):on?d(x):'')},'')}</div>`};
+const b=ehNum(x)?`<button ${a} class="parte parte--num${sozinha?' parte--larga':''}"><span class="numero__rotulo">${I(x.ico)}${x.rot||'Faltou em'}</span><b>${x.num}</b><small>${x.sub}</small></button>`:`<button ${a} class="parte">${I(x.ico)}<span class="parte__txt"><strong>${x.r}</strong><small>${x.sub}</small></span></button>`;
+return [x,b,on]}).reduce((h,[x,b,on],i,todos)=>{/* No celular, o detalhe dos números abre embaixo dos dois, e não entre eles. */const d=x=>detalhe(p,x,e);return h+b+(ehNum(x)?(ehNum(todos[i+1][0])?'':(y=>y?d(y[0]):'')(todos.find(t=>t[2]&&ehNum(t[0])))):on?d(x):'')},'')}</div>`};
 const detalhe=(p,x,e)=>{const fs=x.filtros,f=fs&&(fs.find(y=>y[0]===e.f)||fs.find(y=>y[2].length)||fs[0]),l=fs?(f?f[2]:[]):x.itens,n=e.n||3,resto=l.length-n;
-return `<section class="detalhe" id="dt-${p.id}" aria-labelledby="pt-${p.id}-${x.k}"><h4 class="tr-subtitle${x.num?'':' so-largo'}">${x.t}</h4>
+return `<section class="detalhe" id="dt-${p.id}" aria-labelledby="pt-${p.id}-${x.k}"><h4 class="tr-subtitle${x.num!==undefined?'':' so-largo'}">${x.t}</h4>
 ${fs&&fs.length?`<div class="detalhe__chips detalhe__chips--${x.k}" role="group" aria-label="${x.k==='votos'?'Tipo de voto':'Pauta'}">${fs.map(y=>`<button type="button" class="ee-pauta" data-pf="${p.id}|${esc(y[0])}" aria-pressed="${y===f}">${y[1]} <b>${y[2].length}</b></button>`).join('')}</div>`:''}
 <div class="lista">${l.slice(0,n).map(y=>y()).join('')||`<p class="suave">${x.nada}</p>`}</div>${x.fim||''}
 <div class="detalhe__pe">${resto>0?`<button type="button" class="tr-btn" data-pmais="${p.id}">Ver mais ${Math.min(5,resto)}</button>`:''}<a class="tr-link" href="#perfil-${p.id}">Histórico completo</a></div></section>`};
 /* Troca só o card, sem a página pular: o botão tocado fica no mesmo lugar da tela. */
 const mudaCard=(id,foco)=>{const c=document.getElementById('card-'+id),rol=c.querySelector('.detalhe__chips')?.scrollLeft,q=()=>document.querySelector(foco),y=q().getBoundingClientRect().top;c.querySelector('.partes').outerHTML=partes(pol(id));const b=q(),ch=c.querySelector('.detalhe__chips');if(ch&&foco.startsWith('[data-pf'))ch.scrollLeft=rol;if(b){scrollBy(0,b.getBoundingClientRect().top-y);b.focus({preventScroll:true})}};
-LARGO.addEventListener('change',()=>{if(LARGO.matches)for(const e of Object.values(S.parte||{}))e.k??='faltas';if(document.querySelector('.partes'))render()});
+LARGO.addEventListener('change',()=>{if(LARGO.matches)for(const [id,e] of Object.entries(S.parte||{}))e.k??=parte1(id);if(document.querySelector('.partes'))render()});
 const numero=(k,n,t)=>`<div class="tr-card">${I(k)}<b>${n}</b><span class="tr-body-sm apoio">${t}</span></div>`;
 const silencios=(p,ini,fim)=>{if(R)return [];const f=(FALAS[p.id]||[]).filter(x=>x[0]>=ini&&x[0]<=fim).map(x=>x[1]);return minhas().filter(x=>!f.includes(x))};
 /* Listas de nomes: busca sem ligar para acento e mais 10 a cada toque. Nada disso é guardado. */
@@ -528,11 +555,11 @@ ${[['igual','Independente e apartidário','Sem dinheiro de partido ou candidato.
 <section class="band"><div class="wrap chama">${ilustra('breve')}<div class="pilha"><h2 class="tr-title-2">Sua cidade ou seu estado ainda não está aqui?</h2><p class="suave">A lei garante: você pode pedir os votos e as faltas dos seus políticos, de graça. O pedido já vem pronto.</p><div class="tr-btn-group"><a class="tr-btn tr-btn--lg" href="#exigir" data-ex="">${I('megafone')}Exigir os dados</a><a class="tr-btn tr-btn--lg" href="#redes" data-ex="">${I('voz')}Cobre nas redes</a></div></div></div></section>
 <section class="band faixa-clara"><div class="wrap duvidas">${ilustra('espia')}<div class="pilha" style="gap:var(--sp-500)"><h2 class="tr-title-2">Perguntas frequentes</h2><div class="tr-accordion">
 <details><summary>Quanto custa?</summary><p>${R?'Nada. O site é gratuito.':'Nada. O resumo semanal é gratuito.'}</p></details>
-<details><summary>Quais cargos vocês acompanham?</summary><p>${R?`Deputados federais e senadores de todos os estados, deputados estaduais de São Paulo${SC?' e de Santa Catarina':''} e vereadores da cidade de São Paulo. As decisões de prefeito, governador e presidente chegam depois. Não é de São Paulo? <a class="tr-link" href="#exigir" data-ex="">Exija os dados da sua cidade</a>.`:'De vereador a presidente. Onde a cidade ou o estado ainda não publica os dados, avisamos.'}</p></details>
+<details><summary>Quais cargos vocês acompanham?</summary><p>${R?'Deputados federais e senadores de todos os estados, deputados estaduais de São Paulo'+(SC?' e de Santa Catarina':'')+' e vereadores da cidade de São Paulo. '+(EXEC.length?'Também o presidente, o governador e o prefeito de São Paulo: leis sancionadas, vetos e medidas provisórias.':'As decisões de prefeito, governador e presidente chegam depois.')+' Não é de São Paulo? <a class="tr-link" href="#exigir" data-ex="">Exija os dados da sua cidade</a>.':'De vereador a presidente. Onde a cidade ou o estado ainda não publica os dados, avisamos.'}</p></details>
 <details><summary>Vocês sabem em quem eu votei?</summary><p>Não. Você escolhe quem quer acompanhar, eleito ou não, e isso não revela seu voto.</p></details>
 ${R?`<details><summary>Preciso criar conta?</summary><p>Não. Suas escolhas ficam guardadas só neste aparelho. Se você limpar os dados do navegador, elas somem.</p></details>
-<details><summary>De quando são os dados?</summary><p>Mostramos votações de ${faixa(R.ini,R.fim)}, tiradas das fontes oficiais.</p></details>
-<details><summary>Quem escreve as explicações?</summary><p>Uma IA escreve e uma pessoa revisa. O texto oficial está sempre em “Entender a votação”.</p></details>`:'<details><summary>O que é “silêncio”?</summary><p>Quando o político não discursou nem apresentou projeto sobre uma pauta sua no período, avisamos. Não falar também é informação.</p></details>'}
+<details><summary>De quando são os dados?</summary><p>Mostramos votações de ${faixa(R.ini,R.fim)}${EXEC.length?` e decisões de quem governa de ${faixa(AT.ini,AT.fim)}`:''}, tiradas das fontes oficiais.</p></details>
+<details><summary>Quem escreve as explicações?</summary><p>${IA_TXT}</p></details>`:'<details><summary>O que é “silêncio”?</summary><p>Quando o político não discursou nem apresentou projeto sobre uma pauta sua no período, avisamos. Não falar também é informação.</p></details>'}
 </div><a class="${B.pri}" href="#cadastro" style="align-self:flex-start">Começar agora</a></div></div></section>`},
 
 cadastro(){
@@ -552,8 +579,8 @@ ${u&&u!=='DF'?campoCidade(u===S.uf?S.cidade:'','Sua cidade'):''}
 if(S.passo===1){const [c,,t,faz]=E[S.et],fim=S.et===E.length-1;
 const linha=(p,outro)=>{const on=S.seg.includes(p.id);return `<div class="pessoa">${avatar(p)}<div style="flex:1 1 90px"><p class="nome">${p.n}</p><p class="tr-body-sm apoio">${[outro&&CARGO[p.c],p.p,p.m,!doLugar(p)&&onde(p)].filter(Boolean).join(' · ')}</p></div><button type="button" class="${on?'tr-btn tr-btn--primary':'tr-btn'}" data-seg="${p.id}" aria-pressed="${on}" aria-label="${on?'Tô de olho em':'Ficar de olho em'} ${p.n}">${I('olho')}${on?'Tô de olho':'Ficar de olho'}</button></div>`};
 /* Quem a pessoa já escolheu fica fixo no topo, fora da busca e do "Ver mais". */
-const todos=POL.filter(p=>p.c===c&&doLugar(p)),meus=POL.filter(p=>p.c===c&&S.seg.includes(p.id)),q=LISTA.q[c]||'',resto=todos.filter(p=>!S.seg.includes(p.id)&&acheNome(p,q)),n=meus.length;
-const outros=q.trim().length>2?POL.filter(p=>p.c!==c&&doLugar(p)&&acheNome(p,q)).slice(0,5):[];
+const todos=POL.filter(p=>p.c===c&&daLista(p)),meus=POL.filter(p=>p.c===c&&S.seg.includes(p.id)),q=LISTA.q[c]||'',resto=todos.filter(p=>!S.seg.includes(p.id)&&acheNome(p,q)),n=meus.length;
+const outros=q.trim().length>2?POL.filter(p=>p.c!==c&&daLista(p)&&acheNome(p,q)).slice(0,5):[];
 const lista=`<div class="grupo" data-gr="${c}">
 ${n&&todos.length>1?`<div class="fixos"><h2 class="tr-label">Você está de olho</h2>${meus.map(p=>linha(p)).join('')}</div>`:meus.map(p=>linha(p)).join('')}
 ${todos.length>LOTE?`<div class="tr-field"><label class="tr-label" for="bg-${c}">${n?'Buscar mais nomes':'Buscar pelo nome'}</label><input class="tr-input buscaG" id="bg-${c}" data-c="${c}" type="search" value="${esc(q)}" placeholder="Ex.: Maria"></div>`:''}
@@ -590,16 +617,16 @@ const E=etapasDe(),secoes=ETAPAS.filter(e=>E.some(x=>x[0]===e[0])||S.seg.some(i=
 const topo=p=>`<div class="ee-politico__topo topo-card">${avatar(p)}<div class="topo__nome"><h3 class="ee-politico__nome">${p.n}</h3><p class="ee-politico__meta">${meta(p)}</p></div><div class="menu-card"><button type="button" class="tr-btn tr-btn--subtle tr-btn--icon" data-menu="${p.id}" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-${p.id}" aria-label="Opções de ${p.n}">${I('opcoes')}</button>
 <div class="tr-menu" id="menu-${p.id}" role="menu" aria-label="Opções de ${p.n}" hidden>${LOCAL.includes(p.c)?(p.pag?`<a role="menuitem" tabindex="-1" href="${p.pag}" target="_blank" rel="noopener">${I('fora')}Página oficial</a>`:''):`<a role="menuitem" tabindex="-1" href="#perfil-${p.id}">${I('relogio')}${p.c==='pres'?'Todas as decisões':'Histórico'}</a><a role="menuitem" tabindex="-1" href="#perfil-${p.id}" data-cobrar="1">${I('megafone')}Cobrar</a>`}<a role="menuitem" tabindex="-1" href="#cargos">${I('info')}O que faz</a><hr><button type="button" role="menuitem" tabindex="-1" data-unf="${p.id}">${I('tirar')}Tirar o olho</button></div></div></div>`;
 const card=p=>{if(LOCAL.includes(p.c))return `<article class="ee-politico">${topo(p)}${avisoDados(p)}</article>`;
-if(p.c==='pres'){const ds=PRES.filter(d=>d.d>=SEM_INI&&d.d<=SEM_FIM&&minhas().includes(d.pa));
+if(p.c==='pres'&&!R){const ds=PRES.filter(d=>d.d>=SEM_INI&&d.d<=SEM_FIM&&minhas().includes(d.pa));
 return `<article class="ee-politico">${topo(p)}
 ${ds.length?`<p><strong>${ds.length} decis${ds.length===1?'ão':'ões'}</strong> sobre as suas pautas nessa semana.</p>${ds.map(linhaPres).join('')}`:'<p class="suave">Nenhuma decisão sobre as suas pautas nessa semana.</p>'}</article>`}
 return cardPartes(p)};
 const cardPartes=p=>`<article class="ee-politico" id="card-${p.id}">${topo(p)}${partes(p)}</article>`;
-const picker=c=>{const achou=POL.filter(p=>p.c===c&&doLugar(p)&&!S.seg.includes(p.id)&&acheNome(p,S.buscaC));
+const picker=c=>{const achou=POL.filter(p=>p.c===c&&daLista(p)&&!S.seg.includes(p.id)&&acheNome(p,S.buscaC));
 return `<div class="tr-card tracejado picker"><div class="tr-field"><label class="tr-label" for="bc-${c}">Em quem mais você quer ficar de olho?</label><input class="tr-input buscaC" id="bc-${c}" type="search" value="${esc(S.buscaC||'')}" placeholder="Nome ${c==='sen'?'do senador ou da senadora':c==='pres'?'':c==='ver'?'do vereador ou da vereadora':'do deputado ou da deputada'}${S.uf?' de '+(c==='ver'&&S.cidade?S.cidade:S.uf):''}"></div>
 ${verLote(achou,c,p=>`<div class="pessoa">${avatar(p)}<div style="flex:1"><p class="nome">${p.n}</p><p class="tr-body-sm apoio">${[p.p,p.m].filter(Boolean).join(' · ')}</p></div><button type="button" class="tr-btn" data-seg="${p.id}" aria-label="Ficar de olho em ${p.n}">Ficar de olho</button></div>`)||'<p class="suave">Ninguém com esse nome por aqui.</p>'}
 <button type="button" class="tr-btn tr-btn--subtle" style="justify-self:start" data-pick="">Pronto</button></div>`};
-const sugestao=()=>{const p=pol('pr');return `<div class="tr-card tracejado"><span class="tr-badge tr-badge--brand" style="justify-self:start">Sugestão para você</span><div class="pessoa">${avatar(p)}<div style="flex:1"><p class="nome">${p.n}</p><p class="tr-body-sm apoio">${meta(p)}</p></div></div><p class="suave">Sanções, vetos e medidas provisórias sobre as suas pautas, ligados ao que seus políticos votaram.${R?' Esses dados ainda não chegaram.':''}</p><div class="tr-btn-group"><button type="button" class="tr-btn tr-btn--primary" data-seg="pr">Ficar de olho</button><button type="button" class="tr-btn tr-btn--subtle" data-ocultar="pres">Agora não, ocultar cargo</button></div></div>`};
+const sugestao=()=>{const p=pol('pr');return `<div class="tr-card tracejado"><span class="tr-badge tr-badge--brand" style="justify-self:start">Sugestão para você</span><div class="pessoa">${avatar(p)}<div style="flex:1"><p class="nome">${p.n}</p><p class="tr-body-sm apoio">${meta(p)}</p></div></div><p class="suave">Sanções, vetos e medidas provisórias sobre as suas pautas, ${R?`e o que cada decisão muda.${LOCAL.includes('pres')?' Esses dados ainda não chegaram.':''}`:'ligados ao que seus políticos votaram.'}</p><div class="tr-btn-group"><button type="button" class="tr-btn tr-btn--primary" data-seg="pr">Ficar de olho</button><button type="button" class="tr-btn tr-btn--subtle" data-ocultar="pres">Agora não, ocultar cargo</button></div></div>`};
 const sec=([c,t])=>{const ha=temDados(c);const seg=S.seg.map(pol).filter(p=>p.c===c);
 const abre=(t,cls='')=>`<button type="button" class="tr-btn ${cls}" data-pick="${c}">${I('mais')}${t}</button>`;
 return `<section class="cargo-sec" id="sec-${c}" role="tabpanel" aria-labelledby="aba-${c}">
@@ -613,15 +640,15 @@ const vis=secoes.filter(([c])=>!S.ocultos.includes(c));
 /* Um cargo por vez (pedido da Kathleen, 01/01/2027). A aba soma as faltas em votações dos nomes escolhidos, para nenhuma ficar escondida. */
 const de=c=>S.seg.map(pol).filter(p=>p.c===c);
 const faltasDe=c=>de(c).reduce((t,p)=>t+nFaltas(p,R?votDe(p):VOT.filter(v=>v.casa===c)),0);
-const resumoAba=c=>{const n=de(c).length;if(!n)return 'ninguém ainda';if(c==='pres'||LOCAL.includes(c))return n===1?'1 nome':`${n} nomes`;const f=faltasDe(c);return `${f} falta${f===1?'':'s'}`};
+const resumoAba=c=>{const n=de(c).length;if(!n)return 'ninguém ainda';if(EXEC.includes(c)){const v=contaAtos(de(c)[0]);return `${v.veto.length} veto${v.veto.length===1?'':'s'}`}if(c==='pres'||LOCAL.includes(c))return n===1?'1 nome':`${n} nomes`;const f=faltasDe(c);return `${f} falta${f===1?'':'s'}`};
 /* Sem escolha da pessoa, abre no primeiro cargo que já tem votos para mostrar. */
 const atual=vis.find(([c])=>c===S.irAtual)||vis.find(([c])=>de(c).length&&!LOCAL.includes(c))||vis.find(([c])=>de(c).length)||vis[0];
 return `<section class="band" style="padding-top:var(--sp-600)"><div class="wrap pilha" style="gap:var(--sp-600)">
-<div class="pilha"><p class="tr-body-sm apoio so-cel">${R?`Votações de ${faixa(R.ini,R.fim)}`:`Fique de olho nessa semana · ${faixa(SEM_INI,SEM_FIM)}`}</p><h1 class="tr-title-1">Tô de olho em <span class="ee-grifo">${S.seg.length} polític${S.seg.length===1?'o':'os'}</span></h1>
+<div class="pilha"><p class="tr-body-sm apoio so-cel">${R?EXEC.includes(atual[0])?`Decisões de ${faixa(AT.ini,AT.fim)}`:`Votações de ${faixa(R.ini,R.fim)}`:`Fique de olho nessa semana · ${faixa(SEM_INI,SEM_FIM)}`}</p><h1 class="tr-title-1">Tô de olho em <span class="ee-grifo">${S.seg.length} polític${S.seg.length===1?'o':'os'}</span></h1>
 <div class="minhas" aria-label="Suas pautas">${S.todas?`<span>${I('pautas')}Todas as pautas</span>`:S.pautas.map(x=>`<span>${comIco(x)}</span>`).join('')}<a class="tr-btn tr-btn--subtle tr-btn--sm" href="#preferencias">${I('ajustes')}<span>Mudar<span class="so-desk"> Preferências</span></span></a></div></div>
 <div class="tr-tabs abas-cargo" role="tablist" aria-label="Cargos">${vis.map(([c,t])=>`<button type="button" class="tr-tab" role="tab" id="aba-${c}" data-ir="${c}" aria-controls="sec-${c}" aria-selected="${c===atual[0]}" tabindex="${c===atual[0]?0:-1}">${t}<small>${resumoAba(c)}</small></button>`).join('')}</div>
 ${sec(atual)}
-<div class="pilha">${R?'<p class="suave">As votações mais novas entram aqui depois de revisadas por uma pessoa.</p>':''}${avisoPiloto}</div>
+<div class="pilha">${R?'<p class="suave">As votações e decisões mais novas entram aqui depois de conferidas na fonte oficial.</p>':''}${avisoDe(atual[0])}</div>
 ${S.ocultos.length?`<p class="tr-body-sm apoio">Cargo oculto: ${S.ocultos.map(c=>secoes.find(x=>x[0]===c)[1]).join(', ')} · <button type="button" class="tr-btn tr-btn--subtle tr-btn--sm" data-mostrar="1">Mostrar de novo</button></p>`:''}
 </div></section>`},
 
@@ -637,6 +664,7 @@ if(LOCAL.includes(p.c))return `<section class="band"><div class="col"><a class="
 <div class="pessoa">${avatar(p,true)}<div><h1 class="tr-title-1">${p.n}</h1><p class="tr-body-sm apoio">${meta(p)}</p></div></div>
 ${avisoDados(p)}${p.pag?`<a class="tr-btn" href="${p.pag}" target="_blank" rel="noopener" style="align-self:flex-start">Página oficial</a>`:''}<a class="tr-btn" href="#cargos" style="align-self:flex-start">O que faz ${p.c==='ver'||p.c==='est'?'um':'o'} ${CARGO[p.c].toLowerCase()}</a></div></section>`;
 const filtros=lista=>`<div class="filtros" role="group" aria-label="Filtrar por pauta">${['todas',...new Set(lista)].map(k=>pauta(`data-fp="${k}"`,k==='todas'?'Todas':comIco(k),S.filtroP===k)).join('')}</div>`;
+if(EXEC.includes(p.c))return perfilExec(p,filtros);
 if(R)return perfilReal(p,filtros);
 const cabeca=`<a class="tr-btn tr-btn--subtle" href="#semana" style="align-self:flex-start">${I('voltar')}Tô de olho</a>
 <div class="pessoa">${avatar(p,true)}<div><h1 class="tr-title-1">${p.n}</h1><p class="tr-body-sm apoio">${CARGO[p.c]} · ${p.p}${p.c==='pres'?'':' · '+onde(p)}</p></div></div>`;
@@ -779,6 +807,18 @@ ${ev.length?`<section class="pilha"><div><h2 class="tr-title-3">Audiências e co
 <div class="tr-card lista">${ev.slice(0,3).map(e=>linhaEv(p,e)).join('')}
 ${ev.length>3?`<details class="entender"><summary>Ver os outros ${ev.length-3}</summary><div class="lista">${ev.slice(3).map(e=>linhaEv(p,e)).join('')}</div></details>`:''}</div></section>`:''}`,
 cobrar(p.n,contatos([['email','E-mail do gabinete',k.email&&esc(k.email).replace('@','<wbr>@')],['pagina','Página oficial',`<a class="tr-link" href="${esc(k.pag)}">${p.c==='ver'?'Lista de vereadores':p.c==='est'?'Lista de deputados':'Ver contatos'}</a>`]]),msgPadrao(p),k.email))};
+const COMO_EXEC={pref:['Os vereadores aprovam a lei','prefeito','Os vereadores podem'],gov:['Os deputados estaduais aprovam a lei','governador','Os deputados podem'],pres:['O Congresso aprova a lei','presidente','O Congresso pode']};
+const perfilExec=(p,filtros)=>{const n=contaAtos(p),v=contaAtos(p,true),l=atosDe(p),hist=l.filter(a=>S.filtroP==='todas'||a.pa===S.filtroP),max=S.verTudo===p.id?hist.length:5,[quem,cargo,derruba]=COMO_EXEC[p.c];
+return moldura(`<a class="tr-btn tr-btn--subtle" href="#semana" style="align-self:flex-start">${I('voltar')}Tô de olho</a>
+<div class="pessoa">${avatar(p,true)}<div><h1 class="tr-title-1">${esc(p.n)}</h1><p class="tr-body-sm apoio">${meta(p)}</p></div></div>${avisoAtos}`,
+`<div class="numeros">${numero('veto',n.veto.length,`veto${n.veto.length===1?'':'s'} a ${subVeto(n).replace(' e trechos',', mais trechos')}`)}${numero('caneta',n.san.length,`lei${n.san.length===1?' sancionada':'s sancionadas'}`)}${p.c==='pres'?numero('mp',n.mp.length,'medidas provisórias'):''}</div>
+${v.l.length?`<p class="suave">Outras ${v.l.length} decisões foram assinadas por ${esc(v.l[0].q)}, vice, no exercício ${LUGAR_DE[p.c]}. Elas aparecem na lista com esse aviso.</p>`:''}${semNome(p)}
+<details class="entender"><summary>${I('info')}Como funciona</summary><dl class="explica"><div><dt>${I('caneta')}Sanção e veto</dt><dd>${quem}, e o ${cargo} sanciona (aceita) ou veta (barra), no todo ou em parte. ${derruba} derrubar o veto.</dd></div>${p.c==='pres'?`<div><dt>${I('mp')}Medida provisória</dt><dd>Vale na hora, mas o Congresso precisa aprovar em até 120 dias.</dd></div>`:''}</dl></details>
+<section class="pilha"><h2 class="tr-title-3">Histórico completo</h2>${l.some(a=>a.pa)?filtros(PAUTAS.filter(k=>l.some(a=>a.pa===k))):''}
+<div class="tr-card lista">${hist.slice(0,max).map(linhaAto).join('')||'<p class="suave">Nenhuma decisão nessa pauta.</p>'}</div>
+${hist.length>max?`<button type="button" class="tr-btn" style="align-self:flex-start" data-tudo="${p.id}">Ver as outras ${hist.length-max}</button>`:''}
+<p class="tr-body-sm apoio">Decretos ainda não aparecem aqui.</p></section>`,
+cobrar(p.n,contatos([['pagina','Página oficial',`<a class="tr-link" href="${esc(p.pag)}">Ver contatos</a>`]]),msgPadrao(p)))};
 /* Zoinho, o mascote: conversa guiada. S.dl = lugar, S.dp = problema, S.dq = busca. Nada sai do aparelho. */
 const limpo=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const ITENS=DUVIDAS.flatMap(l=>l.itens.map(i=>({...i,lugar:l})));
@@ -996,7 +1036,7 @@ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){emI.setAttribute('aria-invalid','true
 if(!lg){er.textContent='Para receber o resumo, marque a concordância com o uso dos dados.';return}
 S.email=em;S.nome=document.getElementById('nome').value.trim();S.ok=true;S.passo=4;rerender();scrollTo(0,0)});
 addEventListener('hashchange',()=>{if(location.hash==='#cadastro'&&S.passo===4)S.passo=1;S.filtroP='todas';S.picker=null;S.verTudo=null;LISTA.q={};LISTA.n={};exLe();render();const c=S.irCobrar&&document.getElementById('cobrar');S.irCobrar=false;if(c){const m=c.querySelector('.mensagem');if(m)m.open=true;c.scrollIntoView()}else if(!vaiRedes())scrollTo(0,0)});
-if(R){document.getElementById('rodFontes').textContent=`Fontes: Câmara dos Deputados, Senado Federal, ${SC?'Assembleias Legislativas de São Paulo e de Santa Catarina':'Assembleia Legislativa'} e Câmara Municipal de São Paulo.`;document.getElementById('rodAviso').textContent=`Primeira versão, com votações de ${faixa(R.ini,R.fim)}${tudoRevisado?'':' e textos em revisão'}. O exemplo da página inicial é fictício.`}
+if(R){document.getElementById('rodFontes').textContent=`Fontes: Câmara dos Deputados, Senado Federal, ${SC?'Assembleias Legislativas de São Paulo e de Santa Catarina':'Assembleia Legislativa'} e Câmara Municipal de São Paulo.`;document.getElementById('rodAviso').textContent=`Primeira versão, com votações de ${faixa(R.ini,R.fim)}${EXEC.length?` e decisões de ${faixa(AT.ini,AT.fim)}`:''}. Explicações escritas por IA. O exemplo da página inicial é fictício.`}
 exLe();render();vaiRedes();
 }
 </script>
