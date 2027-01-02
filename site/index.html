@@ -203,7 +203,10 @@ a.tr-btn{text-decoration:none}
 .exige__passo{display:grid;gap:var(--sp-400)}
 .exige__passo .mensagem .tr-textarea{min-height:420px}
 .exige__passo ul{display:grid;gap:var(--sp-300);margin:0;padding:0;list-style:none}
-.exige__passo #copiado:empty{display:none}
+.conta-pedidos{display:grid;gap:var(--sp-300);justify-items:start;border-top:var(--stroke-thin) solid var(--t-border-subtle);padding-top:var(--sp-400)}.conta-pedidos b{font:700 28px/36px var(--font-display)}.conta-pedidos #total:empty{display:none}
+.hashtag{font:700 20px/32px var(--font-display);overflow-wrap:anywhere}
+.exige__passo #post{min-height:232px;width:100%}
+.exige__passo #copiado:empty,.exige__passo #postMsg:empty{display:none}
 .exige__passo li{display:flex;align-items:center;gap:var(--sp-300)}
 .exige__passo>.tr-btn,.exige__passo>.tr-btn-group{justify-self:start}
 .chama{display:flex;align-items:center;gap:var(--sp-600)}.chama .ee-ilustra{width:200px;flex:none}.chama .pilha{align-items:flex-start}
@@ -655,6 +658,24 @@ return `<p>Ainda não temos o endereço certo deste órgão. Para achar:</p><ul>
 const semDados=c=>{if(c==='dep'||c==='sen')return '<p class="suave" role="status">Não deu para carregar estes nomes. Confira sua internet e abra a página de novo.</p>';
 const l=lugar(),[o,que]={pref:[`a prefeitura ${deCid(esc(l.cid))}`,'as decisões'],ver:[`os vereadores ${deCid(esc(l.cid))}`,'os votos e as faltas'],gov:[`o governo ${EST[l.uf]}`,'as decisões'],est:[`os deputados ${l.uf==='DF'?'distritais':'estaduais'} ${EST[l.uf]}`,'os votos e as faltas']}[c];
 return `<div class="vazio">${ilustra('breve')}<div><p class="tr-subtitle">Ainda não temos ${o}</p><p class="suave">Você pode exigir ${que}. É de graça, e o pedido já vem pronto.</p><a class="tr-btn tr-btn--primary" href="#exigir" data-ex="${c}" data-pronto="1">${I('megafone')}Exigir os dados</a></div></div>`};
+/* Endereço que abre o pedido já pronto para o mesmo órgão: #exigir-sc-ver-florianopolis. */
+const exHash=({uf,c,cid})=>`#exigir-${uf.toLowerCase()}-${c}${exLocal(c)?'-'+chaveCid(cid).replace(/ /g,'-'):''}`;
+const exLe=()=>{const m=/^#exigir-([a-z]{2})-(ver|pref|est|gov)(?:-([a-z-]+))?$/.exec(location.hash);if(!m)return;const uf=m[1].toUpperCase(),c=m[2];if(!EST[uf]||!exCargos(uf).some(k=>k[0]===c))return;const cid=exLocal(c)?achaCidade(uf,m[3]||'')||'':'';S.ex={uf,c,cid,ok:!exLocal(c)||!!cid}};
+const REDES=[['whats','WhatsApp','https://wa.me/?text='],['x','X','https://x.com/intent/post?text='],['threads','Threads','https://www.threads.net/intent/post?text=']];
+const exRedes=(x,org)=>`<section class="tr-card exige__passo" id="redes"><h2 class="tr-title-3">3. Cobre nas redes</h2><p>Peça dados abertos: informação que qualquer pessoa consulta na internet, sem precisar pedir.</p>
+<p class="hashtag"><span class="ee-grifo">${HASHTAG(x)}</span></p><p class="suave">Use sempre esta hashtag. Ela junta todo mundo que cobra o mesmo órgão.</p>
+<div class="tr-field" style="max-width:none"><label class="tr-label" for="post">Seu texto (mude como quiser)</label><textarea class="tr-textarea" id="post">${esc(POSTAGEM({...x,orgao:org,link:SITE+exHash(x)}))}</textarea></div>
+<div class="tr-btn-group">${navigator.share?`<button type="button" class="${B.pri}" id="partilha">${I('megafone')}Compartilhar</button>`:''}<button type="button" class="${navigator.share?B.secLg:B.pri}" id="copiaPost">${I('copiar')}Copiar o texto</button></div>
+<p class="tr-body-sm apoio" id="postMsg" role="status"></p>
+<div class="tr-btn-group">${REDES.map(([k,t,u])=>`<a class="tr-btn" data-rede="${u}" href="${u}" target="_blank" rel="noopener">${I('fora')}${t}</a>`).join('')}</div>
+<p class="tr-body-sm apoio">No Instagram e no Facebook, copie o texto e cole na publicação. Cobre o órgão, sem ofender ninguém. Só aparece nas redes o que você publicar.</p></section>`;
+/* Contador: soma 1 por órgão, sem nome. O aparelho lembra o que já foi marcado; o banco limita por conexão. */
+const exChave=x=>exHash(x).slice(8);
+const jaPedi=()=>{try{return JSON.parse(localStorage.getItem('eaieleito-pedidos')||'[]')}catch(e){return []}};
+const exConta=x=>CONTADOR.url?`<div class="conta-pedidos"><p id="total" role="status"></p>${jaPedi().includes(exChave(x))?'<p class="suave">Você já marcou que enviou.</p>':`<button type="button" class="tr-btn tr-btn--lg" id="jaPedi">${I('selo')}Já enviei meu pedido</button><p class="tr-body-sm apoio">Toque só depois de enviar. Somamos 1 à conta deste órgão, sem guardar seu nome.</p>`}</div>`:'';
+const conta=async(f,x)=>{const r=await fetch(`${CONTADOR.url}/rest/v1/rpc/${f}`,{method:'POST',headers:{apikey:CONTADOR.chave,'Content-Type':'application/json'},body:JSON.stringify({p_orgao:exChave(x)})});if(!r.ok)throw new Error(r.status);return r.json()};
+const mostraTotal=n=>{const e=document.getElementById('total');if(e)e.innerHTML=n>0?`<b>${n.toLocaleString('pt-BR')}</b> ${n===1?'pessoa diz que já pediu':'pessoas dizem que já pediram'}`:'Ninguém marcou ainda. Comece você.'};
+const carregaTotal=()=>{const e=document.getElementById('total');if(!e||e.dataset.ok)return;e.dataset.ok=1;const k=exChave(S.ex);conta('pedidos_total',S.ex).then(n=>{if(S.ex&&S.ex.ok&&exChave(S.ex)===k)mostraTotal(n)}).catch(()=>{})};
 const exPedido=x=>{const org=exOrgao(x),leg=x.c==='ver'||x.c==='est',volta=corpo=>`<section class="band"><div class="col">${corpo}</div></section>`;
 if(exLocal(x.c)&&semPrefeitura(x))return volta(`${exTopo({c:'gov'},'Aqui o pedido é para o governo do estado',SEM_PREF[x.uf][0])}<button type="button" class="${B.pri}" data-exg="1" style="align-self:flex-start">${I('megafone')}Pedir ao governo de Pernambuco</button>`);
 if(x.uf==='SP'&&(x.c==='est'||x.c==='gov'||x.cid==='São Paulo'))return volta(leg?`${exTopo(x,'Esses dados já estão aqui','Nem precisa pedir. É só escolher em quem ficar de olho.')}<a class="${B.pri}" href="#cadastro" data-ed="1" data-abre="${x.c}" style="align-self:flex-start">${I('olho')}Ficar de olho</a>`
@@ -665,8 +686,9 @@ return volta(`${exTopo(x,'Seu pedido está pronto',`Para: <strong>${esc(org)}</s
 <button type="button" class="${B.pri}" id="copiar">${I('copiar')}Copiar o pedido</button><p class="tr-body-sm apoio" id="copiado" role="status" data-ok="Pedido copiado. Agora é só colar no canal do órgão."></p>
 <details class="mensagem"><summary>${I('editar')}Ler ou mudar o texto</summary><div class="tr-field" style="max-width:none"><label class="tr-label" for="msg">Mude o que quiser antes de copiar</label><textarea class="tr-textarea" id="msg">${esc(PEDIDO({c:x.c,orgao:org,quem:x.c==='ver'?'vereador':'deputado'}))}</textarea></div></details></section>
 <section class="tr-card exige__passo"><h2 class="tr-title-3">2. Envie ao órgão</h2>${exCanal(x,org)}
-<p class="tr-body-sm apoio">Quem envia é você. O órgão pede seu nome e um contato, e pode pedir um cadastro. Não é preciso dizer o motivo. Nós não vemos nem guardamos nada disso.</p></section>
-<section class="tr-card exige__passo"><h2 class="tr-title-3">3. Cobre a resposta</h2><ul>
+<p class="tr-body-sm apoio">Quem envia é você. O órgão pede seu nome e um contato, e pode pedir um cadastro. Não é preciso dizer o motivo. Nós não vemos nem guardamos nada disso.</p>${exConta(x)}</section>
+${exRedes(x,org)}
+<section class="tr-card exige__passo"><h2 class="tr-title-3">4. Cobre a resposta</h2><ul>
 <li>${assunto('documento')}<span>Guarde o número do pedido (protocolo).</span></li>
 <li>${assunto('calendario')}<span>O prazo é de <strong>20 dias</strong>. Enviando hoje, seria por volta de ${daqui(20)}. O órgão pode pedir mais 10 dias, se explicar por quê.</span></li>
 <li>${assunto('megafone')}<span>Negaram? Você tem 10 dias para recorrer. Ninguém respondeu? Reclame na ouvidoria: atrasar de propósito é contra a lei.</span></li></ul>
@@ -822,8 +844,9 @@ function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 
 /* Primeira versão pública (dados reais): sem login, sem e-mail e sem modo eleição. Decisão da Kathleen, 01/01/2027. */
 if(R){delete views.eleicao;delete views.entrar;document.querySelector('.tr-header__nav [data-v=eleicao]').remove()}
-function render(){const nc=document.getElementById('navConta'),pref=S.ok||R;nc.querySelector('span').textContent=pref?'Preferências':'Entrar';nc.href=pref?'#preferencias':'#entrar';nc.dataset.v=pref?'preferencias':'entrar';const h=(location.hash||'#inicio').slice(1);let v=h.startsWith('perfil-')?'perfil':(views[h]?h:'inicio');
+function render(){const nc=document.getElementById('navConta'),pref=S.ok||R;nc.querySelector('span').textContent=pref?'Preferências':'Entrar';nc.href=pref?'#preferencias':'#entrar';nc.dataset.v=pref?'preferencias':'entrar';const h=(location.hash||'#inicio').slice(1);let v=h.startsWith('perfil-')?'perfil':h.startsWith('exigir-')?'exigir':(views[h]?h:'inicio');
 app.innerHTML=v==='perfil'?views.perfil(h.slice(7)):views[v]();
+carregaTotal();
 const aba=app.querySelector('.abas-cargo [aria-selected=true]');if(aba)aba.parentNode.scrollLeft=aba.offsetLeft-aba.parentNode.offsetLeft-40;
 document.querySelectorAll('.tr-header__nav a').forEach(a=>{const on=a.dataset.v===v||(v==='perfil'&&a.dataset.v==='semana');if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
 const rerender=()=>{render();salva()};
@@ -856,8 +879,12 @@ else if(t.dataset.dz){S.dl=S.dp=null;S.dq='';mostraAjuda()}
 else if(t.dataset.ed){S.passo=+t.dataset.ed;if(S.passo===1)S.et=Math.max(0,etapasDe().findIndex(x=>x[0]===t.dataset.abre))}
 else if(t.dataset.ex!==undefined){const c=t.dataset.ex,l=lugar();S.ex={uf:l.uf||'',cid:l.cid||'',c:c||'',ok:!!t.dataset.pronto,de:t.dataset.pronto&&location.hash==='#cadastro'}}
 else if(t.dataset.exc){const x=exDe(),i=document.getElementById('zcid');if(i)x.cid=i.value;x.c=t.dataset.exc;render();(document.getElementById('zcid')||app.querySelector('[data-exc][aria-pressed=true]')).focus()}
-else if(t.dataset.exv){exDe().ok=false;mostraEx()}
-else if(t.dataset.exg){Object.assign(exDe(),{c:'gov',cid:''});mostraEx()}
+else if(t.dataset.exv){exDe().ok=false;if(location.hash!=='#exigir')history.replaceState(null,'','#exigir');mostraEx()}
+else if(t.id==='jaPedi'){t.disabled=true;const x={...S.ex};conta('ja_pedi',x).then(n=>{try{localStorage.setItem('eaieleito-pedidos',JSON.stringify([...new Set([...jaPedi(),exChave(x)])]))}catch(er){}t.nextElementSibling.textContent='Anotado. Agora chame mais gente.';t.remove();mostraTotal(n)}).catch(()=>{t.disabled=false;t.nextElementSibling.textContent='Não deu para somar agora. Tente de novo daqui a pouco.'})}
+else if(t.dataset.rede)t.href=t.dataset.rede+encodeURIComponent(document.getElementById('post').value)
+else if(t.id==='partilha')navigator.share({text:document.getElementById('post').value}).catch(er=>{if(er.name!=='AbortError')document.getElementById('postMsg').textContent='Não deu para abrir o compartilhamento. Copie o texto e cole na rede.'})
+else if(t.id==='copiaPost'){const o=document.getElementById('postMsg'),falha=()=>o.textContent='Não deu para copiar. Selecione o texto e copie.';try{navigator.clipboard.writeText(document.getElementById('post').value).then(()=>o.textContent='Texto copiado. Agora é só colar na rede.',falha)}catch(er){falha()}}
+else if(t.dataset.exg){Object.assign(exDe(),{c:'gov',cid:''});if(location.hash!=='#exigir')history.replaceState(null,'','#exigir');mostraEx()}
 else if(t.dataset.cobrar){S.irCobrar=true}
 else if(t.dataset.aba){S.abaE=t.dataset.aba;render();scrollTo(0,0)}
 else if(t.dataset.r){const[q,o]=t.dataset.r.split(':');S.resp[q]=S.resp[q]===o?undefined:o;render()}
@@ -904,9 +931,9 @@ emI.removeAttribute('aria-invalid');er.textContent='';
 if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){emI.setAttribute('aria-invalid','true');er.textContent='Confira o e-mail: parece que falta algo.';emI.focus();return}
 if(!lg){er.textContent='Para receber o resumo, marque a concordância com o uso dos dados.';return}
 S.email=em;S.nome=document.getElementById('nome').value.trim();S.ok=true;S.passo=4;rerender();scrollTo(0,0)});
-addEventListener('hashchange',()=>{if(location.hash==='#cadastro'&&S.passo===4)S.passo=1;S.filtroP='todas';S.picker=null;S.verTudo=null;LISTA.q={};LISTA.n={};render();const c=S.irCobrar&&document.getElementById('cobrar');S.irCobrar=false;if(c){const m=c.querySelector('.mensagem');if(m)m.open=true;c.scrollIntoView()}else scrollTo(0,0)});
+addEventListener('hashchange',()=>{if(location.hash==='#cadastro'&&S.passo===4)S.passo=1;S.filtroP='todas';S.picker=null;S.verTudo=null;LISTA.q={};LISTA.n={};exLe();render();const c=S.irCobrar&&document.getElementById('cobrar');S.irCobrar=false;if(c){const m=c.querySelector('.mensagem');if(m)m.open=true;c.scrollIntoView()}else scrollTo(0,0)});
 if(R){document.getElementById('rodFontes').textContent='Fontes: Câmara dos Deputados, Senado Federal, Assembleia Legislativa e Câmara Municipal de São Paulo.';document.getElementById('rodAviso').textContent=`Primeira versão, com votações de ${faixa(R.ini,R.fim)}${tudoRevisado?'':' e textos em revisão'}. O exemplo da página inicial é fictício.`}
-render();
+exLe();render();
 }
 </script>
 </body>
