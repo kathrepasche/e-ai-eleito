@@ -212,7 +212,7 @@ a.tr-btn{text-decoration:none}
 .exige__cargos .ajuda__op{flex-direction:column;justify-content:center;text-align:center}
 .exige__cargos .ee-predio{max-width:112px}
 .exige__cargos .ajuda__op[aria-pressed="true"]{border-color:var(--t-brand);background:var(--t-brand-subtle);box-shadow:inset 0 0 0 1px var(--t-brand)}
-.exige__passo{display:grid;gap:var(--sp-400)}
+.exige__passo{display:grid;gap:var(--sp-400)}#redes{scroll-margin-top:var(--sp-400)}#redes h2:focus{outline:none}.exige__topo{scroll-margin-top:var(--sp-400)}
 .exige__passo .mensagem .tr-textarea{min-height:420px}
 .exige__passo ul{display:grid;gap:var(--sp-300);margin:0;padding:0;list-style:none}
 #insta:not([hidden]){display:flex;flex-wrap:wrap;gap:var(--sp-400);align-items:flex-start;border-top:var(--stroke-thin) solid var(--t-border-subtle);padding-top:var(--sp-400)}#insta img{width:100%;max-width:280px;height:auto;border-radius:var(--r-md)}.insta__lado{flex:1 1 280px;display:grid;gap:var(--sp-300)}.exige__passo .insta__lado li{display:list-item}.insta__lado ol{margin:0;padding-left:var(--sp-500);display:grid;gap:var(--sp-200)}
@@ -660,7 +660,7 @@ views.exigir=()=>{const x=exDe();return x.ok?exPedido(x):exForm(x)};
 /* #redes: só o "Cobre nas redes", sem passar pelo pedido (pedido da Kathleen, 01/01/2027). Mesma escolha de lugar e cargo do #exigir. */
 views.redes=()=>{const x=exDe();return x.ok?exPedido(x,true):exForm(x,true)};
 const exRota=()=>location.hash==='#redes'?'#redes':'#exigir';
-const exForm=(x,so)=>`<section class="band"><div class="col"><div class="pilha"><h1 class="tr-title-1" tabindex="-1">${so?'Cobre nas redes':'Exija'} os dados <span class="ee-grifo">de onde você vota</span></h1>
+const exForm=(x,so)=>`<section class="band"><div class="col"><div class="pilha"><h1 class="tr-title-1 exige__topo" tabindex="-1">${so?'Cobre nas redes':'Exija'} os dados <span class="ee-grifo">de onde você vota</span></h1>
 <p class="suave">${so?'Escolha o lugar e o cargo. O texto, a imagem e a hashtag já vêm prontos.':'Você tem direito de saber como seus políticos votam e quando faltam. Pedir é de graça, e o órgão é obrigado por lei a responder.'}</p></div>
 <form class="pilha" id="fEx" style="gap:var(--sp-500)" novalidate>
 ${campoUF(x.uf,'Seu estado')}
@@ -684,7 +684,7 @@ return `<div class="vazio">${ilustra('breve')}<div><p class="tr-subtitle">Ainda 
 const exHash=({uf,c,cid})=>`#exigir-${uf.toLowerCase()}-${c}${exLocal(c)?'-'+chaveCid(cid).replace(/ /g,'-'):''}`;
 const exLe=()=>{const m=/^#exigir-([a-z]{2})-(ver|pref|est|gov)(?:-([a-z-]+))?$/.exec(location.hash);if(!m)return;const uf=m[1].toUpperCase(),c=m[2];if(!EST[uf]||!exCargos(uf).some(k=>k[0]===c))return;const cid=exLocal(c)?achaCidade(uf,m[3]||'')||'':'';S.ex={uf,c,cid,ok:!exLocal(c)||!!cid}};
 const REDES=[['whats','WhatsApp','https://wa.me/?text='],['x','X','https://x.com/intent/post?text='],['threads','Threads','https://www.threads.net/intent/post?text=']];
-const exRedes=(x,org,so)=>`<section class="tr-card exige__passo" id="redes"><h2 class="tr-title-3">${so?'Seu texto está pronto':'3. Cobre nas redes'}</h2><p>Peça dados abertos: informação que qualquer pessoa consulta na internet, sem precisar pedir.</p>
+const exRedes=(x,org,so)=>`<section class="tr-card exige__passo" id="redes"><h2 class="tr-title-3" tabindex="-1">${so?'Seu texto está pronto':'3. Cobre nas redes'}</h2><p>Peça dados abertos: informação que qualquer pessoa consulta na internet, sem precisar pedir.</p>
 <p class="hashtag"><span class="ee-grifo">${HASHTAG(x)}</span></p><p class="suave">Use sempre esta hashtag. Ela junta todo mundo que cobra o mesmo órgão.</p>
 <div class="tr-field" style="max-width:none"><label class="tr-label" for="post">Seu texto (mude como quiser)</label><textarea class="tr-textarea" id="post">${esc(POSTAGEM({...x,orgao:org,link:SITE+exHash(x)}))}</textarea></div>
 <div class="tr-btn-group">${navigator.share?`<button type="button" class="${B.pri}" id="partilha">${I('megafone')}Compartilhar</button>`:''}<button type="button" class="${navigator.share?B.secLg:B.pri}" id="copiaPost">${I('copiar')}Copiar o texto</button></div>
@@ -733,7 +733,9 @@ ${exRedes(x,org)}
 <li>${assunto('calendario')}<span>O prazo é de <strong>20 dias</strong>. Enviando hoje, seria por volta de ${daqui(20)}. O órgão pode pedir mais 10 dias, se explicar por quê.</span></li>
 <li>${assunto('megafone')}<span>Negaram? Você tem 10 dias para recorrer. Ninguém respondeu? Reclame na ouvidoria: atrasar de propósito é contra a lei.</span></li></ul>
 <a class="tr-link" href="${LAI}" target="_blank" rel="noopener">${I('fora','ee-ico--sm')}Lei de Acesso à Informação (artigos 10, 11, 12, 15 e 32)</a></section>`)};
-const mostraEx=()=>{render();scrollTo(0,0);const h=app.querySelector('h1');if(h)h.focus({preventScroll:true})};
+/* Em #redes, a página já abre na parte de compartilhar, e não no topo (pedido da Kathleen, 01/01/2027). Sem lugar escolhido, abre na escolha. */
+const vaiRedes=()=>{const d=location.hash==='#redes'&&(document.getElementById('redes')||app.querySelector('h1'));if(!d)return false;d.scrollIntoView();(d.querySelector('h2')||d).focus({preventScroll:true});return true};
+const mostraEx=()=>{render();if(vaiRedes())return;scrollTo(0,0);const h=app.querySelector('h1');if(h)h.focus({preventScroll:true})};
 
 /* Peças do perfil, iguais para todos os cargos */
 const moldura=(cabeca,principal,lado)=>`<section class="band"><div class="wrap pilha" style="gap:var(--sp-600)">${cabeca}<div class="perfil"><div class="perfil__principal">${principal}</div><aside class="perfil__lado">${lado}</aside></div></div></section>`;
@@ -983,9 +985,9 @@ emI.removeAttribute('aria-invalid');er.textContent='';
 if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){emI.setAttribute('aria-invalid','true');er.textContent='Confira o e-mail: parece que falta algo.';emI.focus();return}
 if(!lg){er.textContent='Para receber o resumo, marque a concordância com o uso dos dados.';return}
 S.email=em;S.nome=document.getElementById('nome').value.trim();S.ok=true;S.passo=4;rerender();scrollTo(0,0)});
-addEventListener('hashchange',()=>{if(location.hash==='#cadastro'&&S.passo===4)S.passo=1;S.filtroP='todas';S.picker=null;S.verTudo=null;LISTA.q={};LISTA.n={};exLe();render();const c=S.irCobrar&&document.getElementById('cobrar');S.irCobrar=false;if(c){const m=c.querySelector('.mensagem');if(m)m.open=true;c.scrollIntoView()}else scrollTo(0,0)});
+addEventListener('hashchange',()=>{if(location.hash==='#cadastro'&&S.passo===4)S.passo=1;S.filtroP='todas';S.picker=null;S.verTudo=null;LISTA.q={};LISTA.n={};exLe();render();const c=S.irCobrar&&document.getElementById('cobrar');S.irCobrar=false;if(c){const m=c.querySelector('.mensagem');if(m)m.open=true;c.scrollIntoView()}else if(!vaiRedes())scrollTo(0,0)});
 if(R){document.getElementById('rodFontes').textContent='Fontes: Câmara dos Deputados, Senado Federal, Assembleia Legislativa e Câmara Municipal de São Paulo.';document.getElementById('rodAviso').textContent=`Primeira versão, com votações de ${faixa(R.ini,R.fim)}${tudoRevisado?'':' e textos em revisão'}. O exemplo da página inicial é fictício.`}
-exLe();render();
+exLe();render();vaiRedes();
 }
 </script>
 </body>
