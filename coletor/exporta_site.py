@@ -4,10 +4,14 @@ Uso (junta um ou mais JSONs do coletor):
     python exporta_site.py saida/semana-2026-12-01.json
 
 O arquivo gerado vai ao ar com o site (GitHub Pages) quando entra na main. Para publicar,
-use sempre --so-revisados: nada vai ao ar sem revisão humana. Para ver: site/index.html
+use sempre --so-conferidos: só passa o texto conferido na fonte oficial (`conferido: true`)
+ou lido por uma pessoa (`revisado: true`). Para ver: site/index.html
 
 Com --textos (JSON de linguagem/saida/), junta a frase simples, a explicação e a pauta
-de cada votação. O que tem `revisado: false` sai marcado, e o site mostra "Aguardando revisão".
+de cada votação. O que tem `revisado: false` sai marcado, e o site diz que nenhuma pessoa revisou o texto.
+
+Com --juntar, acrescenta o período novo ao sp.js que já existe, sem recoletar o resto:
+    python exporta_site.py saida/semana-2026-12-18.json --textos textos.json --so-conferidos --juntar
 """
 
 import argparse
@@ -73,7 +77,7 @@ def texto_simples(item):
     t = item["textos"]
     ok = t["informacao_suficiente"]
     return {"f": t["frase_simples"], "h": t.get("como_era_antes", ""), "m": t["o_que_muda"], "a": t["a_favor_diz"] if ok else "", "c": t["contra_diz"] if ok else "",
-            "ok": ok, "rev": item["revisado"]}
+            "ok": ok, "rev": item["revisado"], "conf": item["revisado"] or item.get("conferido", False)}
 
 
 def votacao(v, ids, textos):
@@ -99,7 +103,8 @@ def main():
     ap = argparse.ArgumentParser(description="Gera os dados do piloto para o site")
     ap.add_argument("arquivos", nargs="+", help="JSONs gerados pelo coletor")
     ap.add_argument("--textos", nargs="*", default=[], help="JSONs de linguagem/saida/ com os textos simples")
-    ap.add_argument("--so-revisados", action="store_true", help="para publicar: deixa de fora a votação sem texto revisado por uma pessoa")
+    ap.add_argument("--so-conferidos", action="store_true", help="para publicar: deixa de fora a votação sem texto conferido na fonte oficial")
+    ap.add_argument("--juntar", action="store_true", help="acrescenta ao site/dados/sp.js que já existe")
     args = ap.parse_args()
     textos = {i["id"]: i for a in args.textos for i in json.loads(Path(a).read_text(encoding="utf-8"))["itens"]}
     votacoes, presencas, periodos = {}, {}, []
@@ -109,18 +114,31 @@ def main():
         votacoes.update({v["id"]: v for v in d["votacoes"]})
         presencas.update({e["id"]: e for e in d.get("presencas", [])})
 
-    politicos = sorted([*federais(), *locais(votacoes.values())], key=lambda p: p["n"])
+    destino = RAIZ / "site" / "dados" / "sp.js"
+    antes = {"politicos": [], "votacoes": [], "eventos": []}
+    if args.juntar:
+        t = destino.read_text(encoding="utf-8")
+        antes = json.loads(t[t.index("{"):t.rindex("}") + 1])
+        periodos.append({"inicio": antes["ini"], "fim": antes["fim"]})
+    fixos = {p["id"] for p in EXECUTIVO}
+    atuais = {p["id"]: p for p in [*antes["politicos"], *federais(), *locais(votacoes.values())] if p["id"] not in fixos}
+    politicos = sorted(atuais.values(), key=lambda p: p["n"])
     ids = {p["id"] for p in politicos}
     nominais = [v for v in votacoes.values() if v["nominal"]]
     with ThreadPoolExecutor(4) as ex:
         vot = list(ex.map(lambda v: votacao(v, ids, textos), nominais))
-    if args.so_revisados:
-        vot = [v for v in vot if v["s"] and v["s"]["rev"]]
+    if args.so_conferidos:
+        vot = [v for v in vot if v["s"] and v["s"]["conf"]]
+    for v in vot:
+        if v["s"]:
+            del v["s"]["conf"]
+    vot = list({v["id"]: v for v in [*antes["votacoes"], *vot]}.values())
     eventos = [{
         "id": e["id"], "casa": CARGO[e["casa"]], "tipo": e["tipo"], "d": e["data"], "com": e["comissao"],
         "t": e["titulo"], "tema": e["tema"], "url": e["fonte_pagina"],
         "s": {r["politico_id"]: r["situacao"] for r in e["registros"] if r["politico_id"] in ids},
     } for e in presencas.values()]
+    eventos = list({e["id"]: e for e in [*antes["eventos"], *eventos]}.values())
     dados = {
         # fim = última votação, e não a última coleta: no recesso, o Tô de olho mostraria uma semana vazia.
         "ini": min(p["inicio"] for p in periodos), "fim": max((v["d"] for v in vot), default=max(p["fim"] for p in periodos)), "gerado": date.today().isoformat(),
@@ -128,7 +146,6 @@ def main():
         "votacoes": sorted(vot, key=lambda v: (v["d"], v["id"]), reverse=True),
         "eventos": sorted(eventos, key=lambda e: (e["d"], e["id"]), reverse=True),
     }
-    destino = RAIZ / "site" / "dados" / "sp.js"
     destino.parent.mkdir(exist_ok=True)
     corpo = json.dumps(dados, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     destino.write_text(f"window.DADOS_SP={corpo};\n", encoding="utf-8")

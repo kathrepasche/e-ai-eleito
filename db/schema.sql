@@ -52,7 +52,7 @@ create table if not exists votacoes (
   casa text not null check (casa in ('camara', 'senado', 'cmsp', 'alesp')),
   data date not null,
   descricao_oficial text,
-  frase_simples text,             -- escrita com IA e revisada por uma pessoa
+  frase_simples text,             -- escrita com IA e conferida na fonte oficial
   como_era_antes text,
   o_que_muda text,
   a_favor_diz text,
