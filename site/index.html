@@ -307,8 +307,8 @@ if(SC){R.politicos.push(...DADOS_SC.politicos);R.votacoes.push(...DADOS_SC.votac
 if(R)R.politicos.sort((a,b)=>a.n.localeCompare(b.n,'pt-BR'));
 /* Se os dados reais não carregarem, avisa: o site público nunca pode mostrar os políticos fictícios. */
 if(!R&&!/[?&]exemplo\b/.test(location.search)){document.getElementById('app').innerHTML='<section class="band"><div class="col"><h1 class="tr-title-1">Não deu para carregar os dados</h1><p>Confira sua internet e abra a página de novo.</p></div></section>';document.getElementById('rodAviso').remove();throw new Error('dados/sp.js não carregou')}
-/* O Zoinho só entra no site público depois que a Kathleen revisar as respostas de duvidas.js. Mude para true quando ela aprovar. */
-const ZOINHO=!R||false;
+/* Te-vi, o mascote que tira dúvidas na página Deveres de cargos. false esconde. */
+const TEVI=true;
 /* Ícones e ilustrações (visual.js) */
 const {I,assunto,icoPauta,ilustra,mascote}=EE;
 document.querySelectorAll('[data-ico]').forEach(a=>a.insertAdjacentHTML('afterbegin',I(a.dataset.ico)));
@@ -655,7 +655,7 @@ ${S.ocultos.length?`<p class="tr-body-sm apoio">Cargo oculto: ${S.ocultos.map(c=
 cargos(){/* O mascote responde primeiro; abaixo, a lista completa. [id, nome, prazo e quantidade, papel, o que faz [ícone, texto], o que não é com o cargo] */
 const N=DEVERES;
 return `<section class="band"><div class="wrap pilha" style="gap:var(--sp-1000)"><div class="pilha"><h1 class="tr-title-1">De quem é a responsabilidade?</h1><p class="suave">Para cobrar a pessoa certa.</p></div>
-${ZOINHO?`<section class="ajuda" id="ajuda" aria-label="Tire sua dúvida">${ajuda()}</section>`:''}
+${TEVI?`<section class="ajuda" id="ajuda" aria-label="Tire sua dúvida">${ajuda()}</section>`:''}
 ${N.map(([ic,t,cs])=>`<section class="nivel"><h2 class="tr-title-2">${I(ic)}${t}</h2><div class="nivel__cards">${cs.map(([id,n,m,papel,faz,nao])=>`<article class="tr-card cargo"><div class="cargo__desenho">${ilustra(id)}</div><div class="cargo__corpo"><div><h3 class="tr-title-3">${n}</h3><p class="tr-body-sm apoio">${papel} · ${m}</p></div>
 <ul>${faz.map(([k,x])=>`<li>${assunto(k)}<span>${x}</span></li>`).join('')}</ul><div class="cargo__nao">${I('nao')}<p><strong>Não é com esse cargo:</strong> ${nao.charAt(0).toLowerCase()+nao.slice(1)}</p></div></div></article>`).join('')}</div></section>`).join('')}</div></section>`},
 
@@ -685,7 +685,7 @@ ${vs.length>max?`<button type="button" class="tr-btn" style="align-self:flex-sta
 cobrar(p.n.split(' ')[0],contatos([['email','E-mail do gabinete',k.email.replace('@','<wbr>@')],['fone','Telefone do gabinete',k.fone],['arroba','Redes sociais',k.rede],['voz','Ligação gratuita',k.geral]]),msgPadrao(p),k.email))}};
 
 /* Exigir os dados: onde ainda não temos dados, a pessoa manda um pedido pela Lei de Acesso à Informação (exigir.js). Nada do que ela escolhe ou escreve sai do aparelho. */
-/* Campos de estado e cidade, iguais no cadastro, no pedido e no Zoinho. */
+/* Campos de estado e cidade, iguais no cadastro, no pedido e no Te-vi. */
 const campoUF=(u,t)=>`<div class="tr-field"><label class="tr-label" for="zuf">${t}</label><select class="tr-select" id="zuf"><option value="">Escolha</option>${Object.keys(EST).sort((a,b)=>nomeUF(a).localeCompare(nomeUF(b))).map(k=>`<option value="${k}" ${u===k?'selected':''}>${nomeUF(k)}</option>`).join('')}</select></div>`;
 const campoCidade=(v,t)=>`<div class="tr-field"><label class="tr-label" for="zcid">${t}</label><span class="tr-hint" id="zdica">Digite as primeiras letras ou escolha na lista</span><div class="combo"><input class="tr-input" id="zcid" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="zlista" autocomplete="off" aria-describedby="zdica zerro" value="${esc(v)}"></div><ul class="tr-list tr-list--interactive combo__lista" id="zlista" role="listbox" aria-label="Cidades" hidden></ul><span class="tr-visually-hidden" id="zconta" role="status"></span></div>`;
 const exDe=()=>S.ex||(S.ex={uf:'',cid:'',c:'',ok:false});
@@ -819,7 +819,7 @@ ${v.l.length?`<p class="suave">Outras ${v.l.length} decisões foram assinadas po
 ${hist.length>max?`<button type="button" class="tr-btn" style="align-self:flex-start" data-tudo="${p.id}">Ver as outras ${hist.length-max}</button>`:''}
 <p class="tr-body-sm apoio">Decretos ainda não aparecem aqui.</p></section>`,
 cobrar(p.n,contatos([['pagina','Página oficial',`<a class="tr-link" href="${esc(p.pag)}">Ver contatos</a>`]]),msgPadrao(p)))};
-/* Zoinho, o mascote: conversa guiada. S.dl = lugar, S.dp = problema, S.dq = busca. Nada sai do aparelho. */
+/* Te-vi, o mascote: conversa guiada. S.dl = lugar, S.dp = problema, S.dq = busca. Nada sai do aparelho. */
 const limpo=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const ITENS=DUVIDAS.flatMap(l=>l.itens.map(i=>({...i,lugar:l})));
 const GOV={pref:['A prefeitura','prefeito',['ver','os vereadores']],gov:['O governo do estado','governador',['est','os deputados estaduais']],pres:['O governo federal','presidente',['dep','os deputados federais, os senadores']]};
@@ -845,7 +845,7 @@ return ITENS.map(i=>{const alvo=limpo(`${i.t} ${i.k||''} ${i.lugar.t}`);return [
 const ajudaFala=(pose,titulo,corpo)=>`${mascote(pose)}<div class="ajuda__fala"><h2 class="tr-title-3" tabindex="-1">${titulo}</h2>${corpo}</div>`;
 const ajudaMeio=()=>{const q=(S.dq||'').trim();if(q.length>2){const a=acha(q);return a.length?`<p class="suave" role="status">É algum destes?</p><div class="ajuda__lista">${a.map(opcao).join('')}</div>`:`<p role="status">Essa eu ainda não sei. Tente outra palavra ou escolha onde está o problema:</p>${lugares()}`}return lugares()};
 const lugares=()=>`<div class="ajuda__lugares">${DUVIDAS.map(l=>`<button type="button" class="ajuda__op" data-dl="${l.id}">${I(l.ic,'ee-ico--lg')}<span>${l.t}</span></button>`).join('')}</div>`;
-const ajudaOnde=()=>{const u=S.zu??((local()||{}).uf||'');return ajudaFala('ola','Oi, eu sou o Zoinho. Em que cidade você está?',`<p>Quem resolve cada problema pode mudar de um lugar para outro.</p>
+const ajudaOnde=()=>{const u=S.zu??((local()||{}).uf||'');return ajudaFala('ola','Oi, eu sou o Te-vi. Em que cidade você está?',`<p>Quem resolve cada problema pode mudar de um lugar para outro.</p>
 <form class="ajuda__onde" id="fOnde" novalidate>${campoUF(u,'Estado')}
 ${u&&u!=='DF'?`${campoCidade(S.zu===undefined?(local()||{}).cid||'':'','Cidade')}`:''}
 <p id="zerro" role="alert"></p><div class="tr-btn-group"><button type="submit" class="tr-btn tr-btn--primary">Continuar</button><button type="button" class="tr-btn tr-btn--subtle" data-zpula="1">Continuar sem escolher</button></div></form>`)};

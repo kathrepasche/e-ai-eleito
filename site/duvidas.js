@@ -1,4 +1,4 @@
-/* "De quem é esse problema?": perguntas e respostas do Zoinho, o mascote, na página Cargos.
+/* "De quem é esse problema?": perguntas e respostas do Te-vi, o mascote, na página Cargos.
    Sem IA e sem envio de dados: a pessoa escolhe ou digita, e a resposta sai desta lista.
    Cada resposta tem base numa lei ou página oficial. Conferidas em 01/01/2027: leis lidas em legis.senado.leg.br; telefones, metrôs e programas vistos em páginas oficiais pelos resultados de busca (gov.br, prefeitura de SP, DER, governos estaduais). A Kathleen dispensou a revisão prévia em 01/01/2027 e corrige pelo uso.
    quem: 'pref' | 'gov' | 'pres'. Quando depende, use `casos`: [como reconhecer, quem]. Vários responsáveis ao mesmo tempo: `todos: true`.
