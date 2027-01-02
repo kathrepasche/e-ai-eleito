@@ -291,7 +291,7 @@ body{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
 <script src="duvidas.js"></script>
 <script src="cidades.js"></script>
 <script src="exigir.js"></script>
-<!-- Dados reais de São Paulo (coletor/exporta_site.py --so-revisados). Com ?exemplo, abre o protótipo completo com dados fictícios. -->
+<!-- Dados reais de São Paulo (coletor/exporta_site.py --so-conferidos). Com ?exemplo, abre o protótipo completo com dados fictícios. -->
 <script>if(!/[?&]exemplo\b/.test(location.search))document.write('<script src="dados/sp.js"><\/script><script src="dados/brasil.js"><\/script><script src="dados/atos.js"><\/script>')</script>
 <script>
 {
@@ -412,19 +412,20 @@ return f?`${ola} Vi que você não votou em ${dt(f.d)}, na votação ${f.s?`em q
 const FD={nao_votou:'estava na sessão, mas não votou',nao_compareceu:'não registrou presença na sessão',ausencia_justificada:'ausência justificada ou licença'};
 const extra=(p,v)=>({falta:FD[v.fd[p.id]]||'a Casa ainda não informou o motivo',obstrucao:'não votou de propósito, para tentar travar a votação',presidente:'quem preside não vota',art17:'quem preside não vota'})[voto(p.id,v.id)];
 const oficialReal=v=>`${esc(curto(v.f,220))}${v.em&&!v.f.includes(v.em)?`<span class="ee-politico__data">Sobre o projeto: ${esc(curto(v.em,220))}</span>`:''}`;
-const seloRev=v=>v.s&&!v.s.rev?'<span class="tr-badge">Aguardando revisão</span>':'';
+/* Quem escreveu cada texto. `rev` = lido por uma pessoa. Desde 02/01/2027 os textos novos saem conferidos pela IA na fonte oficial, sem revisão de uma pessoa (decisão da Kathleen), e o site diz isso. */
+const autoria=s=>`<div><dt>${I('info')}Quem escreveu</dt><dd>${s.rev?'Inteligência artificial, com revisão de uma pessoa.':'Inteligência artificial, a partir da fonte oficial. Nenhuma pessoa revisou este texto. Na dúvida, vale o texto oficial.'}</dd></div>`;
 /* O título do bloco já diz quem fala; tira o "Quem defende diz que" do começo. */
 const fala=t=>{t=t.replace(/^Quem (defende|critica)( o veto)? diz que /,'');return t.charAt(0).toUpperCase()+t.slice(1)};
 const explica=(x,pe='')=>`<dl class="explica">${[['antes',`Como era até esta ${x.ato?'decisão':'votação'}`,x.h],['muda','O que muda',x.m]].filter(l=>l[2]).map(([k,t,d])=>`<div><dt>${I(k)}${t}</dt><dd>${d}</dd></div>`).join('')}${x.a?`<div class="lado"><dt>${VI('sim')}${x.ato?'Quem defende o veto diz':'Quem é a favor diz'}</dt><dd>${x.a}</dd></div><div class="lado"><dt>${VI('nao')}${x.ato?'Quem critica o veto diz':'Quem é contra diz'}</dt><dd>${x.c}</dd></div>`:''}${pe}</dl>`;
-const entender=v=>`<details class="entender"><summary>${I('livro')}Entender a votação</summary>${explica({h:v.s.h&&esc(v.s.h),m:esc(v.s.m),a:v.s.a&&esc(fala(v.s.a)),c:v.s.a&&esc(fala(v.s.c))},`${v.s.ok?'':`<div><dt>${I('falta')}O que ainda falta</dt><dd>O registro oficial não traz detalhes suficientes para explicar tudo com segurança.</dd></div>`}<div><dt>${I('texto')}Texto oficial</dt><dd>${oficialReal(v)}</dd></div>`)}</details>`;
-const linhaReal=(p,v)=>{const o=voto(p.id,v.id);return feito({ico:icoPauta(v.pa),d:dt(v.d),voto:rotulo(o,V[o].t),obs:extra(p,v),txt:v.s?esc(v.s.f):oficialReal(v),mais:v.s?entender(v):'',pe:[v.pa||'',v.t!==v.f?esc(v.t||''):'',`Resultado: ${v.r.toLowerCase()}`,linkFonte(esc(v.url)),seloRev(v)]})};
+const entender=v=>`<details class="entender"><summary>${I('livro')}Entender a votação</summary>${explica({h:v.s.h&&esc(v.s.h),m:esc(v.s.m),a:v.s.a&&esc(fala(v.s.a)),c:v.s.a&&esc(fala(v.s.c))},`${v.s.ok?'':`<div><dt>${I('falta')}O que ainda falta</dt><dd>O registro oficial não traz detalhes suficientes para explicar tudo com segurança.</dd></div>`}<div><dt>${I('texto')}Texto oficial</dt><dd>${oficialReal(v)}</dd></div>${autoria(v.s)}`)}</details>`;
+const linhaReal=(p,v)=>{const o=voto(p.id,v.id);return feito({ico:icoPauta(v.pa),d:dt(v.d),voto:rotulo(o,V[o].t),obs:extra(p,v),txt:v.s?esc(v.s.f):oficialReal(v),mais:v.s?entender(v):'',pe:[v.pa||'',v.t!==v.f?esc(v.t||''):'',`Resultado: ${v.r.toLowerCase()}`,linkFonte(esc(v.url))]})};
 /* Decisões de quem governa. `vice` = assinadas pelo vice no exercício do cargo: contam à parte. */
 const PA={sancao:['Sancionou','caneta'],sancao_veto:['Sancionou com vetos','caneta'],veto:['Vetou','veto'],mp:['Editou','mp']},SEM_TEMA='Homenagens e outros';
 const atosDe=p=>AT.atos.filter(a=>a.c===p.c),LUGAR_DE={pref:'da Prefeitura',gov:'do governo do estado',pres:'da Presidência'};
 const contaAtos=(p,vice=false)=>{const l=atosDe(p).filter(a=>!!a.vice===vice),t=(...k)=>l.filter(a=>k.includes(a.t));return {l,veto:t('veto'),trecho:t('sancao_veto'),san:t('sancao','sancao_veto'),mp:t('mp')}};
 const linhaAto=a=>feito({ico:icoPauta(a.pa),d:dt(a.d),voto:`<span class="ee-voto">${I(PA[a.t][1])}${PA[a.t][0]}</span>`,obs:a.vice?`assinado por ${esc(a.q)}, vice, no exercício ${LUGAR_DE[a.c]}`:'',txt:esc(a.s.f),
-mais:`<details class="entender"><summary>${I('livro')}Entender a decisão</summary>${explica({ato:1,h:esc(a.s.h),m:esc(a.s.m),a:a.s.a&&esc(fala(a.s.a)),c:a.s.a&&esc(fala(a.s.c))},`${a.s.ok?'':`<div><dt>${I('falta')}O que ainda falta</dt><dd>O registro oficial não traz detalhes suficientes para explicar tudo com segurança.</dd></div>`}<div><dt>${I('texto')}Texto oficial</dt><dd>${esc(a.em)}</dd></div>`)}</details>`,
-pe:[a.pa||SEM_TEMA,esc(a.t==='veto'&&a.pr?a.pr.replace('Projeto de Lei','PL'):a.ti),linkFonte(esc(a.url)),seloRev(a)]});
+mais:`<details class="entender"><summary>${I('livro')}Entender a decisão</summary>${explica({ato:1,h:esc(a.s.h),m:esc(a.s.m),a:a.s.a&&esc(fala(a.s.a)),c:a.s.a&&esc(fala(a.s.c))},`${a.s.ok?'':`<div><dt>${I('falta')}O que ainda falta</dt><dd>Ainda não conseguimos abrir o documento oficial que explica o motivo.</dd></div>`}<div><dt>${I('texto')}Texto oficial</dt><dd>${esc(a.em)}</dd></div>${autoria(a.s)}`)}</details>`,
+pe:[a.pa||SEM_TEMA,esc(a.t==='veto'&&a.pr?a.pr.replace('Projeto de Lei','PL'):a.ti),linkFonte(esc(a.url))]});
 /* Primeiro as pautas da pessoa; homenagens por último. */
 const ordemAto=(a,b)=>minhas().includes(b.pa)-minhas().includes(a.pa)||!a.pa-!b.pa||b.d.localeCompare(a.d);
 const subVeto=n=>`projeto${n.veto.length===1?' inteiro':'s inteiros'}${n.trecho.length?` e trechos de ${n.trecho.length} lei${n.trecho.length===1?'':'s'}`:''}`;
@@ -441,9 +442,10 @@ const TE={audiencia_publica:'audiência pública',comissao:'reunião de comissã
 const evDe=(p,t)=>R?R.eventos.filter(e=>e.casa===p.c&&e.s[p.id]&&(!t||e.tipo===t)):[];
 const linhaEv=(p,e)=>{const s=e.s[p.id],foi=s==='presente';return feito({ico:'grupo',d:dt(e.d),voto:rotulo(foi?'sim':'falta',`${foi?'Esteve na':'Faltou à'} ${TE[e.tipo]}`),obs:s==='ausencia_justificada'?'ausência justificada ou licença':'',txt:e.tema?esc(curto(e.tema,160)):'',pe:[e.com?esc(nomeCom(e.com)):'',linkFonte(esc(e.url))]})};
 const nomeCom=t=>t.toLowerCase().replace(/(^|[\s.(-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()).replace(/ (Da|De|Do|Das|Dos|E|Com|À|A)(?= )/g,m=>m.toLowerCase());
-const semRevisao=R?VOT.filter(v=>!(v.s&&v.s.rev)).length:0,tudoRevisado=!!R&&!semRevisao;
-const avisoPiloto=R?`<div class="tr-msg"><span class="tr-msg__icon" aria-hidden="true">i</span><div><p class="tr-msg__title">Dados oficiais de ${faixa(R.ini,R.fim)}${tudoRevisado?'':semRevisao<VOT.length?', em revisão':', ainda sem revisão'}</p><details class="entender"><summary>De onde vêm</summary><p>Votos e presenças de ${faixa(R.ini,R.fim)}, direto das fontes oficiais. ${tudoRevisado?'As explicações em linguagem simples foram escritas por IA e revisadas por uma pessoa. O texto oficial está em “Entender a votação”.':semRevisao<VOT.length?'As explicações em linguagem simples foram escritas por IA. As que uma pessoa ainda não revisou têm o selo “Aguardando revisão”. O texto oficial está em “Entender a votação”.':VOT.some(v=>v.s)?'As explicações em linguagem simples foram escritas por IA e ainda esperam a revisão de uma pessoa. O texto oficial está em “Entender a votação”.':'Os textos são os originais: a versão em linguagem simples e a separação por pauta vêm depois.'}</p></details></div></div>`:'';
-const avisoAtos=EXEC.length?`<div class="tr-msg"><span class="tr-msg__icon" aria-hidden="true">i</span><div><p class="tr-msg__title">Decisões oficiais de ${faixa(AT.ini,AT.fim)}${AT.atos.every(a=>a.s.rev)?'':', em revisão'}</p><details class="entender"><summary>De onde vêm</summary><p>Leis sancionadas, vetos e medidas provisórias, direto do Senado, da Assembleia Legislativa e da Câmara Municipal de São Paulo. As explicações foram escritas por IA${AT.atos.every(a=>a.s.rev)?' e revisadas por uma pessoa':'. As que uma pessoa ainda não revisou têm o selo “Aguardando revisão”'}. O texto oficial está em “Entender a decisão”. Decretos ainda não entram.</p></details></div></div>`:'',avisoDe=c=>EXEC.includes(c)?avisoAtos:avisoPiloto;
+/* Frase única sobre a autoria, usada nos avisos, nas perguntas frequentes e no rodapé. */
+const IA_TXT='As explicações em linguagem simples são escritas por inteligência artificial, a partir da fonte oficial. As mais novas vão ao ar sem a revisão de uma pessoa e podem ter erros. Cada explicação diz quem escreveu e mostra o texto oficial.';
+const avisoPiloto=R?`<div class="tr-msg"><span class="tr-msg__icon" aria-hidden="true">i</span><div><p class="tr-msg__title">Dados oficiais de ${faixa(R.ini,R.fim)}, explicados por IA</p><details class="entender"><summary>De onde vêm</summary><p>Votos e presenças de ${faixa(R.ini,R.fim)}, direto das fontes oficiais. ${IA_TXT}</p></details></div></div>`:'';
+const avisoAtos=EXEC.length?`<div class="tr-msg"><span class="tr-msg__icon" aria-hidden="true">i</span><div><p class="tr-msg__title">Decisões oficiais de ${faixa(AT.ini,AT.fim)}, explicadas por IA</p><details class="entender"><summary>De onde vêm</summary><p>Leis sancionadas, vetos e medidas provisórias, direto do Senado, da Assembleia Legislativa e da Câmara Municipal de São Paulo. ${IA_TXT} Decretos ainda não entram.</p></details></div></div>`:'',avisoDe=c=>EXEC.includes(c)?avisoAtos:avisoPiloto;
 const app=document.getElementById('app');
 document.getElementById('logoP').innerHTML=ICON(36,true);
 const fonte=casa=>casa==='dep'?'https://dadosabertos.camara.leg.br/':'https://www12.senado.leg.br/dados-abertos';
@@ -547,7 +549,7 @@ ${[['igual','Independente e apartidário','Sem dinheiro de partido ou candidato.
 <details><summary>Vocês sabem em quem eu votei?</summary><p>Não. Você escolhe quem quer acompanhar, eleito ou não, e isso não revela seu voto.</p></details>
 ${R?`<details><summary>Preciso criar conta?</summary><p>Não. Suas escolhas ficam guardadas só neste aparelho. Se você limpar os dados do navegador, elas somem.</p></details>
 <details><summary>De quando são os dados?</summary><p>Mostramos votações de ${faixa(R.ini,R.fim)}${EXEC.length?` e decisões de quem governa de ${faixa(AT.ini,AT.fim)}`:''}, tiradas das fontes oficiais.</p></details>
-<details><summary>Quem escreve as explicações?</summary><p>Uma IA escreve e uma pessoa revisa. O texto oficial está sempre em “Entender a votação”.</p></details>`:'<details><summary>O que é “silêncio”?</summary><p>Quando o político não discursou nem apresentou projeto sobre uma pauta sua no período, avisamos. Não falar também é informação.</p></details>'}
+<details><summary>Quem escreve as explicações?</summary><p>${IA_TXT}</p></details>`:'<details><summary>O que é “silêncio”?</summary><p>Quando o político não discursou nem apresentou projeto sobre uma pauta sua no período, avisamos. Não falar também é informação.</p></details>'}
 </div><a class="${B.pri}" href="#cadastro" style="align-self:flex-start">Começar agora</a></div></div></section>`},
 
 cadastro(){
@@ -636,7 +638,7 @@ return `<section class="band" style="padding-top:var(--sp-600)"><div class="wrap
 <div class="minhas" aria-label="Suas pautas">${S.todas?`<span>${I('pautas')}Todas as pautas</span>`:S.pautas.map(x=>`<span>${comIco(x)}</span>`).join('')}<a class="tr-btn tr-btn--subtle tr-btn--sm" href="#preferencias">${I('ajustes')}<span>Mudar<span class="so-desk"> Preferências</span></span></a></div></div>
 <div class="tr-tabs abas-cargo" role="tablist" aria-label="Cargos">${vis.map(([c,t])=>`<button type="button" class="tr-tab" role="tab" id="aba-${c}" data-ir="${c}" aria-controls="sec-${c}" aria-selected="${c===atual[0]}" tabindex="${c===atual[0]?0:-1}">${t}<small>${resumoAba(c)}</small></button>`).join('')}</div>
 ${sec(atual)}
-<div class="pilha">${R?'<p class="suave">As novidades entram aqui depois de revisadas por uma pessoa.</p>':''}${avisoDe(atual[0])}</div>
+<div class="pilha">${R?'<p class="suave">As votações e decisões mais novas entram aqui depois de conferidas na fonte oficial.</p>':''}${avisoDe(atual[0])}</div>
 ${S.ocultos.length?`<p class="tr-body-sm apoio">Cargo oculto: ${S.ocultos.map(c=>secoes.find(x=>x[0]===c)[1]).join(', ')} · <button type="button" class="tr-btn tr-btn--subtle tr-btn--sm" data-mostrar="1">Mostrar de novo</button></p>`:''}
 </div></section>`},
 
@@ -1024,7 +1026,7 @@ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){emI.setAttribute('aria-invalid','true
 if(!lg){er.textContent='Para receber o resumo, marque a concordância com o uso dos dados.';return}
 S.email=em;S.nome=document.getElementById('nome').value.trim();S.ok=true;S.passo=4;rerender();scrollTo(0,0)});
 addEventListener('hashchange',()=>{if(location.hash==='#cadastro'&&S.passo===4)S.passo=1;S.filtroP='todas';S.picker=null;S.verTudo=null;LISTA.q={};LISTA.n={};exLe();render();const c=S.irCobrar&&document.getElementById('cobrar');S.irCobrar=false;if(c){const m=c.querySelector('.mensagem');if(m)m.open=true;c.scrollIntoView()}else if(!vaiRedes())scrollTo(0,0)});
-if(R){document.getElementById('rodFontes').textContent='Fontes: Câmara dos Deputados, Senado Federal, Assembleia Legislativa e Câmara Municipal de São Paulo.';document.getElementById('rodAviso').textContent=`Primeira versão, com votações de ${faixa(R.ini,R.fim)}${tudoRevisado?'':' e textos em revisão'}. O exemplo da página inicial é fictício.`}
+if(R){document.getElementById('rodFontes').textContent='Fontes: Câmara dos Deputados, Senado Federal, Assembleia Legislativa e Câmara Municipal de São Paulo.';document.getElementById('rodAviso').textContent=`Primeira versão, com votações de ${faixa(R.ini,R.fim)}${EXEC.length?` e decisões de ${faixa(AT.ini,AT.fim)}`:''}. Explicações escritas por IA. O exemplo da página inicial é fictício.`}
 exLe();render();vaiRedes();
 }
 </script>

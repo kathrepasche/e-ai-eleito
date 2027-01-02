@@ -18,7 +18,7 @@ A explicação da proposta conta, em linguagem simples, o que uma votação muda
 
 **Sem adjetivos e sem conclusão.** A explicação nunca diz qual lado está certo.
 
-**Todo texto passa por revisão humana antes de publicar.**
+**Todo texto é conferido na fonte oficial antes de publicar e diz quem o escreveu: IA, com ou sem revisão de uma pessoa.**
 
 ## Acessibilidade
 
