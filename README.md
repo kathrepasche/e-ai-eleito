@@ -35,7 +35,7 @@ O resultado vai para `coletor/saida/semana-AAAA-MM-DD.json`.
 
 ## Como gerar os textos em linguagem simples
 
-Para atualizar os dados do site, rode `python coletor/exporta_site.py coletor/saida/semana-AAAA-MM-DD.json --textos linguagem/saida/textos-AAAA-MM-DD.json --so-revisados`. O que entra em `site/dados/sp.js` vai ao ar quando chega à `main`.
+Para atualizar os dados do site, rode `python coletor/exporta_site.py coletor/saida/semana-AAAA-MM-DD.json --textos linguagem/saida/textos-AAAA-MM-DD.json --so-conferidos`. O que entra em `site/dados/sp.js` vai ao ar quando chega à `main`.
 
 Depois de rodar o coletor:
 

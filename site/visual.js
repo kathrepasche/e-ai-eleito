@@ -131,16 +131,23 @@ const gente=(x,y,c,e=1)=>`<g transform="translate(${x} ${y}) scale(${e})">${o(0,
 const mini=(k,x,y,s,c)=>`<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 -960 960 960"><path d="${ICO[k]}" class="il-${c}"/></svg>`;
 const balao=(x,y,w,h,c='m')=>p(`M${x+9} ${y}h${w-18}a9 9 0 0 1 9 9v${h-18}a9 9 0 0 1-9 9h-${w-32}l-11 11v-11h-3a9 9 0 0 1-9-9v-${h-18}a9 9 0 0 1 9-9z`,c);
 const aberto=(x,y)=>p(`M${x-17} ${y}q17-22 34 0q-17 22-34 0z`,'p')+p(`M${x-17} ${y}q17-22 34 0q-17 22-34 0z`,'l')+o(x,y,7,'k')+o(x+2.5,y-2.5,2,'p');
-/* Zoinho, o mascote: o balão amarelo da marca com olhos. Não é uma urna de propósito: o TSE tem o mascote oficial dele (Pilili, uma urna, 2026).
-   Poses: ola, pensa, aponta, perdido. */
-const olhos=(dx,dy)=>[78,118].map(x=>`<ellipse cx="${x}" cy="62" rx="16" ry="18" class="il-w"/>`+o(x+dx,62+dy,8.5,'bk')+o(x+dx+3,59+dy,2.6,'w')).join('');
-const corpo=p('M40 20h116a18 18 0 0 1 18 18v58a18 18 0 0 1-18 18H92l-26 24v-24H40a18 18 0 0 1-18-18V38a18 18 0 0 1 18-18z','m');
+/* Te-vi, o mascote: um bem-te-vi com lupa (escolha da Kathleen, 01/01/2027). Não é uma urna de propósito: o TSE tem o mascote oficial dele (Pilili, uma urna, 2026).
+   Poses: ola, pensa, aponta, perdido. Cores em .ee-mascote/.te, no bundle.css: iguais nos dois temas. */
+const tv=(d,c)=>`<path d="${d}" class="te-${c}"/>`,tl=(d,c)=>`<path d="${d}" class="te-l te-l-${c}"/>`,tc=(x,y,ra,c)=>`<circle cx="${x}" cy="${y}" r="${ra}" class="te-${c}"/>`;
+const teLupa=(x,y,ra,ang,olho='')=>`<g transform="translate(${x} ${y})"><path d="M0 ${ra+2}v25" transform="rotate(${ang})" class="te-l te-cabo"/>${tc(0,0,ra,'vidro')}${olho}<circle r="${ra}" class="te-l te-aro"/>${tl(`M${(-ra*.62).toFixed(1)} ${(-ra*.28).toFixed(1)}a${(ra*.68).toFixed(1)} ${(ra*.68).toFixed(1)} 0 0 1 ${(ra*.34).toFixed(1)} ${(-ra*.34).toFixed(1)}`,'brilho')}</g>`;
+const teOlho=(x,dx,dy,cai)=>tc(x,76,19,'branco')+tc(x+dx,76+dy,11.5,'preto')+tc(x+dx+4.5,71.5+dy,4,'branco')+(cai?tv(x<100?'M57 72a19 19 0 0 1 38 0q-18-10-38 0z':'M105 72a19 19 0 0 1 38 0q-20-10-38 0z','pena'):'');
+const teCabeca=(k='ola')=>{const [dx,dy]={ola:[0,0],pensa:[4,0],aponta:[5,-1],perdido:[0,5]}[k],cai=k==='perdido';
+return tv('M92 31q-3-14 6-19 0 7 4 9 4-8 11-8-4 9 1 18z','amarelo')+tv('M100 28c36 0 54 20 54 48 0 30-22 46-54 46S46 106 46 76c0-28 18-48 54-48z','garganta')+tv('M54.6 47C63.3 35.2 78.4 28 100 28s36.7 7.2 45.4 19Q100 41 54.6 47z','preto')
++tv('M46 75c0-10 16-17 54-17s54 7 54 17c0 15-12 25-28 25-12 0-18-6-26-6s-14 6-26 6c-16 0-28-10-28-25z','preto')+teOlho(76,dx,dy,cai)+(k==='pensa'?'':teOlho(124,dx,dy,cai))
++(cai?'':tv('M91 100l9 15 9-15z','lingua'))+tv(cai?'M87 97q13-11 26 0-5 10-13 13-8-3-13-13z':'M85 96q15-13 30 0l-15 11z','bico')+`<ellipse cx="60" cy="107" rx="7" ry="4.5" class="te-lingua"/><ellipse cx="140" cy="107" rx="7" ry="4.5" class="te-lingua"/>`};
+const teCorpo=tv('M120 160l36 24-9 7-37-19z','pena2')+tl('M84 178v9M76 188h16M116 178v9M108 188h16','pe');
+const tePeito=tv('M100 84c40 0 52 34 48 62-3 24-22 36-48 36s-45-12-48-36c-4-28 8-62 48-62z','amarelo');
 const POSE={
-ola:`<path d="M174 74q18-4 16-30" class="il-b"/><path d="M182 42l8 2 3-9" class="il-b"/><path d="M22 78q-14 8-10 24" class="il-b"/>`+corpo+olhos(2,1)+`<path d="M84 90q14 12 28 0" class="il-lm"/>`,
-pensa:`<path d="M174 82q20 14 2 30-14 6-36-10" class="il-b"/><path d="M22 78q-14 8-10 24" class="il-b"/>`+corpo+olhos(4,-7)+`<path d="M90 94h16" class="il-lm"/><path d="M106 36q10-7 20-2" class="il-lm"/>`,
-aponta:`<path d="M174 74h20" class="il-b"/><path d="M188 67l7 7-7 7" class="il-b"/><path d="M22 78q-16 2-12 18 4 6 14 4" class="il-b"/>`+corpo+olhos(6,2)+p('M82 86h32a16 14 0 0 1-32 0z','bk'),
-perdido:`<path d="M174 78q16 2 18-14" class="il-b"/><path d="M22 78q-16 2-18-14" class="il-b"/>`+corpo+olhos(0,5)+`<path d="M84 98q7-8 14 0t14 0" class="il-lm"/><path d="M66 36l16-5M114 31l16 5" class="il-lm"/>`};
-const mascote=pose=>`<svg class="ee-mascote" viewBox="0 14 200 128" aria-hidden="true">${POSE[pose]}</svg>`;
+ola:teCorpo+tl('M62 136Q36 128 32 96','asa')+tePeito+teCabeca('ola')+teLupa(160,112,20,24)+tl('M138 140q12 12 9 6','asa'),
+pensa:teCorpo+tl('M62 138q-18 8-14 26','asa')+tePeito+teCabeca('pensa')+teLupa(128,77,29,-38,tc(0,0,17,'preto')+tc(7,-7,6,'branco'))+tl('M140 142q26-2 23-28','asa'),
+aponta:teCorpo+tl('M138 138q26 0 40-20','asa')+tePeito+teCabeca('aponta')+teLupa(40,112,20,-24)+tl('M62 140q-12 12-9 6','asa'),
+perdido:teCorpo+tl('M62 138q-24 0-32-20M138 138q24 0 32-20','asa')+tePeito+`<g transform="rotate(-5 100 120)">${teCabeca('perdido')}</g>`};
+const mascote=pose=>`<svg class="ee-mascote" viewBox="14 6 176 186" aria-hidden="true">${POSE[pose]}</svg>`;
 const CENA={
 /* Ficar de olho: uma lupa sobre três pessoas iguais. */
 olho:gente(38,62,'s',1.35)+gente(162,62,'s',1.35)+o(100,64,46,'p')+gente(100,54,'t',1.5)+`<circle cx="100" cy="64" r="46" class="il-lg"/>`+`<path d="M134 98l22 24" class="il-lg"/>`+balao(138,8,52,32)+aberto(164,24),
@@ -149,7 +156,7 @@ pautas:`<g transform="rotate(-9 50 76)">${r(20,38,62,76,'s',12)}${mini('educacao
 /* E-mail da semana. */
 carta:r(44,50,112,70,'t',10)+r(58,20,84,70,'p',8)+`<rect x="58" y="20" width="84" height="70" rx="8" class="il-l"/>`+[[32,46],[46,38],[60,42]].map(([y,w])=>o(70,y+2,4,'k')+r(80,y-1,w,6,'g',3)).join('')+p('M44 62l56 34 56-34v48a10 10 0 0 1-10 10H54a10 10 0 0 1-10-10z','s')+p('M46 117l42-29M154 117l-42-29','l')+balao(132,6,54,32)+`<text x="159" y="27" text-anchor="middle" class="il-txt">E aí?</text>`,
 /* Ninguém por aqui ainda: o mascote espia por cima do muro. */
-espia:`<g transform="translate(28 0) scale(.74)">${corpo}${olhos(0,6)}</g>`+r(12,74,176,46,'t',6)+r(8,68,184,10,'k',4)+rep(3,i=>r(20+i*56,86,48,3,'s',1.5)+r(40+i*52,102,44,3,'s',1.5))+r(48,64,16,9,'m',4.5)+r(118,64,16,9,'m',4.5),
+espia:`<g transform="translate(34 -8) scale(.66)">${tePeito}${teCabeca('aponta')}</g>`+r(12,74,176,46,'t',6)+r(8,68,184,10,'k',4)+rep(3,i=>r(20+i*56,86,48,3,'s',1.5)+r(40+i*52,102,44,3,'s',1.5))+r(48,64,16,9,'m',4.5)+r(118,64,16,9,'m',4.5),
 /* Silêncio: microfone ligado, balão vazio. */
 silencio:r(20,100,92,8,'k',4)+`<path d="M66 100V62" class="il-lg"/>`+r(51,14,30,54,'t',15)+rep(3,i=>r(56,26+i*9,20,3,'sb',1.5))+`<path d="M40 46v6a26 26 0 0 0 52 0v-6" class="il-l"/>`+balao(108,18,78,46)+rep(3,i=>o(130+i*17,41,4,'bk')),
 /* Dados em breve: pasta aberta com folhas a caminho. */

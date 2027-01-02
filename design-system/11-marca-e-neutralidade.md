@@ -12,7 +12,7 @@ Esta seção reúne as decisões próprias do E aí, Eleito?. Ela prevalece sobr
 | EE4 | O amarelo `t-mark` nunca é cor de texto. Em grifo, cobre a palavra inteira, com `t-mark-fg` por cima. |
 | EE5 | Argumentos a favor e contra de uma proposta têm o mesmo tamanho e aparecem sempre na mesma ordem. |
 | EE6 | Listas de candidatos ficam em ordem alfabética. Nada de ranking, pódio ou recomendação de voto. |
-| EE7 | Toda votação e decisão mostrada tem link para a fonte oficial e passa por revisão humana antes de publicar. |
+| EE7 | Toda votação e decisão mostrada tem link para a fonte oficial e é conferida nela antes de publicar. O texto diz se uma pessoa revisou ou não (mudou em 02/01/2027). |
 | EE8 | Texto corrido nunca abaixo de 16px no produto. |
 
 ## Tom de voz por situação

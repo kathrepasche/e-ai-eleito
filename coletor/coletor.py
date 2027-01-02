@@ -291,12 +291,13 @@ def main():
     ap = argparse.ArgumentParser(description="Coleta votações da semana")
     ap.add_argument("--inicio", required=True, help="AAAA-MM-DD")
     ap.add_argument("--fim", required=True, help="AAAA-MM-DD")
-    ap.add_argument("--casas", default="camara,senado,cmsp,alesp",
+    ap.add_argument("--casas", default="camara,senado,cmsp,alesp,alesc",
                     help="Casas a coletar, separadas por vírgula: camara, senado, cmsp (Câmara de São Paulo), "
-                         "alesp (Assembleia de São Paulo)")
+                         "alesp (Assembleia de São Paulo), alesc (Assembleia de Santa Catarina)")
     args = ap.parse_args()
     casas = {c.strip() for c in args.casas.split(",")}
 
+    from alesc import coleta_alesc
     from alesp import coleta_alesp
     from camara_sp import coleta_camara_sp
     from comissoes_sp import coleta_comissoes_sp
@@ -312,6 +313,8 @@ def main():
         v, p = coleta_alesp(args.inicio, args.fim)
         votacoes += v
         presencas += p
+    if "alesc" in casas:
+        votacoes += coleta_alesc(args.inicio, args.fim)
 
     resultado = {
         "periodo": {"inicio": args.inicio, "fim": args.fim},
