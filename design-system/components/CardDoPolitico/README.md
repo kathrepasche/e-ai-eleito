@@ -14,9 +14,13 @@ O card do político resume, na página Tô de olho, o que um político fez na se
 4. **Aviso de silêncio** (`.ee-silencio`), quando houver.
 5. **Menu de opções**: "Histórico", "Cobrar", "O que faz" e, depois de um separador, "Tirar o olho". Fica fechado até a pessoa tocar nos três pontinhos.
 
-## Celular e computador
+## Partes do card
 
-No celular, o card é vertical. No computador (acima de 900 px), há um card por linha, em duas colunas: faltas e "Como votou" à esquerda, "Nessa semana" à direita. A frase com o total de votações e as bolinhas só aparecem no celular.
+Abaixo do nome, o card tem sempre as mesmas partes, na mesma ordem: "Faltou em" (votações), "Faltou em" (audiências, só para vereadores), "Como votou", "Por pauta" e "Nessa semana". Cada uma é um botão com `aria-expanded` que mostra o resumo e abre o detalhe.
+
+No computador (acima de 900 px), há um card por linha: as partes ficam à esquerda e o detalhe à direita, sempre com uma parte aberta. No celular, tudo começa fechado e o detalhe abre embaixo da parte tocada, uma por vez.
+
+Cada detalhe tem no máximo uma linha de filtros, mostra 3 itens, "Ver mais" e o link "Histórico completo".
 
 ## Boas práticas
 

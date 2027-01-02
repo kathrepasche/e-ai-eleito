@@ -91,12 +91,30 @@ a.tr-btn{text-decoration:none}
 .feito__pe a{display:inline-flex;align-items:center;gap:var(--sp-100);min-height:24px}
 .feito+.feito,.lista>.feito+.feito{border-top:var(--stroke-thin) solid var(--t-border-subtle);padding-top:var(--sp-300)}
 .grade2>.ee-politico{align-content:start}
-/* Card do Tô de olho: vertical no celular; no computador, um por linha, com faltas e votos à esquerda e a semana à direita (pedido da Kathleen, 01/01/2027). */
+/* Card do Tô de olho: o resumo fica sempre à vista e cada parte abre com um toque. No celular o detalhe abre embaixo da parte; no computador, ao lado. */
 .cards-pol{display:grid;gap:var(--sp-400);max-width:720px}
-.card__corpo,.card__corpo>div{display:grid;gap:var(--sp-300);align-content:start;min-width:0}
 .numero__rotulo{display:flex;align-items:center;gap:var(--sp-150);font:600 14px/20px var(--font-sans);color:var(--t-fg-2)}
-.so-desk{display:none}
-@media(min-width:901px){.cards-pol{max-width:none}.card__corpo{grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:var(--sp-800)}.so-desk{display:inline}.so-cel{display:none!important}}
+.partes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-300);align-items:stretch}
+.parte{display:flex;align-items:center;gap:var(--sp-300);grid-column:1/-1;min-height:60px;padding:var(--sp-200) var(--sp-400);border:var(--stroke-thin) solid var(--t-border-subtle);border-radius:var(--r-lg);background:var(--t-surface-1);color:var(--t-fg-1);font:400 16px/24px var(--font-sans);text-align:left;cursor:pointer}
+.parte:hover{background:var(--t-surface-2)}
+.parte>.ee-ico,.parte .numero__rotulo .ee-ico{color:var(--t-brand);width:var(--icon-lg);height:var(--icon-lg);flex:none}
+.parte__txt{flex:1;min-width:0;display:grid}.parte__txt strong{font-weight:600}.parte__txt small{font:400 14px/20px var(--font-sans);color:var(--t-fg-3)}
+.parte::after{content:"";flex:none;width:8px;height:8px;margin:0 var(--sp-100);border-right:2px solid;border-bottom:2px solid;transform:translateY(-2px) rotate(45deg)}
+.parte[aria-expanded="true"]{border-color:var(--t-brand);background:var(--t-brand-subtle);box-shadow:inset 0 0 0 1px var(--t-brand)}
+.parte[aria-expanded="true"]::after{transform:translateY(2px) rotate(-135deg)}
+.parte--num{grid-column:auto;position:relative;display:grid;gap:var(--sp-100);align-content:start;justify-items:start;padding:var(--sp-300) var(--sp-400)}
+.parte--num:only-of-type,.parte--larga{grid-column:1/-1}
+.parte--num b{font:700 28px/36px var(--font-display);white-space:nowrap}.parte--num small{font:400 14px/20px var(--font-sans);color:var(--t-fg-3)}
+.parte--num::after{position:absolute;right:var(--sp-300);top:var(--sp-500)}
+.detalhe{grid-column:1/-1;display:grid;gap:var(--sp-300);align-content:start;min-width:0;padding:var(--sp-200) 0 var(--sp-400)}
+.detalhe__chips{display:flex;flex-wrap:wrap;gap:var(--sp-200)}.detalhe__chips .ee-pauta b{font-weight:600}.detalhe__chips--votos .ee-pauta::before{display:none}
+.detalhe__pe{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-200) var(--sp-500)}
+.so-desk,.so-largo{display:none}
+@media(min-width:901px){.cards-pol{max-width:none}.so-desk{display:inline}.so-largo{display:block}.so-cel{display:none!important}
+.partes{grid-template-columns:repeat(2,minmax(0,202px)) minmax(0,1fr);grid-template-rows:repeat(5,auto) 1fr;column-gap:var(--sp-300)}
+.parte,.parte--num:only-of-type,.parte--larga{grid-column:1/3}.parte--num:not(.parte--larga){grid-column:auto}
+.parte::after,.parte[aria-expanded="true"]::after{transform:rotate(-45deg)}
+.detalhe{grid-column:3;grid-row:1/7;padding:0 0 0 var(--sp-500)}}
 /* Nome à esquerda e o botão de opções na mesma reta, à direita. */
 .topo__nome{flex:1;min-width:0}
 .menu-card{position:relative;flex:none;align-self:flex-start;margin-right:calc(-1*var(--sp-200))}
@@ -106,7 +124,7 @@ a.tr-btn{text-decoration:none}
 .menu-card [role="menuitem"]:hover,.menu-card [role="menuitem"]:focus-visible{background:var(--t-surface-2)}.menu-card [role="menuitem"]:focus-visible{outline-offset:-2px}
 .lista{display:grid;gap:var(--sp-300)}
 .bolinhas{display:flex;flex-wrap:wrap;gap:var(--sp-100)}
-.ee-politico h4{margin:0}.ee-politico .numeros{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.ee-politico .numeros .tr-card,.ee-politico .placar-linhas{background:var(--t-surface-1)}
+.ee-politico h4{margin:0}.ee-politico .numeros .tr-card,.ee-politico .placar-linhas{background:var(--t-surface-1)}
 .silencio{display:flex;align-items:center;gap:var(--sp-300);font-size:16px;line-height:24px}
 .silencio .ee-ilustra{width:76px;flex:none}
 .entender summary,.mensagem summary{display:inline-flex;align-items:center;gap:var(--sp-150);min-height:var(--c-touch);cursor:pointer;list-style:none;font-weight:600;color:var(--t-link)}
@@ -230,6 +248,8 @@ a.tr-btn{text-decoration:none}
 .breve .ee-ilustra{width:68px}.vazio{gap:var(--sp-400)}.vazio .ee-ilustra{width:80px}
 .ee-politico__acoes{gap:var(--sp-100)}.ee-politico__acoes .tr-btn{padding-inline:var(--sp-300)}.ee-politico__acoes .tr-btn--subtle{padding-inline:var(--sp-150);gap:var(--sp-100)}
 .pautas-grade{grid-template-columns:repeat(2,minmax(0,1fr))}
+.parte--num b{font-size:24px;line-height:32px}.detalhe__chips .ee-pauta{padding-inline:var(--sp-300)}
+.detalhe__chips--pautas{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*var(--sp-500));padding:var(--sp-100) var(--sp-500)}.detalhe__chips--pautas .ee-pauta{flex:none}
 .filtros{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*var(--sp-400));padding:var(--sp-100) var(--sp-400)}.filtros .ee-pauta{flex:none}
 .grupo .pessoa,.picker .pessoa{flex-wrap:wrap}
 /* No celular, o menu vira uma barra com ícones no alcance do polegar */
@@ -391,13 +411,39 @@ document.getElementById('logoP').innerHTML=ICON(36,true);
 const fonte=casa=>casa==='dep'?'https://dadosabertos.camara.leg.br/':'https://www12.senado.leg.br/dados-abertos';
 const linhaVoto=(p,v)=>{if(R)return linhaReal(p,v);const o=voto(p.id,v.id);return feito({ico:icoPauta(v.pa),d:dt(v.d),voto:rotulo(o,V[o].t),txt:`${v.f}.`,pe:[v.pa,`Resultado: ${v.r.toLowerCase()}`,linkFonte(fonte(v.casa))]})};
 const linhaFala=x=>feito({ico:icoPauta(x[1]),d:dt(x[0]),voto:rotulo('fala','Discursou'),txt:`Falou sobre ${x[1].toLowerCase()} no plenário.`,pe:[x[1]]});
-/* No card entram duas linhas; o resto abre com um toque. */
-const poucas=l=>l.slice(0,2).join('')+(l.length>2?`<details class="entender"><summary>Ver mais ${l.length-2}</summary><div class="lista">${l.slice(2).join('')}</div></details>`:'');
 const nFaltas=(p,vs)=>vs.filter(v=>voto(p.id,v.id)==='falta').length;
 const faltaAntes=p=>(a,b)=>(voto(p.id,b.id)==='falta')-(voto(p.id,a.id)==='falta');
 const aviSil=txt=>`<div class="ee-silencio silencio">${ilustra('silencio')}<p>${txt} E aí, eleito?</p></div>`;
 /* Faltas: ícone ao lado de "Faltou em", número grande e o assunto embaixo (edição da Kathleen no Figma, 01/01/2027). */
 const numeroFalta=(k,n,t)=>`<div class="tr-card"><span class="numero__rotulo">${I(k)}Faltou em</span><b>${n}</b><span class="tr-body-sm apoio">${t}</span></div>`;
+/* Partes do card (pedido da Kathleen, 01/01/2027: navegar e abrir os detalhes com facilidade). Mesmas partes, na mesma ordem, para todos. S.parte[id] = {k: parte aberta, f: filtro, n: linhas}. */
+const LARGO=matchMedia('(min-width:901px)'),doCard=id=>(S.parte??={})[id]??={k:LARGO.matches?'faltas':null};
+const SEM_PAUTA='Procedimento e outros';
+const partesDe=p=>{const real=!!R,vs=(real?votDe(p):VOT.filter(v=>v.casa===p.c)).slice().sort((a,b)=>b.d.localeCompare(a.d)),vt=v=>{const o=voto(p.id,v.id);return o==='art17'?'presidente':o},falta=vs.filter(v=>vt(v)==='falta'),
+sem=x=>x.d>=SEM_INI&&x.d<=SEM_FIM,linha=v=>()=>linhaVoto(p,v),conta=(n,a,b)=>`${n} ${n===1?a:b}`,periodo=real?faixa(R.ini,R.fim):'',au=evDe(p,'audiencia_publica'),faltaAu=au.filter(e=>e.s[p.id]!=='presente'),l=[];
+l.push({k:'faltas',num:vs.length?`${falta.length} de ${vs.length}`:'–',ico:'ausencia',sub:vs.length===1?'votação':'votações',t:'Votações em que faltou',itens:falta.map(linha),nada:vs.length?'Não faltou a nenhuma votação com voto registrado.':'Nenhuma votação com voto registrado no período.'});
+if(p.c==='ver')l.push({k:'audiencias',num:au.length?`${faltaAu.length} de ${au.length}`:'–',ico:'grupo',sub:'audiências públicas das suas comissões em 2026',t:'Audiências em que faltou',itens:faltaAu.map(e=>()=>linhaEv(p,e)),nada:'Nenhuma falta em audiência pública registrada.'});
+const tipos=Object.keys(ROT).filter(t=>['sim','nao','abst','falta'].includes(t)||vs.some(v=>vt(v)===t)),de=t=>vs.filter(v=>vt(v)===t);
+l.push({k:'votos',ico:'urna',r:'Como votou',sub:`${de('sim').length} a favor, ${de('nao').length} contra`,t:'Como votou',filtros:tipos.map(t=>[t,`${VI(t)}${({sim:'A favor',nao:'Contra'})[t]||ROT[t]}`,de(t).map(linha)]),nada:'Nenhum voto deste tipo no período.'});
+const pas=[...new Set(vs.map(v=>v.pa||SEM_PAUTA))].sort((a,b)=>(a===SEM_PAUTA)-(b===SEM_PAUTA)||minhas().includes(b)-minhas().includes(a)||a.localeCompare(b));
+l.push({k:'pautas',ico:'pautas',r:'Por pauta',sub:(n=>n?conta(n,'pauta','pautas'):'Nenhuma ainda')(pas.filter(x=>x!==SEM_PAUTA).length),t:'Por pauta',filtros:pas.map(x=>[x,x===SEM_PAUTA?x:comIco(x),vs.filter(v=>(v.pa||SEM_PAUTA)===x).sort(faltaAntes(p)).map(linha)]),nada:'Nenhuma votação com voto registrado no período.'});
+const vsem=vs.filter(sem),ev=evDe(p).filter(sem),fal=real?[]:(FALAS[p.id]||[]).filter(x=>x[0]>=SEM_INI&&x[0]<=SEM_FIM),fs=nFaltas(p,vsem);
+/* Na semana: faltas primeiro, depois as pautas da pessoa. */
+const ls=[...vsem.map(v=>[vt(v)==='falta',minhas().includes(v.pa),linha(v)]),...ev.map(e=>[e.s[p.id]!=='presente',false,()=>linhaEv(p,e)]),...fal.map(x=>[false,minhas().includes(x[1]),()=>linhaFala(x)])].sort((a,b)=>b[0]-a[0]||b[1]-a[1]).map(x=>x[2]),sil=silencios(p,'2026-10-24',SEM_FIM).slice(0,2);
+l.push({k:'semana',ico:'calendario',r:'Nessa semana',sub:`${conta(vsem.length,'votação','votações')}, faltou em ${fs}`,t:`Nessa semana <span class="tr-body-sm apoio">· ${faixa(SEM_INI,SEM_FIM)}</span>`,itens:ls,nada:'Nenhuma votação com voto registrado.',fim:sil.length?aviSil(`Faz 30 dias que não fala de <strong>${sil.join(' nem de ').toLowerCase()}</strong>.`):''});
+return l};
+const partes=p=>{const e=doCard(p.id),l=partesDe(p),sozinha=l.filter(x=>x.num).length===1;
+return `<div class="partes">${l.map(x=>{const on=e.k===x.k,a=`type="button" id="pt-${p.id}-${x.k}" data-parte="${p.id}|${x.k}" aria-expanded="${on}"${on?` aria-controls="dt-${p.id}"`:''}`;
+const b=x.num?`<button ${a} class="parte parte--num${sozinha?' parte--larga':''}"><span class="numero__rotulo">${I(x.ico)}Faltou em</span><b>${x.num}</b><small>${x.sub}</small></button>`:`<button ${a} class="parte">${I(x.ico)}<span class="parte__txt"><strong>${x.r}</strong><small>${x.sub}</small></span></button>`;
+return [x,b,on]}).reduce((h,[x,b,on],i,todos)=>{/* No celular, o detalhe dos números abre embaixo dos dois, e não entre eles. */const d=x=>detalhe(p,x,e);return h+b+(x.num?(todos[i+1][0].num?'':(y=>y?d(y[0]):'')(todos.find(t=>t[2]&&t[0].num))):on?d(x):'')},'')}</div>`};
+const detalhe=(p,x,e)=>{const fs=x.filtros,f=fs&&(fs.find(y=>y[0]===e.f)||fs.find(y=>y[2].length)||fs[0]),l=fs?(f?f[2]:[]):x.itens,n=e.n||3,resto=l.length-n;
+return `<section class="detalhe" id="dt-${p.id}" aria-labelledby="pt-${p.id}-${x.k}"><h4 class="tr-subtitle${x.num?'':' so-largo'}">${x.t}</h4>
+${fs&&fs.length?`<div class="detalhe__chips detalhe__chips--${x.k}" role="group" aria-label="${x.k==='votos'?'Tipo de voto':'Pauta'}">${fs.map(y=>`<button type="button" class="ee-pauta" data-pf="${p.id}|${esc(y[0])}" aria-pressed="${y===f}">${y[1]} <b>${y[2].length}</b></button>`).join('')}</div>`:''}
+<div class="lista">${l.slice(0,n).map(y=>y()).join('')||`<p class="suave">${x.nada}</p>`}</div>${x.fim||''}
+<div class="detalhe__pe">${resto>0?`<button type="button" class="tr-btn" data-pmais="${p.id}">Ver mais ${Math.min(5,resto)}</button>`:''}<a class="tr-link" href="#perfil-${p.id}">Histórico completo</a></div></section>`};
+/* Troca só o card, sem a página pular: o botão tocado fica no mesmo lugar da tela. */
+const mudaCard=(id,foco)=>{const c=document.getElementById('card-'+id),rol=c.querySelector('.detalhe__chips')?.scrollLeft,q=()=>document.querySelector(foco),y=q().getBoundingClientRect().top;c.querySelector('.partes').outerHTML=partes(pol(id));const b=q(),ch=c.querySelector('.detalhe__chips');if(ch&&foco.startsWith('[data-pf'))ch.scrollLeft=rol;if(b){scrollBy(0,b.getBoundingClientRect().top-y);b.focus({preventScroll:true})}};
+LARGO.addEventListener('change',()=>{if(LARGO.matches)for(const e of Object.values(S.parte||{}))e.k??='faltas';if(document.querySelector('.partes'))render()});
 const numero=(k,n,t)=>`<div class="tr-card">${I(k)}<b>${n}</b><span class="tr-body-sm apoio">${t}</span></div>`;
 const silencios=(p,ini,fim)=>{if(R)return [];const f=(FALAS[p.id]||[]).filter(x=>x[0]>=ini&&x[0]<=fim).map(x=>x[1]);return minhas().filter(x=>!f.includes(x))};
 /* Listas de nomes: busca sem ligar para acento e mais 10 a cada toque. Nada disso é guardado. */
@@ -509,22 +555,8 @@ const card=p=>{if(LOCAL.includes(p.c))return `<article class="ee-politico">${top
 if(p.c==='pres'){const ds=PRES.filter(d=>d.d>=SEM_INI&&d.d<=SEM_FIM&&minhas().includes(d.pa));
 return `<article class="ee-politico">${topo(p)}
 ${ds.length?`<p><strong>${ds.length} decis${ds.length===1?'ão':'ões'}</strong> sobre as suas pautas nessa semana.</p>${ds.map(linhaPres).join('')}`:'<p class="suave">Nenhuma decisão sobre as suas pautas nessa semana.</p>'}</article>`}
-if(R)return cardReal(p);
-const vs=VOT.filter(v=>v.casa===p.c&&v.d>=SEM_INI&&v.d<=SEM_FIM&&minhas().includes(v.pa));
-const fal=(FALAS[p.id]||[]).filter(x=>x[0]>=SEM_INI&&x[0]<=SEM_FIM&&minhas().includes(x[1]));
-const sil=silencios(p,'2026-10-24',SEM_FIM).slice(0,2);
-return `<article class="ee-politico">${topo(p)}
-<div class="card__corpo"><div>${panoProto(p,true)}</div><div>
-<h4 class="tr-subtitle">Nessa semana <span class="tr-body-sm apoio">· ${faixa(SEM_INI,SEM_FIM)}</span></h4>${vs.length?'':'<p class="suave">Nenhuma votação das suas pautas.</p>'}
-${poucas([...[...vs].sort(faltaAntes(p)).map(v=>linhaVoto(p,v)),...fal.map(linhaFala)])}
-${sil.length?aviSil(`Faz 30 dias que não fala de <strong>${sil.join(' nem de ').toLowerCase()}</strong>.`):''}</div></div></article>`};
-const cardReal=p=>{const naSem=x=>x.d>=SEM_INI&&x.d<=SEM_FIM;const vs=votDe(p).filter(naSem),ev=evDe(p).filter(naSem);
-/* Ordem: faltas (em votação e em audiência), depois as suas pautas. */
-const l=[...vs.map(v=>[voto(p.id,v.id)==='falta',minhas().includes(v.pa),()=>linhaVoto(p,v)]),...ev.map(e=>[e.s[p.id]!=='presente',false,()=>linhaEv(p,e)])].sort((a,b)=>b[0]-a[0]||b[1]-a[1]);
-return `<article class="ee-politico">${topo(p)}
-<div class="card__corpo"><div>${panoReal(p,true)}</div><div>
-<h4 class="tr-subtitle">Nessa semana <span class="tr-body-sm apoio">· ${faixa(SEM_INI,SEM_FIM)}</span></h4>${vs.length?'':'<p class="suave">Nenhuma votação com voto registrado.</p>'}
-${poucas(l.slice(0,6).map(x=>x[2]()))}${l.length>6?`<p class="tr-body-sm apoio"><a class="tr-link" href="#perfil-${p.id}">Mais ${l.length-6} no histórico</a></p>`:''}</div></div></article>`};
+return cardPartes(p)};
+const cardPartes=p=>`<article class="ee-politico" id="card-${p.id}">${topo(p)}${partes(p)}</article>`;
 const picker=c=>{const achou=POL.filter(p=>p.c===c&&doLugar(p)&&!S.seg.includes(p.id)&&acheNome(p,S.buscaC));
 return `<div class="tr-card tracejado picker"><div class="tr-field"><label class="tr-label" for="bc-${c}">Em quem mais você quer ficar de olho?</label><input class="tr-input buscaC" id="bc-${c}" type="search" value="${esc(S.buscaC||'')}" placeholder="Nome ${c==='sen'?'do senador ou da senadora':c==='pres'?'':c==='ver'?'do vereador ou da vereadora':'do deputado ou da deputada'}${S.uf?' de '+(c==='ver'&&S.cidade?S.cidade:S.uf):''}"></div>
 ${verLote(achou,c,p=>`<div class="pessoa">${avatar(p)}<div style="flex:1"><p class="nome">${p.n}</p><p class="tr-body-sm apoio">${[p.p,p.m].filter(Boolean).join(' · ')}</p></div><button type="button" class="tr-btn" data-seg="${p.id}" aria-label="Ficar de olho em ${p.n}">Ficar de olho</button></div>`)||'<p class="suave">Ninguém com esse nome por aqui.</p>'}
@@ -670,18 +702,17 @@ const cobrar=(nome,meio,msg,email)=>`<section class="ee-cobrar" id="cobrar"><h2 
 <details class="mensagem"><summary>${I('editar')}Usar mensagem pronta</summary><div class="tr-field" style="max-width:none"><label class="tr-label" for="msg">Edite como quiser</label><textarea class="tr-textarea" id="msg">${esc(msg)}</textarea></div>
 <div class="tr-btn-group"><button type="button" class="tr-btn tr-btn--primary" id="copiar">${I('copiar')}Copiar</button>${email?`<a class="tr-btn" id="mail" href="mailto:${esc(email)}?subject=${encodeURIComponent('Pergunta de um eleitor')}">${I('email')}Abrir no e-mail</a>`:''}</div><p class="tr-body-sm apoio" id="copiado" role="status"></p><p class="tr-body-sm apoio">Mensagens educadas costumam ter resposta.</p></details></section>`;
 const ROT={sim:'Votou a favor',nao:'Votou contra',abst:'Absteve-se',falta:'Faltou',obstrucao:'Entrou em obstrução',presidente:'Presidiu a sessão'};
-/* noCard: versão do Tô de olho, com tudo fechado; a lista inteira fica no histórico. */
-const comoVotou=(p,vs,sub,txt,noCard)=>{const H=noCard?'h4':'h2';const cat=v=>{const o=voto(p.id,v.id);return o==='art17'?'presidente':o};
+const comoVotou=(p,vs,sub,txt)=>{const cat=v=>{const o=voto(p.id,v.id);return o==='art17'?'presidente':o};
 const g=Object.fromEntries(Object.keys(ROT).map(t=>[t,vs.filter(v=>cat(v)===t).sort((a,b)=>b.d.localeCompare(a.d))]));
 const tipos=Object.keys(ROT).filter(t=>['sim','nao','abst','falta'].includes(t)||g[t].length);
-return `<section class="pilha como"><div><${H} class="${noCard?'tr-subtitle':'tr-title-3'}">Como votou</${H}><p class="suave${noCard?' so-cel':''}">${sub} Toque para ver em quais.</p></div>${vs.length?`<div class="bolinhas${noCard?' so-cel':''}" aria-hidden="true">${tipos.map(t=>g[t].map(()=>VI(t)).join('')).join('')}</div>`:''}<div class="tr-card placar-linhas">${tipos.map(t=>`<details class="ee-placar-linha" ${!noCard&&t==='falta'&&g[t].length?'open':''}><summary>${VI(t)}<span>${ROT[t]}</span><b>${g[t].length}</b></summary>${g[t].length?`<ul>${g[t].slice(0,!noCard&&S.verTudo===p.id?999:5).map(v=>`<li><span class="ee-politico__data">${[dt(v.d),v.pa,R&&v.t&&v.t!==v.f?esc(v.t):''].filter(Boolean).join(' · ')}</span>${txt(v)} <span class="apoio">(${v.r.toLowerCase()})</span></li>`).join('')}${noCard&&g[t].length>5?`<li style="list-style:none"><a class="tr-link" href="#perfil-${p.id}">Mais ${g[t].length-5} no histórico</a></li>`:S.verTudo!==p.id&&g[t].length>5?`<li style="list-style:none"><button type="button" class="tr-btn" data-tudo="${p.id}">Ver mais ${g[t].length-5}</button></li>`:''}</ul>`:'<p class="suave" style="margin:0 0 var(--sp-300)">Nenhuma.</p>'}</details>`).join('')}</div></section>`};
+return `<section class="pilha como"><div><h2 class="tr-title-3">Como votou</h2><p class="suave">${sub} Toque para ver em quais.</p></div>${vs.length?`<div class="bolinhas" aria-hidden="true">${tipos.map(t=>g[t].map(()=>VI(t)).join('')).join('')}</div>`:''}<div class="tr-card placar-linhas">${tipos.map(t=>`<details class="ee-placar-linha" ${t==='falta'&&g[t].length?'open':''}><summary>${VI(t)}<span>${ROT[t]}</span><b>${g[t].length}</b></summary>${g[t].length?`<ul>${g[t].slice(0,S.verTudo===p.id?999:5).map(v=>`<li><span class="ee-politico__data">${[dt(v.d),v.pa,R&&v.t&&v.t!==v.f?esc(v.t):''].filter(Boolean).join(' · ')}</span>${txt(v)} <span class="apoio">(${v.r.toLowerCase()})</span></li>`).join('')}${S.verTudo!==p.id&&g[t].length>5?`<li style="list-style:none"><button type="button" class="tr-btn" data-tudo="${p.id}">Ver mais ${g[t].length-5}</button></li>`:''}</ul>`:'<p class="suave" style="margin:0 0 var(--sp-300)">Nenhuma.</p>'}</details>`).join('')}</div></section>`};
 
 /* Números de faltas e "Como votou": o mesmo bloco no perfil e no card do Tô de olho (pedido da Kathleen, 01/01/2027). */
-const panoReal=(p,noCard)=>{const vs=votDe(p),au=evDe(p,'audiencia_publica'),fa=au.filter(e=>e.s[p.id]!=='presente').length;
+const panoReal=p=>{const vs=votDe(p),au=evDe(p,'audiencia_publica'),fa=au.filter(e=>e.s[p.id]!=='presente').length;
 return `<div class="numeros">${numeroFalta('ausencia',vs.length?`${nFaltas(p,vs)} de ${vs.length}`:'–',`votaç${vs.length===1?'ão':'ões'}`)}${p.c==='ver'?numeroFalta('grupo',au.length?`${fa} de ${au.length}`:'–','audiências públicas das suas comissões em 2026'):''}</div>
-${comoVotou(p,vs,`${vs.length} votaç${vs.length===1?'ão':'ões'} com voto registrado, de ${faixa(R.ini,R.fim)}.`,v=>esc(v.s?v.s.f:curto(v.f,160)),noCard)}`};
-const panoProto=(p,noCard)=>{const vs=VOT.filter(v=>v.casa===p.c);return `<div class="numeros">${numeroFalta('ausencia',`${nFaltas(p,vs)} de ${vs.length}`,'votações')}${numero('urna',vs.filter(v=>minhas().includes(v.pa)).length,'votações nas suas pautas')}${numero('voz',(FALAS[p.id]||[]).length,'discursos no período')}</div>
-${comoVotou(p,vs,`${vs.length} votações no período.`,v=>v.f,noCard)}`};
+${comoVotou(p,vs,`${vs.length} votaç${vs.length===1?'ão':'ões'} com voto registrado, de ${faixa(R.ini,R.fim)}.`,v=>esc(v.s?v.s.f:curto(v.f,160)))}`};
+const panoProto=p=>{const vs=VOT.filter(v=>v.casa===p.c);return `<div class="numeros">${numeroFalta('ausencia',`${nFaltas(p,vs)} de ${vs.length}`,'votações')}${numero('urna',vs.filter(v=>minhas().includes(v.pa)).length,'votações nas suas pautas')}${numero('voz',(FALAS[p.id]||[]).length,'discursos no período')}</div>
+${comoVotou(p,vs,`${vs.length} votações no período.`,v=>v.f)}`};
 const perfilReal=(p,filtros)=>{const vs=votDe(p),hist=vs.filter(v=>S.filtroP==='todas'||v.pa===S.filtroP),ev=evDe(p),k=contato(p);const foi=l=>l.filter(e=>e.s[p.id]==='presente').length;
 const n=S.verTudo===p.id?hist.length:5;
 return moldura(`<a class="tr-btn tr-btn--subtle" href="#semana" style="align-self:flex-start">${I('voltar')}Tô de olho</a>
@@ -862,6 +893,9 @@ else if(t.dataset.imp){S.imp[t.dataset.imp]=!S.imp[t.dataset.imp];render()}
 else if(t.dataset.cmp){const id=t.dataset.cmp;S.cmp=S.cmp.includes(id)?S.cmp.filter(x=>x!==id):S.cmp.length<3?[...S.cmp,id]:S.cmp;render()}
 else if(t.dataset.ocultar){S.ocultos=[...new Set([...S.ocultos,t.dataset.ocultar])];S.seg=S.seg.filter(x=>x!=='pr');rerender()}
 else if(t.dataset.mostrar){S.ocultos=[];rerender()}
+else if(t.dataset.parte){const [id,k]=t.dataset.parte.split('|'),e=doCard(id);if(e.k===k&&LARGO.matches)return;S.parte[id]={k:e.k===k?null:k};mudaCard(id,'#'+CSS.escape(t.id))}
+else if(t.dataset.pf){const [id,f]=t.dataset.pf.split('|');Object.assign(doCard(id),{f,n:0});mudaCard(id,`[data-pf="${CSS.escape(t.dataset.pf)}"]`)}
+else if(t.dataset.pmais){const id=t.dataset.pmais,e=doCard(id),n=e.n||3;e.n=n+5;document.getElementById('card-'+id).querySelector('.partes').outerHTML=partes(pol(id));const l=document.querySelectorAll(`#dt-${CSS.escape(id)} .lista>.feito`)[n];if(l){l.tabIndex=-1;l.focus({preventScroll:true})}}
 else if(t.dataset.menu){if(t.getAttribute('aria-expanded')==='true')menuCard.fecha(true);else menuCard.abre(t)}
 else if(t.dataset.unf){S.seg=S.seg.filter(x=>x!==t.dataset.unf);rerender()}
 else if(t.dataset.pick!==undefined){S.picker=t.dataset.pick||null;S.buscaC='';LISTA.n={};render();const i=document.querySelector('.buscaC');if(i)i.focus()}
