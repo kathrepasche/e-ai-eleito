@@ -121,10 +121,12 @@ a.tr-btn{text-decoration:none}
 .detalhe__pe{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-200) var(--sp-500)}
 .so-desk,.so-largo{display:none}
 @media(min-width:901px){.cards-pol{max-width:none}.so-desk{display:inline}.so-largo{display:block}.so-cel{display:none!important}
-.partes{grid-template-columns:repeat(2,minmax(0,202px)) minmax(0,1fr);grid-template-rows:repeat(5,auto) 1fr;column-gap:var(--sp-300)}
-.parte,.parte--num:only-of-type,.parte--larga{grid-column:1/3}.parte--num:not(.parte--larga){grid-column:auto}
-.parte::after,.parte[aria-expanded="true"]::after{transform:rotate(-45deg)}
-.detalhe{grid-column:3;grid-row:1/7;padding:0 0 0 var(--sp-500)}}
+.partes{grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.parte,.parte--num:only-of-type,.parte--larga{grid-column:auto;grid-row:1}
+.parte:not(.parte--num){position:relative;flex-direction:column;align-items:flex-start;gap:var(--sp-100);padding:var(--sp-300) var(--sp-400)}.parte__txt{flex:none}
+.parte:not(.parte--num)::after{position:absolute;right:var(--sp-300);top:var(--sp-500)}
+.parte[aria-expanded="true"]::after{display:none}
+.detalhe{grid-row:2;padding:var(--sp-300) 0 0}}
 /* Nome à esquerda e o botão de opções na mesma reta, à direita. */
 .topo__nome{flex:1;min-width:0}
 .menu-card{position:relative;flex:none;align-self:flex-start;margin-right:calc(-1*var(--sp-200))}
@@ -443,7 +445,7 @@ const ls=[...vsem.map(v=>[vt(v)==='falta',minhas().includes(v.pa),linha(v)]),...
 l.push({k:'semana',ico:'calendario',r:'Nessa semana',sub:`${conta(vsem.length,'votação','votações')}, faltou em ${fs}`,t:`Nessa semana <span class="tr-body-sm apoio">· ${faixa(SEM_INI,SEM_FIM)}</span>`,itens:ls,nada:'Nenhuma votação com voto registrado.',fim:sil.length?aviSil(`Faz 30 dias que não fala de <strong>${sil.join(' nem de ').toLowerCase()}</strong>.`):''});
 return l};
 const partes=p=>{const e=doCard(p.id),l=partesDe(p),sozinha=l.filter(x=>x.num).length===1;
-return `<div class="partes">${l.map(x=>{const on=e.k===x.k,a=`type="button" id="pt-${p.id}-${x.k}" data-parte="${p.id}|${x.k}" aria-expanded="${on}"${on?` aria-controls="dt-${p.id}"`:''}`;
+return `<div class="partes" style="--n:${l.length}">${l.map(x=>{const on=e.k===x.k,a=`type="button" id="pt-${p.id}-${x.k}" data-parte="${p.id}|${x.k}" aria-expanded="${on}"${on?` aria-controls="dt-${p.id}"`:''}`;
 const b=x.num?`<button ${a} class="parte parte--num${sozinha?' parte--larga':''}"><span class="numero__rotulo">${I(x.ico)}Faltou em</span><b>${x.num}</b><small>${x.sub}</small></button>`:`<button ${a} class="parte">${I(x.ico)}<span class="parte__txt"><strong>${x.r}</strong><small>${x.sub}</small></span></button>`;
 return [x,b,on]}).reduce((h,[x,b,on],i,todos)=>{/* No celular, o detalhe dos números abre embaixo dos dois, e não entre eles. */const d=x=>detalhe(p,x,e);return h+b+(x.num?(todos[i+1][0].num?'':(y=>y?d(y[0]):'')(todos.find(t=>t[2]&&t[0].num))):on?d(x):'')},'')}</div>`};
 const detalhe=(p,x,e)=>{const fs=x.filtros,f=fs&&(fs.find(y=>y[0]===e.f)||fs.find(y=>y[2].length)||fs[0]),l=fs?(f?f[2]:[]):x.itens,n=e.n||3,resto=l.length-n;
