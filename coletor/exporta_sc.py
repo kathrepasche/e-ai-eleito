@@ -20,6 +20,15 @@ from alesc import DEPUTADOS
 from exporta_site import RAIZ, arruma, texto_simples
 
 PAGINA = "https://www.alesc.sc.gov.br/deputados/"
+# Quem governa. Reconferir a cada posse, licença ou renúncia, e o `aviso` a cada mês coletado: ele diz na
+# tela o que a fonte não publicou. `sv` = a fonte não traz vetos, e a tela não pode mostrar "0 vetos".
+# O prefeito saiu do PSD em março de 2026 e o partido atual não foi confirmado: fica sem partido na tela.
+EXECUTIVO = [
+    {"id": "gv-sc", "n": "Jorginho Mello", "c": "gov", "p": "PL", "uf": "SC", "pag": "https://www.sc.gov.br/",
+     "aviso": "Até 2 de janeiro, a Assembleia não tinha registrado nenhum veto de dezembro. Duas leis do mês, a 20.156 e a 20.157, não aparecem nas páginas que consultamos."},
+    {"id": "pf-florianopolis", "n": "Topázio Neto", "c": "pref", "p": None, "uf": "SC", "cid": "Florianópolis", "pag": "https://www.pmf.sc.gov.br/", "sv": True,
+     "aviso": "O portal de dados abertos do diário oficial não traz os vetos do prefeito. Por isso, não sabemos se houve vetos em dezembro. Também faltam nele 10 leis do mês, da 11.694 à 11.703."},
+]
 
 
 def voto(x, v):
@@ -55,7 +64,7 @@ def main():
     nomes = {x["politico_id"]: x for v in sorted(brutas.values(), key=lambda v: v["data"]) for x in v["votos"]}
     politicos = [{"id": i, "n": x["nome"], "c": "est", "p": x["partido"], "uf": "SC", "email": DEPUTADOS[x["nome"]][1], "pag": PAGINA}
                  for i, x in sorted(nomes.items(), key=lambda kv: kv[1]["nome"])]
-    dados = {"gerado": date.today().isoformat(), "politicos": politicos, "votacoes": sorted(vot, key=lambda v: (v["d"], v["id"]), reverse=True)}
+    dados = {"gerado": date.today().isoformat(), "politicos": EXECUTIVO + politicos, "votacoes": sorted(vot, key=lambda v: (v["d"], v["id"]), reverse=True)}
     destino = RAIZ / "site" / "dados" / "sc.js"
     corpo = json.dumps(dados, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     destino.write_text(f"window.DADOS_SC={corpo};\n", encoding="utf-8")
