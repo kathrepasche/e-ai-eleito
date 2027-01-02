@@ -71,8 +71,12 @@ a.tr-btn{text-decoration:none}
 .cargo-sec{display:flex;flex-direction:column;gap:var(--sp-400);scroll-margin-top:72px}
 .cargo-topo{display:flex;align-items:center;gap:var(--sp-300);flex-wrap:wrap;min-height:60px}
 .cargo-topo .ee-predio{width:80px;flex:none}
-.cargo-topo h2{flex:1 1 140px}
-.cargo-topo h2 .tr-body-sm{display:block;font-family:var(--font-sans);font-weight:400}
+.cargo-topo{position:relative}.cargo-topo__txt{flex:1 1 140px;min-width:0}.cargo-topo__txt>div{display:flex;align-items:center;gap:var(--sp-100)}
+.oque{flex:none}.oque>.tr-btn{width:var(--c-touch);height:var(--c-touch);margin-block:calc(-1*var(--sp-200))}.oque .tr-btn .ee-ico{color:var(--t-brand)}
+.oque .tr-popover{position:absolute;top:calc(100% + var(--sp-100));left:0;z-index:var(--z-1);width:360px;max-width:100%;display:grid;gap:var(--sp-300);border:var(--stroke-thin) solid var(--t-border-subtle);font:400 16px/24px var(--font-sans);scroll-margin-block:72px}
+.oque .tr-popover[hidden],.oque .tr-popover::before{display:none}
+.oque ul{display:grid;gap:var(--sp-200);list-style:none;margin:0;padding:0}.oque li{display:flex;gap:var(--sp-200)}.oque li .ee-ico{flex:none;margin-top:2px;color:var(--t-brand)}.oque p{margin:0}
+@media(min-width:601px){.oque{position:relative}.oque .tr-popover{max-width:none}}
 .cargo-sec>.pilha,.cargo-sec>.vazio,.cargo-sec>.tr-card{max-width:720px}
 .abas-cargo{position:sticky;top:0;z-index:var(--z-1);background:var(--t-bg);gap:0;scrollbar-width:none}
 .abas-cargo .tr-tab{height:auto;min-height:60px;padding-block:var(--sp-200);display:grid;gap:var(--sp-50);justify-items:start;text-align:left;font-size:15px}
@@ -81,6 +85,8 @@ a.tr-btn{text-decoration:none}
 .vazio .ee-ilustra{width:112px;flex:none}
 .grupo .vazio{border:0;padding:0}
 .vazio>div{display:grid;gap:var(--sp-200);justify-items:start}
+.cargo-sec .vazio>div{min-width:0}
+@media(max-width:360px){.cargo-sec .vazio{flex-direction:column;align-items:flex-start}}
 .minhas{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-200) var(--sp-400);color:var(--t-fg-2)}
 .minhas>span{display:inline-flex;align-items:center;gap:var(--sp-150)}
 .minhas .ee-ico{color:var(--t-brand)}
@@ -115,10 +121,12 @@ a.tr-btn{text-decoration:none}
 .detalhe__pe{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-200) var(--sp-500)}
 .so-desk,.so-largo{display:none}
 @media(min-width:901px){.cards-pol{max-width:none}.so-desk{display:inline}.so-largo{display:block}.so-cel{display:none!important}
-.partes{grid-template-columns:repeat(2,minmax(0,202px)) minmax(0,1fr);grid-template-rows:repeat(5,auto) 1fr;column-gap:var(--sp-300)}
-.parte,.parte--num:only-of-type,.parte--larga{grid-column:1/3}.parte--num:not(.parte--larga){grid-column:auto}
-.parte::after,.parte[aria-expanded="true"]::after{transform:rotate(-45deg)}
-.detalhe{grid-column:3;grid-row:1/7;padding:0 0 0 var(--sp-500)}}
+.partes{grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.parte,.parte--num:only-of-type,.parte--larga{grid-column:auto;grid-row:1}
+.parte:not(.parte--num){position:relative;flex-direction:column;align-items:flex-start;gap:var(--sp-100);padding:var(--sp-300) var(--sp-400)}.parte__txt{flex:none}
+.parte:not(.parte--num)::after{position:absolute;right:var(--sp-300);top:var(--sp-500)}
+.parte[aria-expanded="true"]::after{display:none}
+.detalhe{grid-row:2;padding:var(--sp-300) 0 0}}
 /* Nome à esquerda e o botão de opções na mesma reta, à direita. */
 .topo__nome{flex:1;min-width:0}
 .menu-card{position:relative;flex:none;align-self:flex-start;margin-right:calc(-1*var(--sp-200))}
@@ -204,9 +212,10 @@ a.tr-btn{text-decoration:none}
 .exige__cargos .ajuda__op{flex-direction:column;justify-content:center;text-align:center}
 .exige__cargos .ee-predio{max-width:112px}
 .exige__cargos .ajuda__op[aria-pressed="true"]{border-color:var(--t-brand);background:var(--t-brand-subtle);box-shadow:inset 0 0 0 1px var(--t-brand)}
-.exige__passo{display:grid;gap:var(--sp-400)}
+.exige__passo{display:grid;gap:var(--sp-400)}#redes{scroll-margin-top:var(--sp-400)}#redes h2:focus{outline:none}.exige__topo{scroll-margin-top:var(--sp-400)}
 .exige__passo .mensagem .tr-textarea{min-height:420px}
 .exige__passo ul{display:grid;gap:var(--sp-300);margin:0;padding:0;list-style:none}
+#insta:not([hidden]){display:flex;flex-wrap:wrap;gap:var(--sp-400);align-items:flex-start;border-top:var(--stroke-thin) solid var(--t-border-subtle);padding-top:var(--sp-400)}#insta img{width:100%;max-width:280px;height:auto;border-radius:var(--r-md)}.insta__lado{flex:1 1 280px;display:grid;gap:var(--sp-300)}.exige__passo .insta__lado li{display:list-item}.insta__lado ol{margin:0;padding-left:var(--sp-500);display:grid;gap:var(--sp-200)}
 .conta-pedidos{display:grid;gap:var(--sp-300);justify-items:start;border-top:var(--stroke-thin) solid var(--t-border-subtle);padding-top:var(--sp-400)}.conta-pedidos b{font:700 28px/36px var(--font-display)}.conta-pedidos #total:empty{display:none}
 .hashtag{font:700 20px/32px var(--font-display);overflow-wrap:anywhere}
 .exige__passo #post{min-height:232px;width:100%}
@@ -327,7 +336,7 @@ const ufDe=p=>p.uf||'SP',doLugar=p=>!R||p.c==='pres'||(ufDe(p)===S.uf&&(!exLocal
 const COM=R&&new Set([...R.votacoes.flatMap(v=>Object.keys(v.vt)),...R.eventos.flatMap(e=>Object.keys(e.s))]),temNada=p=>R&&!['pref','gov','pres'].includes(p.c)&&!COM.has(p.id);
 const daLista=p=>doLugar(p)&&!temNada(p),temDados=c=>POL.some(p=>p.c===c&&daLista(p));
 const onde=p=>p.c==='pres'?'Brasil':R?(exLocal(p.c)?'São Paulo':ufDe(p)):(p.c==='pref'||p.c==='ver')?(S.cidade||'sua cidade'):(S.uf||'UF');
-const avisoDados=p=>{const cid=p.c==='pref'||p.c==='ver';return `<div class="breve">${ilustra('breve')}<div><p class="tr-msg__title">${R?'Dados em breve':`Dados ${cid?'da sua cidade':'do seu estado'} em breve`}</p><p class="suave">${R?'Começamos por quem vota. Sanções, vetos e decretos chegam depois.':`${p.c==='pref'?'A prefeitura':p.c==='ver'?'A câmara municipal':p.c==='gov'?'O governo do estado':'A assembleia'} ainda não publica ${p.c==='pref'||p.c==='gov'?'decisões':'votos e presenças'} num formato que a gente consiga ler. Avisamos quando chegar.`}</p>${R?'':`<a class="tr-btn" href="#exigir" data-ex="${p.c}" style="margin-top:var(--sp-200)">${I('megafone')}Exigir os dados</a>`}</div></div>`};
+const avisoDados=p=>{const cid=p.c==='pref'||p.c==='ver';return `<div class="breve">${ilustra('breve')}<div><p class="tr-msg__title">${R?'Dados em breve':`Dados ${cid?'da sua cidade':'do seu estado'} em breve`}</p><p class="suave">${R?'Começamos por quem vota. Sanções, vetos e decretos chegam depois.':`${p.c==='pref'?'A prefeitura':p.c==='ver'?'A câmara municipal':p.c==='gov'?'O governo do estado':'A assembleia'} ainda não publica ${p.c==='pref'||p.c==='gov'?'decisões':'votos e presenças'} num formato que a gente consiga ler. Avisamos quando chegar.`}</p>${R?'':`<div class="tr-btn-group" style="margin-top:var(--sp-200)"><a class="tr-btn" href="#exigir" data-ex="${p.c}">${I('megafone')}Exigir os dados</a><a class="tr-btn" href="#redes" data-ex="${p.c}">${I('voz')}Cobre nas redes</a></div>`}</div></div>`};
 const VOT=R?R.votacoes:[
 {id:'c1',casa:'dep',d:'2026-11-18',pa:'Saúde',f:'Amplia o horário dos postos de saúde até as 22h em cidades grandes',r:'Aprovado'},
 {id:'c2',casa:'dep',d:'2026-11-18',pa:'Educação',f:'Cria bolsa para alunos do ensino médio que fizerem estágio',r:'Aprovado'},
@@ -462,7 +471,7 @@ const ls=[...vsem.map(v=>[vt(v)==='falta',minhas().includes(v.pa),linha(v)]),...
 l.push({k:'semana',ico:'calendario',r:'Nessa semana',sub:`${conta(vsem.length,'votação','votações')}, faltou em ${fs}`,t:`Nessa semana <span class="tr-body-sm apoio">· ${faixa(SEM_INI,SEM_FIM)}</span>`,itens:ls,nada:'Nenhuma votação com voto registrado.',fim:sil.length?aviSil(`Faz 30 dias que não fala de <strong>${sil.join(' nem de ').toLowerCase()}</strong>.`):''});
 return l};
 const partes=p=>{const e=doCard(p.id),l=partesDe(p),ehNum=x=>x.num!==undefined,sozinha=l.filter(ehNum).length===1;
-return `<div class="partes">${l.map(x=>{const on=e.k===x.k,a=`type="button" id="pt-${p.id}-${x.k}" data-parte="${p.id}|${x.k}" aria-expanded="${on}"${on?` aria-controls="dt-${p.id}"`:''}`;
+return `<div class="partes" style="--n:${l.length}">${l.map(x=>{const on=e.k===x.k,a=`type="button" id="pt-${p.id}-${x.k}" data-parte="${p.id}|${x.k}" aria-expanded="${on}"${on?` aria-controls="dt-${p.id}"`:''}`;
 const b=ehNum(x)?`<button ${a} class="parte parte--num${sozinha?' parte--larga':''}"><span class="numero__rotulo">${I(x.ico)}${x.rot||'Faltou em'}</span><b>${x.num}</b><small>${x.sub}</small></button>`:`<button ${a} class="parte">${I(x.ico)}<span class="parte__txt"><strong>${x.r}</strong><small>${x.sub}</small></span></button>`;
 return [x,b,on]}).reduce((h,[x,b,on],i,todos)=>{/* No celular, o detalhe dos números abre embaixo dos dois, e não entre eles. */const d=x=>detalhe(p,x,e);return h+b+(ehNum(x)?(ehNum(todos[i+1][0])?'':(y=>y?d(y[0]):'')(todos.find(t=>t[2]&&ehNum(t[0])))):on?d(x):'')},'')}</div>`};
 const detalhe=(p,x,e)=>{const fs=x.filtros,f=fs&&(fs.find(y=>y[0]===e.f)||fs.find(y=>y[2].length)||fs[0]),l=fs?(f?f[2]:[]):x.itens,n=e.n||3,resto=l.length-n;
@@ -492,6 +501,21 @@ const meta=p=>[CARGO[p.c],p.p,onde(p)].filter(Boolean).join(' · ');
 const pauta=(attrs,txt,on)=>`<button type="button" class="ee-pauta" ${attrs} aria-pressed="${!!on}">${txt}</button>`;
 const comIco=pa=>I(icoPauta(pa))+pa;
 
+/* O que cada cargo faz: página Deveres de cargos e a interrogação ao lado do cargo no Tô de olho. */
+const DEVERES=[['cidade','Na cidade',[
+['pref','Prefeito','4 anos','Governa',[['hospital','Postos de saúde, creches e escolas municipais'],['transporte','Ruas, lixo e ônibus'],['caneta','Sanciona ou veta leis da cidade']],'Polícia: isso é com o governador.'],
+['ver','Vereador','4 anos','Faz leis',[['lei','Cria leis da cidade'],['orcamento','Aprova o orçamento da prefeitura'],['fiscaliza','Fiscaliza o prefeito']],'Asfaltar rua ou contratar médico: quem executa é a prefeitura.']]],
+['mapa','No estado',[
+['gov','Governador','4 anos','Governa',[['policia','Polícia e escolas estaduais'],['estrada','Hospitais e estradas do estado'],['caneta','Sanciona ou veta leis do estado']],'Aposentadoria do INSS: isso é com o Congresso.'],
+['est','Deputado estadual','4 anos','Faz leis',[['lei','Cria leis do estado'],['orcamento','Aprova o orçamento do estado'],['fiscaliza','Fiscaliza o governador']],'Leis federais, como as da aposentadoria do INSS.']]],
+['brasil','No Brasil',[
+['pres','Presidente da República','4 anos · 1 no país','Governa',[['ministerio','Comanda os ministérios'],['caneta','Sanciona ou veta leis do Congresso'],['mp','Edita medidas provisórias e decretos']],'Criar lei sozinho: medida provisória só continua valendo se o Congresso aprovar.'],
+['dep','Deputado federal','4 anos · 513 no país','Faz leis',[['lei','Cria e vota leis para o país todo'],['orcamento','Aprova o orçamento e indica emendas'],['fiscaliza','Fiscaliza o governo federal']],'Administrar hospital, escola ou posto: isso é de quem governa.'],
+['sen','Senador','8 anos · 81 no país, 3 por estado','Faz leis',[['lei','Revisa e vota leis da Câmara'],['indica','Aprova indicações, como ministros do STF'],['mapa','Representa o seu estado']],'Fazer obras ou contratar serviços.']]]];
+/* Ajuda do cargo sem sair da tela (pedido da Kathleen, 01/01/2027): abre ao passar o mouse; no toque e no teclado, ao acionar o botão. */
+const ajudaCargo=(c,t)=>{const [,,,papel,faz,nao]=DEVERES.flatMap(n=>n[2]).find(x=>x[0]===c),l=lugar(),df=l.uf==='DF',tx=x=>df&&(c==='est'||c==='gov')?x.replace('do estado','do Distrito Federal').replace('estaduais','públicas'):x;
+return `<span class="oque"><button type="button" class="tr-btn tr-btn--subtle tr-btn--icon" data-oque="${c}" aria-expanded="false" aria-controls="oque-${c}" aria-label="O que faz: ${t}">${I('ajuda')}</button><div class="tr-popover" id="oque-${c}" role="group" aria-label="O que faz: ${t}" hidden><p class="tr-subtitle">${papel}</p><ul>${faz.map(([k,x])=>`<li>${I(k)}<span>${tx(x)}</span></li>`).join('')}</ul>${c==='gov'&&l.cid&&semPrefeitura(l)?`<p>${SEM_PREF[l.uf][0]}</p>`:''}<p><strong>Não é com esse cargo:</strong> ${nao.charAt(0).toLowerCase()+nao.slice(1)}</p></div></span>`};
+
 const views={
 inicio(){return `<section class="band hero tr-inverse"><div class="wrap">
 <div><h1>Na urna aparece <span class="risca">FIM</span>.<br><span class="ee-grifo">Pra gente, é só o começo.</span></h1>
@@ -516,7 +540,7 @@ inicio(){return `<section class="band hero tr-inverse"><div class="wrap">
 <div class="regras">
 ${[['igual','Independente e apartidário','Sem dinheiro de partido ou candidato. O mesmo critério para todos.'],['fatos','Fato, não opinião','Mostramos o que fizeram. Quem julga é você.'],['fora','Fonte oficial','Toda informação tem link para conferir.'],['cadeado','Seus dados são seus',R?'Sem conta e sem cadastro. Suas escolhas ficam só no seu aparelho.':'Não vendemos nem compartilhamos.']].map(([k,t,x])=>`<div class="regra">${assunto(k)}<div><h3 class="tr-subtitle">${t}</h3><p class="suave">${x}</p></div></div>`).join('')}
 </div></div></section>
-<section class="band"><div class="wrap chama">${ilustra('breve')}<div class="pilha"><h2 class="tr-title-2">Sua cidade ou seu estado ainda não está aqui?</h2><p class="suave">A lei garante: você pode pedir os votos e as faltas dos seus políticos, de graça. O pedido já vem pronto.</p><a class="tr-btn tr-btn--lg" href="#exigir" data-ex="">${I('megafone')}Exigir os dados</a></div></div></section>
+<section class="band"><div class="wrap chama">${ilustra('breve')}<div class="pilha"><h2 class="tr-title-2">Sua cidade ou seu estado ainda não está aqui?</h2><p class="suave">A lei garante: você pode pedir os votos e as faltas dos seus políticos, de graça. O pedido já vem pronto.</p><div class="tr-btn-group"><a class="tr-btn tr-btn--lg" href="#exigir" data-ex="">${I('megafone')}Exigir os dados</a><a class="tr-btn tr-btn--lg" href="#redes" data-ex="">${I('voz')}Cobre nas redes</a></div></div></div></section>
 <section class="band faixa-clara"><div class="wrap duvidas">${ilustra('espia')}<div class="pilha" style="gap:var(--sp-500)"><h2 class="tr-title-2">Perguntas frequentes</h2><div class="tr-accordion">
 <details><summary>Quanto custa?</summary><p>${R?'Nada. O site é gratuito.':'Nada. O resumo semanal é gratuito.'}</p></details>
 <details><summary>Quais cargos vocês acompanham?</summary><p>${R?'Deputados federais e senadores de todos os estados, deputados estaduais de São Paulo e vereadores da cidade de São Paulo. '+(EXEC.length?'Também o presidente, o governador e o prefeito de São Paulo: leis sancionadas, vetos e medidas provisórias.':'As decisões de prefeito, governador e presidente chegam depois.')+' Não é de São Paulo? <a class="tr-link" href="#exigir" data-ex="">Exija os dados da sua cidade</a>.':'De vereador a presidente. Onde a cidade ou o estado ainda não publica os dados, avisamos.'}</p></details>
@@ -594,7 +618,7 @@ const sugestao=()=>{const p=pol('pr');return `<div class="tr-card tracejado"><sp
 const sec=([c,t])=>{const ha=temDados(c);const seg=S.seg.map(pol).filter(p=>p.c===c);
 const abre=(t,cls='')=>`<button type="button" class="tr-btn ${cls}" data-pick="${c}">${I('mais')}${t}</button>`;
 return `<section class="cargo-sec" id="sec-${c}" role="tabpanel" aria-labelledby="aba-${c}">
-<div class="cargo-topo">${ilustra(c)}<h2 class="tr-title-3">${t} <span class="tr-body-sm apoio">${seg.length?'de olho em '+seg.length:'ninguém no seu radar ainda'}</span></h2>
+<div class="cargo-topo">${ilustra(c)}<div class="cargo-topo__txt"><div><h2 class="tr-title-3">${t}</h2>${ajudaCargo(c,t)}</div><p class="tr-body-sm apoio">${seg.length?'de olho em '+seg.length:'ninguém no seu radar ainda'}</p></div>
 ${c==='pres'&&seg.length?`<button type="button" class="tr-btn tr-btn--subtle" data-ocultar="pres">Ocultar cargo</button>`:!seg.length||!ha||c==='pref'||c==='gov'||S.picker===c?'':abre('Ficar de olho em mais um')}</div>
 ${S.picker===c?picker(c):''}
 ${seg.length?`<div class="cards-pol">${seg.map(card).join('')}</div>`
@@ -617,16 +641,7 @@ ${S.ocultos.length?`<p class="tr-body-sm apoio">Cargo oculto: ${S.ocultos.map(c=
 </div></section>`},
 
 cargos(){/* O mascote responde primeiro; abaixo, a lista completa. [id, nome, prazo e quantidade, papel, o que faz [ícone, texto], o que não é com o cargo] */
-const N=[['cidade','Na cidade',[
-['pref','Prefeito','4 anos','Governa',[['hospital','Postos de saúde, creches e escolas municipais'],['transporte','Ruas, lixo e ônibus'],['caneta','Sanciona ou veta leis da cidade']],'Polícia: isso é com o governador.'],
-['ver','Vereador','4 anos','Faz leis',[['lei','Cria leis da cidade'],['orcamento','Aprova o orçamento da prefeitura'],['fiscaliza','Fiscaliza o prefeito']],'Asfaltar rua ou contratar médico: quem executa é a prefeitura.']]],
-['mapa','No estado',[
-['gov','Governador','4 anos','Governa',[['policia','Polícia e escolas estaduais'],['estrada','Hospitais e estradas do estado'],['caneta','Sanciona ou veta leis do estado']],'Aposentadoria do INSS: isso é com o Congresso.'],
-['est','Deputado estadual','4 anos','Faz leis',[['lei','Cria leis do estado'],['orcamento','Aprova o orçamento do estado'],['fiscaliza','Fiscaliza o governador']],'Leis federais, como as da aposentadoria do INSS.']]],
-['brasil','No Brasil',[
-['pres','Presidente da República','4 anos · 1 no país','Governa',[['ministerio','Comanda os ministérios'],['caneta','Sanciona ou veta leis do Congresso'],['mp','Edita medidas provisórias e decretos']],'Criar lei sozinho: medida provisória só continua valendo se o Congresso aprovar.'],
-['dep','Deputado federal','4 anos · 513 no país','Faz leis',[['lei','Cria e vota leis para o país todo'],['orcamento','Aprova o orçamento e indica emendas'],['fiscaliza','Fiscaliza o governo federal']],'Administrar hospital, escola ou posto: isso é de quem governa.'],
-['sen','Senador','8 anos · 81 no país, 3 por estado','Faz leis',[['lei','Revisa e vota leis da Câmara'],['indica','Aprova indicações, como ministros do STF'],['mapa','Representa o seu estado']],'Fazer obras ou contratar serviços.']]]];
+const N=DEVERES;
 return `<section class="band"><div class="wrap pilha" style="gap:var(--sp-1000)"><div class="pilha"><h1 class="tr-title-1">De quem é a responsabilidade?</h1><p class="suave">Para cobrar a pessoa certa.</p></div>
 ${ZOINHO?`<section class="ajuda" id="ajuda" aria-label="Tire sua dúvida">${ajuda()}</section>`:''}
 ${N.map(([ic,t,cs])=>`<section class="nivel"><h2 class="tr-title-2">${I(ic)}${t}</h2><div class="nivel__cards">${cs.map(([id,n,m,papel,faz,nao])=>`<article class="tr-card cargo"><div class="cargo__desenho">${ilustra(id)}</div><div class="cargo__corpo"><div><h3 class="tr-title-3">${n}</h3><p class="tr-body-sm apoio">${papel} · ${m}</p></div>
@@ -668,14 +683,17 @@ const deCid=c=>`${['Rio de Janeiro','Recife'].includes(c)?'do':'de'} ${c}`;
 const exOrgao=({uf,cid,c})=>c==='ver'?`Câmara Municipal ${deCid(cid)}`:c==='pref'?`Prefeitura ${deCid(cid)}`:uf==='DF'?(c==='est'?'Câmara Legislativa do Distrito Federal':'Governo do Distrito Federal'):c==='est'?`Assembleia Legislativa ${EST[uf]}`:`Governo do Estado ${EST[uf]}`;
 const daqui=n=>{const d=new Date();d.setDate(d.getDate()+n);return `${d.getDate()} de ${MES[d.getMonth()]}`};
 views.exigir=()=>{const x=exDe();return x.ok?exPedido(x):exForm(x)};
-const exForm=x=>`<section class="band"><div class="col"><div class="pilha"><h1 class="tr-title-1" tabindex="-1">Exija os dados <span class="ee-grifo">de onde você vota</span></h1>
-<p class="suave">Você tem direito de saber como seus políticos votam e quando faltam. Pedir é de graça, e o órgão é obrigado por lei a responder.</p></div>
+/* #redes: só o "Cobre nas redes", sem passar pelo pedido (pedido da Kathleen, 01/01/2027). Mesma escolha de lugar e cargo do #exigir. */
+views.redes=()=>{const x=exDe();return x.ok?exPedido(x,true):exForm(x,true)};
+const exRota=()=>location.hash==='#redes'?'#redes':'#exigir';
+const exForm=(x,so)=>`<section class="band"><div class="col"><div class="pilha"><h1 class="tr-title-1 exige__topo" tabindex="-1">${so?'Cobre nas redes':'Exija'} os dados <span class="ee-grifo">de onde você vota</span></h1>
+<p class="suave">${so?'Escolha o lugar e o cargo. O texto, a imagem e a hashtag já vêm prontos.':'Você tem direito de saber como seus políticos votam e quando faltam. Pedir é de graça, e o órgão é obrigado por lei a responder.'}</p></div>
 <form class="pilha" id="fEx" style="gap:var(--sp-500)" novalidate>
 ${campoUF(x.uf,'Seu estado')}
 ${x.uf?`<fieldset class="exige__cargos"><legend class="tr-label">De quem você quer os dados?</legend>${exCargos(x.uf).map(([c,t])=>`<button type="button" class="ajuda__op" data-exc="${c}" aria-pressed="${x.c===c}">${ilustra(c)}<span>${t}</span></button>`).join('')}</fieldset>`:''}
 ${x.uf&&exLocal(x.c)?`${campoCidade(x.cid,'Sua cidade')}`:''}
 <p class="tr-error-msg" id="zerro" role="alert"></p>
-<button type="submit" class="${B.pri}" style="align-self:flex-start">${I('megafone')}Exigir os dados</button></form>
+<div class="tr-btn-group"><button type="submit" class="${so?B.secLg:B.pri}" data-rota="#exigir">${I('megafone')}Exigir os dados</button><button type="submit" class="${so?B.pri:B.secLg}" data-rota="#redes">${I('voz')}Cobre nas redes</button></div></form>
 <p class="tr-body-sm apoio">Deputados federais e senadores não precisam de pedido: os votos deles já são públicos. Eles já estão aqui, de todos os estados.</p></div></section>`;
 const exTopo=(x,t,sub)=>`<div class="tr-btn-group">${S.ex.de?`<a class="tr-btn tr-btn--subtle" href="#cadastro">${I('voltar')}Voltar para a escolha</a>`:''}<button type="button" class="tr-btn tr-btn--subtle" data-exv="1">${S.ex.de?'':I('voltar')}Trocar lugar ou cargo</button></div>
 <div class="etapa__topo">${ilustra(x.c)}<div><h1 class="tr-title-1" tabindex="-1">${t}</h1><p class="suave">${sub}</p></div></div>`;
@@ -687,18 +705,33 @@ return `<p>Ainda não temos o endereço certo deste órgão. Para achar:</p><ul>
 /* No lugar dos eleitos, quando ainda não temos os dados daquele lugar (pedido da Kathleen, 01/01/2027). Deputados federais e senadores já têm voto público: ali a falha só pode ser de carregamento. */
 const semDados=c=>{if(c==='dep'||c==='sen')return '<p class="suave" role="status">Não deu para carregar estes nomes. Confira sua internet e abra a página de novo.</p>';
 const l=lugar(),[o,que]={pref:[`a prefeitura ${deCid(esc(l.cid))}`,'as decisões'],ver:[`os vereadores ${deCid(esc(l.cid))}`,'os votos e as faltas'],gov:[`o governo ${EST[l.uf]}`,'as decisões'],est:[`os deputados ${l.uf==='DF'?'distritais':'estaduais'} ${EST[l.uf]}`,'os votos e as faltas']}[c];
-return `<div class="vazio">${ilustra('breve')}<div><p class="tr-subtitle">Ainda não temos ${o}</p><p class="suave">Você pode exigir ${que}. É de graça, e o pedido já vem pronto.</p><a class="tr-btn tr-btn--primary" href="#exigir" data-ex="${c}" data-pronto="1">${I('megafone')}Exigir os dados</a></div></div>`};
+return `<div class="vazio">${ilustra('breve')}<div><p class="tr-subtitle">Ainda não temos ${o}</p><p class="suave">Você pode exigir ${que}. É de graça, e o pedido já vem pronto. Ou cobre nas redes, com texto e hashtag prontos.</p><div class="tr-btn-group"><a class="tr-btn tr-btn--primary" href="#exigir" data-ex="${c}" data-pronto="1">${I('megafone')}Exigir os dados</a><a class="tr-btn" href="#redes" data-ex="${c}" data-pronto="1">${I('voz')}Cobre nas redes</a></div></div></div>`};
 /* Endereço que abre o pedido já pronto para o mesmo órgão: #exigir-sc-ver-florianopolis. */
 const exHash=({uf,c,cid})=>`#exigir-${uf.toLowerCase()}-${c}${exLocal(c)?'-'+chaveCid(cid).replace(/ /g,'-'):''}`;
 const exLe=()=>{const m=/^#exigir-([a-z]{2})-(ver|pref|est|gov)(?:-([a-z-]+))?$/.exec(location.hash);if(!m)return;const uf=m[1].toUpperCase(),c=m[2];if(!EST[uf]||!exCargos(uf).some(k=>k[0]===c))return;const cid=exLocal(c)?achaCidade(uf,m[3]||'')||'':'';S.ex={uf,c,cid,ok:!exLocal(c)||!!cid}};
 const REDES=[['whats','WhatsApp','https://wa.me/?text='],['x','X','https://x.com/intent/post?text='],['threads','Threads','https://www.threads.net/intent/post?text=']];
-const exRedes=(x,org)=>`<section class="tr-card exige__passo" id="redes"><h2 class="tr-title-3">3. Cobre nas redes</h2><p>Peça dados abertos: informação que qualquer pessoa consulta na internet, sem precisar pedir.</p>
+const exRedes=(x,org,so)=>`<section class="tr-card exige__passo" id="redes"><h2 class="tr-title-3" tabindex="-1">${so?'Seu texto está pronto':'3. Cobre nas redes'}</h2><p>Peça dados abertos: informação que qualquer pessoa consulta na internet, sem precisar pedir.</p>
 <p class="hashtag"><span class="ee-grifo">${HASHTAG(x)}</span></p><p class="suave">Use sempre esta hashtag. Ela junta todo mundo que cobra o mesmo órgão.</p>
 <div class="tr-field" style="max-width:none"><label class="tr-label" for="post">Seu texto (mude como quiser)</label><textarea class="tr-textarea" id="post">${esc(POSTAGEM({...x,orgao:org,link:SITE+exHash(x)}))}</textarea></div>
 <div class="tr-btn-group">${navigator.share?`<button type="button" class="${B.pri}" id="partilha">${I('megafone')}Compartilhar</button>`:''}<button type="button" class="${navigator.share?B.secLg:B.pri}" id="copiaPost">${I('copiar')}Copiar o texto</button></div>
 <p class="tr-body-sm apoio" id="postMsg" role="status"></p>
-<div class="tr-btn-group">${REDES.map(([k,t,u])=>`<a class="tr-btn" data-rede="${u}" href="${u}" target="_blank" rel="noopener">${I('fora')}${t}</a>`).join('')}</div>
-<p class="tr-body-sm apoio">No Instagram e no Facebook, copie o texto e cole na publicação. Cobre o órgão, sem ofender ninguém. Só aparece nas redes o que você publicar.</p></section>`;
+<div class="tr-btn-group">${REDES.map(([k,t,u])=>`<a class="tr-btn" data-rede="${u}" href="${u}" target="_blank" rel="noopener">${I('fora')}${t}</a>`).join('')}<button type="button" class="tr-btn" id="abreInsta" aria-expanded="false" aria-controls="insta">${I('imagem')}Instagram</button></div>
+<div id="insta" hidden></div>
+<p class="tr-body-sm apoio">No Facebook, copie o texto e cole na publicação. Cobre o órgão, sem ofender ninguém. Só aparece nas redes o que você publicar.</p></section>`;
+/* Instagram: a imagem fica pronta ao abrir o painel, porque o celular só deixa compartilhar logo depois do toque. Vai sem texto junto: no iPhone, o texto pode derrubar a imagem. */
+let cartaz=null;
+const copiaPost=(ok,ruim)=>{const t=document.getElementById('post');try{return navigator.clipboard.writeText(t.value).then(ok,ruim)}catch(e){ruim()}};
+const abreInsta=async b=>{const d=document.getElementById('insta');if(!d.hidden){d.hidden=true;b.setAttribute('aria-expanded','false');return}
+d.hidden=false;b.setAttribute('aria-expanded','true');d.innerHTML='<p role="status">Preparando a imagem...</p>';
+const x={...S.ex},org=exOrgao(x);
+try{cartaz=await CARTAZ(x,org)}catch(e){d.innerHTML='<p role="status">Não deu para criar a imagem. Copie o texto e use uma imagem sua.</p>';return}
+if(!d.isConnected)return;
+const u=URL.createObjectURL(cartaz),cel=!!(navigator.canShare&&navigator.canShare({files:[cartaz]})&&matchMedia('(pointer:coarse)').matches);
+d.innerHTML=`<img src="${u}" width="1080" height="1350" alt="Imagem para publicar: ${esc(org)}. ${esc(PERGUNTA(x))} ${HASHTAG(x)}">
+<div class="insta__lado"><h3 class="tr-title-3">Sua imagem está pronta</h3><p>O Instagram não recebe o texto pronto. Por isso, são dois passos:</p>
+<ol>${cel?'<li>Toque em “Levar para o Instagram” e escolha o Instagram. A legenda já vai copiada.</li><li>Na publicação, segure o dedo no campo da legenda e cole.</li>':'<li>Baixe a imagem e copie a legenda.</li><li>No Instagram, crie uma publicação com a imagem e cole a legenda.</li>'}</ol>
+<div class="tr-btn-group">${cel?`<button type="button" class="${B.pri}" id="levaInsta">${I('megafone')}Levar para o Instagram</button>`:''}<a class="${cel?B.secLg:B.pri}" href="${u}" download="${cartaz.name}">${I('baixar')}Baixar a imagem</a><button type="button" class="${B.secLg}" id="copiaLegenda">${I('copiar')}Copiar a legenda</button></div>
+<p class="tr-body-sm apoio" id="instaMsg" role="status"></p></div>`};
 /* Contador: soma 1 por órgão, sem nome. O aparelho lembra o que já foi marcado; o banco limita por conexão. */
 const exChave=x=>exHash(x).slice(8);
 const jaPedi=()=>{try{return JSON.parse(localStorage.getItem('eaieleito-pedidos')||'[]')}catch(e){return []}};
@@ -706,10 +739,13 @@ const exConta=x=>CONTADOR.url?`<div class="conta-pedidos"><p id="total" role="st
 const conta=async(f,x)=>{const r=await fetch(`${CONTADOR.url}/rest/v1/rpc/${f}`,{method:'POST',headers:{apikey:CONTADOR.chave,'Content-Type':'application/json'},body:JSON.stringify({p_orgao:exChave(x)})});if(!r.ok)throw new Error(r.status);return r.json()};
 const mostraTotal=n=>{const e=document.getElementById('total');if(e)e.innerHTML=n>0?`<b>${n.toLocaleString('pt-BR')}</b> ${n===1?'pessoa diz que já pediu':'pessoas dizem que já pediram'}`:'Ninguém marcou ainda. Comece você.'};
 const carregaTotal=()=>{const e=document.getElementById('total');if(!e||e.dataset.ok)return;e.dataset.ok=1;const k=exChave(S.ex);conta('pedidos_total',S.ex).then(n=>{if(S.ex&&S.ex.ok&&exChave(S.ex)===k)mostraTotal(n)}).catch(()=>{})};
-const exPedido=x=>{const org=exOrgao(x),leg=x.c==='ver'||x.c==='est',volta=corpo=>`<section class="band"><div class="col">${corpo}</div></section>`;
+const exPedido=(x,so)=>{const org=exOrgao(x),leg=x.c==='ver'||x.c==='est',volta=corpo=>`<section class="band"><div class="col">${corpo}</div></section>`;
 if(exLocal(x.c)&&semPrefeitura(x))return volta(`${exTopo({c:'gov'},'Aqui o pedido é para o governo do estado',SEM_PREF[x.uf][0])}<button type="button" class="${B.pri}" data-exg="1" style="align-self:flex-start">${I('megafone')}Pedir ao governo de Pernambuco</button>`);
 if(x.uf==='SP'&&(x.c==='est'||x.c==='gov'||x.cid==='São Paulo'))return volta(leg?`${exTopo(x,'Esses dados já estão aqui','Nem precisa pedir. É só escolher em quem ficar de olho.')}<a class="${B.pri}" href="#cadastro" data-ed="1" data-abre="${x.c}" style="align-self:flex-start">${I('olho')}Ficar de olho</a>`
 :`${exTopo(x,'Este é por nossa conta','São Paulo é o nosso ponto de partida. Sanções, vetos e decretos chegam depois dos votos.')}<a class="tr-btn tr-btn--lg" href="#semana" style="align-self:flex-start">Ver o Tô de olho</a>`);
+if(so)return volta(`${exTopo(x,'Cobre nas redes',`Quem você cobra: <strong>${esc(org)}</strong>`)}
+${exRedes(x,org,true)}
+<section class="tr-card exige__passo"><h2 class="tr-title-3">Quer resposta por escrito?</h2><p>Faça também o pedido formal. É de graça, e o órgão é obrigado por lei a responder.</p><a class="tr-btn tr-btn--lg" href="#exigir" style="justify-self:start">${I('megafone')}Exigir os dados</a></section>`);
 const itens=leg?[['urna','Como cada um votou'],['calendario','Quem faltou às sessões, e por quê'],['grupo','Quem foi às comissões e audiências públicas']]:[['caneta','Leis sancionadas'],['veto','Vetos, com os motivos'],['documento','Decretos'],['calendario','Agenda oficial']];
 return volta(`${exTopo(x,'Seu pedido está pronto',`Para: <strong>${esc(org)}</strong>`)}
 <section class="tr-card exige__passo"><h2 class="tr-title-3">1. Copie o pedido</h2><ul>${itens.map(([k,t])=>`<li>${assunto(k)}<span>${t}</span></li>`).join('')}</ul>
@@ -723,7 +759,9 @@ ${exRedes(x,org)}
 <li>${assunto('calendario')}<span>O prazo é de <strong>20 dias</strong>. Enviando hoje, seria por volta de ${daqui(20)}. O órgão pode pedir mais 10 dias, se explicar por quê.</span></li>
 <li>${assunto('megafone')}<span>Negaram? Você tem 10 dias para recorrer. Ninguém respondeu? Reclame na ouvidoria: atrasar de propósito é contra a lei.</span></li></ul>
 <a class="tr-link" href="${LAI}" target="_blank" rel="noopener">${I('fora','ee-ico--sm')}Lei de Acesso à Informação (artigos 10, 11, 12, 15 e 32)</a></section>`)};
-const mostraEx=()=>{render();scrollTo(0,0);const h=app.querySelector('h1');if(h)h.focus({preventScroll:true})};
+/* Em #redes, a página já abre na parte de compartilhar, e não no topo (pedido da Kathleen, 01/01/2027). Sem lugar escolhido, abre na escolha. */
+const vaiRedes=()=>{const d=location.hash==='#redes'&&(document.getElementById('redes')||app.querySelector('h1'));if(!d)return false;d.scrollIntoView();(d.querySelector('h2')||d).focus({preventScroll:true});return true};
+const mostraEx=()=>{render();if(vaiRedes())return;scrollTo(0,0);const h=app.querySelector('h1');if(h)h.focus({preventScroll:true})};
 
 /* Peças do perfil, iguais para todos os cargos */
 const moldura=(cabeca,principal,lado)=>`<section class="band"><div class="wrap pilha" style="gap:var(--sp-600)">${cabeca}<div class="perfil"><div class="perfil__principal">${principal}</div><aside class="perfil__lado">${lado}</aside></div></div></section>`;
@@ -894,6 +932,14 @@ document.querySelectorAll('.tr-header__nav a').forEach(a=>{const on=a.dataset.v=
 const rerender=()=>{render();salva()};
 const trocaAba=c=>{S.irAtual=c;S.picker=null;LISTA.n={};render();const b=document.getElementById('aba-'+c),y=b.parentNode.parentNode.querySelector('.cargo-sec').getBoundingClientRect().top;b.focus({preventScroll:true});if(y<0)scrollBy(0,y-b.parentNode.offsetHeight-16)};
 /* Troca de etapa: volta ao topo e leva o leitor de tela para o título novo. */
+const oque={aberto:()=>app.querySelector('[data-oque][aria-expanded="true"]'),espera:0,
+abre(b,fixo){clearTimeout(oque.espera);if(oque.aberto()!==b)oque.fecha();b.setAttribute('aria-expanded','true');if(fixo)b.dataset.fixo=1;const d=b.nextElementSibling;d.hidden=false;if(fixo)d.scrollIntoView({block:'nearest'})},
+fecha(foco){clearTimeout(oque.espera);const b=oque.aberto();if(!b)return;b.setAttribute('aria-expanded','false');delete b.dataset.fixo;b.nextElementSibling.hidden=true;if(foco)b.focus({preventScroll:true})}};
+/* Com o mouse: abre ao passar e espera um instante para fechar, para dar tempo de levar o cursor até o texto. */
+app.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const o=e.target.closest('.oque');if(o)oque.abre(o.firstElementChild);else{const b=oque.aberto();if(b&&!b.dataset.fixo){clearTimeout(oque.espera);oque.espera=setTimeout(()=>oque.fecha(),200)}}});
+document.addEventListener('click',e=>{if(!e.target.closest('.oque'))oque.fecha()});
+document.addEventListener('focusin',e=>{if(!e.target.closest('.oque'))oque.fecha()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&oque.aberto())oque.fecha(oque.aberto().parentNode.contains(document.activeElement))});
 const menuCard={aberto:()=>app.querySelector('[data-menu][aria-expanded="true"]'),
 fecha(foco){const b=menuCard.aberto();if(!b)return;b.setAttribute('aria-expanded','false');b.nextElementSibling.hidden=true;if(foco)b.focus({preventScroll:true})},
 abre(b,ultimo){menuCard.fecha();b.setAttribute('aria-expanded','true');const m=b.nextElementSibling;m.hidden=false;m.scrollIntoView({block:'nearest'});const l=m.querySelectorAll('[role=menuitem]');l[ultimo?l.length-1:0].focus({preventScroll:true})}};
@@ -921,12 +967,15 @@ else if(t.dataset.dz){S.dl=S.dp=null;S.dq='';mostraAjuda()}
 else if(t.dataset.ed){S.passo=+t.dataset.ed;if(S.passo===1)S.et=Math.max(0,etapasDe().findIndex(x=>x[0]===t.dataset.abre))}
 else if(t.dataset.ex!==undefined){const c=t.dataset.ex,l=lugar();S.ex={uf:l.uf||'',cid:l.cid||'',c:c||'',ok:!!t.dataset.pronto,de:t.dataset.pronto&&location.hash==='#cadastro'}}
 else if(t.dataset.exc){const x=exDe(),i=document.getElementById('zcid');if(i)x.cid=i.value;x.c=t.dataset.exc;render();(document.getElementById('zcid')||app.querySelector('[data-exc][aria-pressed=true]')).focus()}
-else if(t.dataset.exv){exDe().ok=false;if(location.hash!=='#exigir')history.replaceState(null,'','#exigir');mostraEx()}
+else if(t.dataset.exv){exDe().ok=false;if(location.hash!==exRota())history.replaceState(null,'',exRota());mostraEx()}
 else if(t.id==='jaPedi'){t.disabled=true;const x={...S.ex};conta('ja_pedi',x).then(n=>{try{localStorage.setItem('eaieleito-pedidos',JSON.stringify([...new Set([...jaPedi(),exChave(x)])]))}catch(er){}t.nextElementSibling.textContent='Anotado. Agora chame mais gente.';t.remove();mostraTotal(n)}).catch(()=>{t.disabled=false;t.nextElementSibling.textContent='Não deu para somar agora. Tente de novo daqui a pouco.'})}
 else if(t.dataset.rede)t.href=t.dataset.rede+encodeURIComponent(document.getElementById('post').value)
 else if(t.id==='partilha')navigator.share({text:document.getElementById('post').value}).catch(er=>{if(er.name!=='AbortError')document.getElementById('postMsg').textContent='Não deu para abrir o compartilhamento. Copie o texto e cole na rede.'})
+else if(t.id==='abreInsta')abreInsta(t)
+else if(t.id==='levaInsta'||t.id==='copiaLegenda'){const o=document.getElementById('instaMsg');copiaPost(()=>o.textContent='Legenda copiada. Agora é só colar na publicação.',()=>o.textContent='Não deu para copiar a legenda. Selecione o seu texto e copie.');
+if(t.id==='levaInsta')navigator.share({files:[cartaz]}).catch(er=>{if(er.name!=='AbortError')o.textContent='Não deu para abrir o compartilhamento. Baixe a imagem e publique pelo Instagram.'})}
 else if(t.id==='copiaPost'){const o=document.getElementById('postMsg'),falha=()=>o.textContent='Não deu para copiar. Selecione o texto e copie.';try{navigator.clipboard.writeText(document.getElementById('post').value).then(()=>o.textContent='Texto copiado. Agora é só colar na rede.',falha)}catch(er){falha()}}
-else if(t.dataset.exg){Object.assign(exDe(),{c:'gov',cid:''});if(location.hash!=='#exigir')history.replaceState(null,'','#exigir');mostraEx()}
+else if(t.dataset.exg){Object.assign(exDe(),{c:'gov',cid:''});if(location.hash!==exRota())history.replaceState(null,'',exRota());mostraEx()}
 else if(t.dataset.cobrar){S.irCobrar=true}
 else if(t.dataset.aba){S.abaE=t.dataset.aba;render();scrollTo(0,0)}
 else if(t.dataset.r){const[q,o]=t.dataset.r.split(':');S.resp[q]=S.resp[q]===o?undefined:o;render()}
@@ -938,6 +987,7 @@ else if(t.dataset.mostrar){S.ocultos=[];rerender()}
 else if(t.dataset.parte){const [id,k]=t.dataset.parte.split('|'),e=doCard(id);if(e.k===k&&LARGO.matches)return;S.parte[id]={k:e.k===k?null:k};mudaCard(id,'#'+CSS.escape(t.id))}
 else if(t.dataset.pf){const [id,f]=t.dataset.pf.split('|');Object.assign(doCard(id),{f,n:0});mudaCard(id,`[data-pf="${CSS.escape(t.dataset.pf)}"]`)}
 else if(t.dataset.pmais){const id=t.dataset.pmais,e=doCard(id),n=e.n||3;e.n=n+5;document.getElementById('card-'+id).querySelector('.partes').outerHTML=partes(pol(id));const l=document.querySelectorAll(`#dt-${CSS.escape(id)} .lista>.feito`)[n];if(l){l.tabIndex=-1;l.focus({preventScroll:true})}}
+else if(t.dataset.oque){if(t.dataset.fixo)oque.fecha();else oque.abre(t,true)}
 else if(t.dataset.menu){if(t.getAttribute('aria-expanded')==='true')menuCard.fecha(true);else menuCard.abre(t)}
 else if(t.dataset.unf){S.seg=S.seg.filter(x=>x!==t.dataset.unf);rerender()}
 else if(t.dataset.pick!==undefined){S.picker=t.dataset.pick||null;S.buscaC='';LISTA.n={};render();const i=document.querySelector('.buscaC');if(i)i.focus()}
@@ -963,7 +1013,7 @@ if(e.key==='Enter'&&!combo.ul().hidden){const o=combo.ul().querySelectorAll('[ro
 if(e.key==='Enter'&&t.matches('form input:not([type=checkbox])')){e.preventDefault();envia(t.form)}});
 app.addEventListener('submit',e=>{e.preventDefault();
 if(e.target.id==='fEx'){const x=exDe(),i=document.getElementById('zcid'),c=i&&achaCidade(x.uf,i.value),m=!x.uf?'Escolha seu estado.':!x.c?'Escolha de quem você quer os dados.':i&&!c?'Escolha uma cidade da lista.':'';
-if(m){document.getElementById('zerro').textContent=m;(i||document.getElementById('zuf')).focus();return}x.cid=i?c:'';x.ok=true;mostraEx();return}
+if(m){document.getElementById('zerro').textContent=m;(i||document.getElementById('zuf')).focus();return}x.cid=i?c:'';x.ok=true;const r=e.submitter&&e.submitter.dataset.rota;if(r&&r!==location.hash)history.replaceState(null,'',r);mostraEx();return}
 if(e.target.id==='fOnde'||e.target.id==='fLugar'){const u=document.getElementById('zuf').value,i=document.getElementById('zcid'),c=u&&achaCidade(u,i?i.value:'');
 if(!c){document.getElementById('zerro').textContent=!u?'Escolha o estado.':i.value.trim()?`Não achei essa cidade em ${nomeUF(u)}. Confira o nome ou escolha na lista.`:'Escolha a cidade.';(u?i:document.getElementById('zuf')).focus();if(i&&i.value.trim())combo.fecha();return}
 if(e.target.id==='fLugar'){S.uf=u;S.cidade=c;S.lu=undefined;S.zl=null;S.passo=1;S.et=0;mudaEtapa();return}
@@ -973,9 +1023,9 @@ emI.removeAttribute('aria-invalid');er.textContent='';
 if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){emI.setAttribute('aria-invalid','true');er.textContent='Confira o e-mail: parece que falta algo.';emI.focus();return}
 if(!lg){er.textContent='Para receber o resumo, marque a concordância com o uso dos dados.';return}
 S.email=em;S.nome=document.getElementById('nome').value.trim();S.ok=true;S.passo=4;rerender();scrollTo(0,0)});
-addEventListener('hashchange',()=>{if(location.hash==='#cadastro'&&S.passo===4)S.passo=1;S.filtroP='todas';S.picker=null;S.verTudo=null;LISTA.q={};LISTA.n={};exLe();render();const c=S.irCobrar&&document.getElementById('cobrar');S.irCobrar=false;if(c){const m=c.querySelector('.mensagem');if(m)m.open=true;c.scrollIntoView()}else scrollTo(0,0)});
+addEventListener('hashchange',()=>{if(location.hash==='#cadastro'&&S.passo===4)S.passo=1;S.filtroP='todas';S.picker=null;S.verTudo=null;LISTA.q={};LISTA.n={};exLe();render();const c=S.irCobrar&&document.getElementById('cobrar');S.irCobrar=false;if(c){const m=c.querySelector('.mensagem');if(m)m.open=true;c.scrollIntoView()}else if(!vaiRedes())scrollTo(0,0)});
 if(R){document.getElementById('rodFontes').textContent='Fontes: Câmara dos Deputados, Senado Federal, Assembleia Legislativa e Câmara Municipal de São Paulo.';document.getElementById('rodAviso').textContent=`Primeira versão, com votações de ${faixa(R.ini,R.fim)}${tudoRevisado?'':' e textos em revisão'}. O exemplo da página inicial é fictício.`}
-exLe();render();
+exLe();render();vaiRedes();
 }
 </script>
 </body>

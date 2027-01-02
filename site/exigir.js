@@ -116,6 +116,32 @@ ${HASHTAG({c,uf,cid})}
 
 Peça também: ${link}`};
 
+/* Imagem para o Instagram (pedido da Kathleen, 01/01/2027): ele não aceita texto pronto vindo de um site, então a pessoa leva a imagem e cola a legenda.
+   Mesmo desenho para todo órgão; a pergunta segue a regra do texto acima. 1080 x 1350 serve para publicação e para story. Cores da marca, como no ícone. */
+window.PERGUNTA=({c,uf,cid})=>{
+if(SABEMOS[`${c}|${uf}|${cid}`])return 'Quando os votos e a presença dos vereadores vão estar em dados abertos?';
+return c==='ver'?'Os votos e as faltas dos vereadores estão em dados abertos?':c==='est'?`Os votos e as faltas dos deputados ${uf==='DF'?'distritais':'estaduais'} estão em dados abertos?`:'Os vetos, os decretos e a agenda oficial estão em dados abertos?'};
+window.CARTAZ=async(x,orgao)=>{
+const T='"Space Grotesk",sans-serif',N='Inter,sans-serif',TINTA='#3B3486',GRIFO='#F5C544',GRAFITE='#1B1B1F',PAPEL='#F7F5F0';
+try{await Promise.all([document.fonts.load(`700 80px ${T}`),document.fonts.load(`500 38px ${N}`)])}catch(e){}
+const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const g=cv.getContext('2d');
+const linhas=(t,max)=>t.split(' ').reduce((l,p)=>{const u=l.length-1,j=u<0?p:`${l[u]} ${p}`;if(u>=0&&g.measureText(j).width<=max)l[u]=j;else l.push(p);return l},[]);
+/* Escreve no maior tamanho que couber na largura e no número de linhas. */
+const escreve=(t,{x,y,max,cor,peso,fam,de,ate,n,alto=1.2})=>{let k=de,l;do{g.font=`${peso} ${k}px ${fam}`;l=linhas(t,max);if(l.length<=n&&l.every(i=>g.measureText(i).width<=max))break;k-=2}while(k>ate);g.fillStyle=cor;l.forEach((i,j)=>g.fillText(i,x,y+k+j*k*alto));return y+k+(l.length-1)*k*alto};
+g.fillStyle=TINTA;g.fillRect(0,0,1080,1350);
+escreve(`E aí, ${orgao}?`,{x:80,y:76,max:920,cor:PAPEL,peso:700,fam:T,de:60,ate:34,n:2});
+g.fillStyle=GRIFO;g.fill(new Path2D('M128 260H952A48 48 0 0 1 1000 308V792A48 48 0 0 1 952 840H330L210 940V840H128A48 48 0 0 1 80 792V308A48 48 0 0 1 128 260Z'));
+escreve(PERGUNTA(x),{x:136,y:302,max:808,cor:GRAFITE,peso:700,fam:T,de:82,ate:56,n:5,alto:1.12});
+escreve('Dados abertos: qualquer pessoa consulta na internet, sem precisar pedir.',{x:80,y:968,max:920,cor:PAPEL,peso:500,fam:N,de:38,ate:30,n:2,alto:1.35});
+escreve(HASHTAG(x),{x:80,y:1084,max:920,cor:GRIFO,peso:700,fam:T,de:64,ate:24,n:1});
+g.save();g.translate(80,1206);g.scale(2.75,2.75);g.fillStyle=PAPEL;g.fill(new Path2D('M5.5 4H21.5A2.5 2.5 0 0 1 24 6.5V15.500A2.5 2.5 0 0 1 21.5 18H5.500A2.5 2.5 0 0 1 3 15.5V6.5A2.5 2.5 0 0 1 5.5 4Z'));
+g.strokeStyle=GRAFITE;g.lineCap='round';g.lineWidth=2.5;g.stroke(new Path2D('M6 9H15'));
+g.fillStyle=GRIFO;g.strokeStyle=TINTA;g.lineWidth=1.5;const b=new Path2D('M14 11H27A3 3 0 0 1 30 14V23A3 3 0 0 1 27 26H19.5L15 30V26H14A3 3 0 0 1 11 23V14A3 3 0 0 1 14 11Z');g.stroke(b);g.fill(b);
+g.strokeStyle=GRAFITE;g.lineWidth=2.3;g.stroke(new Path2D('M17.6 16.2A2.95 2.95 0 1 1 22 18.6C21 19.2 20.5 19.6 20.5 20.5'));g.fillStyle=GRAFITE;g.beginPath();g.arc(20.5,23.6,1.4,0,7);g.fill();g.restore();
+g.fillStyle=PAPEL;g.font=`700 36px ${T}`;g.fillText('E aí, Eleito?',190,1246);g.font=`500 30px ${N}`;g.fillText('Peça também: '+SITE.replace(/^https:\/\/|\/site\/$/g,''),190,1290);
+const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+return new File([blob],`${HASHTAG(x).slice(1)}.png`,{type:'image/png'})};
+
 /* Contador de "Já enviei meu pedido" (db/contador.sql, no Supabase). Vazio = o contador não aparece.
    A chave daqui é a publicável (sb_publishable_... ou anon), feita para ficar no site. Nunca coloque aqui a chave secreta (service_role). */
 window.CONTADOR={url:'https://bntfyxpxzuvhnzlpplpy.supabase.co',chave:'sb_publishable_y-4A3ejoISxYC2XLLpCuQw_KaeW0XMV'};
