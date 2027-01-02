@@ -71,8 +71,12 @@ a.tr-btn{text-decoration:none}
 .cargo-sec{display:flex;flex-direction:column;gap:var(--sp-400);scroll-margin-top:72px}
 .cargo-topo{display:flex;align-items:center;gap:var(--sp-300);flex-wrap:wrap;min-height:60px}
 .cargo-topo .ee-predio{width:80px;flex:none}
-.cargo-topo h2{flex:1 1 140px}
-.cargo-topo h2 .tr-body-sm{display:block;font-family:var(--font-sans);font-weight:400}
+.cargo-topo{position:relative}.cargo-topo__txt{flex:1 1 140px;min-width:0}.cargo-topo__txt>div{display:flex;align-items:center;gap:var(--sp-100)}
+.oque{flex:none}.oque>.tr-btn{width:var(--c-touch);height:var(--c-touch);margin-block:calc(-1*var(--sp-200))}.oque .tr-btn .ee-ico{color:var(--t-brand)}
+.oque .tr-popover{position:absolute;top:calc(100% + var(--sp-100));left:0;z-index:var(--z-1);width:360px;max-width:100%;display:grid;gap:var(--sp-300);border:var(--stroke-thin) solid var(--t-border-subtle);font:400 16px/24px var(--font-sans);scroll-margin-block:72px}
+.oque .tr-popover[hidden],.oque .tr-popover::before{display:none}
+.oque ul{display:grid;gap:var(--sp-200);list-style:none;margin:0;padding:0}.oque li{display:flex;gap:var(--sp-200)}.oque li .ee-ico{flex:none;margin-top:2px;color:var(--t-brand)}.oque p{margin:0}
+@media(min-width:601px){.oque{position:relative}.oque .tr-popover{max-width:none}}
 .cargo-sec>.pilha,.cargo-sec>.vazio,.cargo-sec>.tr-card{max-width:720px}
 .abas-cargo{position:sticky;top:0;z-index:var(--z-1);background:var(--t-bg);gap:0;scrollbar-width:none}
 .abas-cargo .tr-tab{height:auto;min-height:60px;padding-block:var(--sp-200);display:grid;gap:var(--sp-50);justify-items:start;text-align:left;font-size:15px}
@@ -81,6 +85,8 @@ a.tr-btn{text-decoration:none}
 .vazio .ee-ilustra{width:112px;flex:none}
 .grupo .vazio{border:0;padding:0}
 .vazio>div{display:grid;gap:var(--sp-200);justify-items:start}
+.cargo-sec .vazio>div{min-width:0}
+@media(max-width:360px){.cargo-sec .vazio{flex-direction:column;align-items:flex-start}}
 .minhas{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-200) var(--sp-400);color:var(--t-fg-2)}
 .minhas>span{display:inline-flex;align-items:center;gap:var(--sp-150)}
 .minhas .ee-ico{color:var(--t-brand)}
@@ -467,6 +473,21 @@ const meta=p=>[CARGO[p.c],p.p,onde(p)].filter(Boolean).join(' · ');
 const pauta=(attrs,txt,on)=>`<button type="button" class="ee-pauta" ${attrs} aria-pressed="${!!on}">${txt}</button>`;
 const comIco=pa=>I(icoPauta(pa))+pa;
 
+/* O que cada cargo faz: página Deveres de cargos e a interrogação ao lado do cargo no Tô de olho. */
+const DEVERES=[['cidade','Na cidade',[
+['pref','Prefeito','4 anos','Governa',[['hospital','Postos de saúde, creches e escolas municipais'],['transporte','Ruas, lixo e ônibus'],['caneta','Sanciona ou veta leis da cidade']],'Polícia: isso é com o governador.'],
+['ver','Vereador','4 anos','Faz leis',[['lei','Cria leis da cidade'],['orcamento','Aprova o orçamento da prefeitura'],['fiscaliza','Fiscaliza o prefeito']],'Asfaltar rua ou contratar médico: quem executa é a prefeitura.']]],
+['mapa','No estado',[
+['gov','Governador','4 anos','Governa',[['policia','Polícia e escolas estaduais'],['estrada','Hospitais e estradas do estado'],['caneta','Sanciona ou veta leis do estado']],'Aposentadoria do INSS: isso é com o Congresso.'],
+['est','Deputado estadual','4 anos','Faz leis',[['lei','Cria leis do estado'],['orcamento','Aprova o orçamento do estado'],['fiscaliza','Fiscaliza o governador']],'Leis federais, como as da aposentadoria do INSS.']]],
+['brasil','No Brasil',[
+['pres','Presidente da República','4 anos · 1 no país','Governa',[['ministerio','Comanda os ministérios'],['caneta','Sanciona ou veta leis do Congresso'],['mp','Edita medidas provisórias e decretos']],'Criar lei sozinho: medida provisória só continua valendo se o Congresso aprovar.'],
+['dep','Deputado federal','4 anos · 513 no país','Faz leis',[['lei','Cria e vota leis para o país todo'],['orcamento','Aprova o orçamento e indica emendas'],['fiscaliza','Fiscaliza o governo federal']],'Administrar hospital, escola ou posto: isso é de quem governa.'],
+['sen','Senador','8 anos · 81 no país, 3 por estado','Faz leis',[['lei','Revisa e vota leis da Câmara'],['indica','Aprova indicações, como ministros do STF'],['mapa','Representa o seu estado']],'Fazer obras ou contratar serviços.']]]];
+/* Ajuda do cargo sem sair da tela (pedido da Kathleen, 01/01/2027): abre ao passar o mouse; no toque e no teclado, ao acionar o botão. */
+const ajudaCargo=(c,t)=>{const [,,,papel,faz,nao]=DEVERES.flatMap(n=>n[2]).find(x=>x[0]===c),l=lugar(),df=l.uf==='DF',tx=x=>df&&(c==='est'||c==='gov')?x.replace('do estado','do Distrito Federal').replace('estaduais','públicas'):x;
+return `<span class="oque"><button type="button" class="tr-btn tr-btn--subtle tr-btn--icon" data-oque="${c}" aria-expanded="false" aria-controls="oque-${c}" aria-label="O que faz: ${t}">${I('ajuda')}</button><div class="tr-popover" id="oque-${c}" role="group" aria-label="O que faz: ${t}" hidden><p class="tr-subtitle">${papel}</p><ul>${faz.map(([k,x])=>`<li>${I(k)}<span>${tx(x)}</span></li>`).join('')}</ul>${c==='gov'&&l.cid&&semPrefeitura(l)?`<p>${SEM_PREF[l.uf][0]}</p>`:''}<p><strong>Não é com esse cargo:</strong> ${nao.charAt(0).toLowerCase()+nao.slice(1)}</p></div></span>`};
+
 const views={
 inicio(){return `<section class="band hero tr-inverse"><div class="wrap">
 <div><h1>Na urna aparece <span class="risca">FIM</span>.<br><span class="ee-grifo">Pra gente, é só o começo.</span></h1>
@@ -569,7 +590,7 @@ const sugestao=()=>{const p=pol('pr');return `<div class="tr-card tracejado"><sp
 const sec=([c,t])=>{const ha=temDados(c);const seg=S.seg.map(pol).filter(p=>p.c===c);
 const abre=(t,cls='')=>`<button type="button" class="tr-btn ${cls}" data-pick="${c}">${I('mais')}${t}</button>`;
 return `<section class="cargo-sec" id="sec-${c}" role="tabpanel" aria-labelledby="aba-${c}">
-<div class="cargo-topo">${ilustra(c)}<h2 class="tr-title-3">${t} <span class="tr-body-sm apoio">${seg.length?'de olho em '+seg.length:'ninguém no seu radar ainda'}</span></h2>
+<div class="cargo-topo">${ilustra(c)}<div class="cargo-topo__txt"><div><h2 class="tr-title-3">${t}</h2>${ajudaCargo(c,t)}</div><p class="tr-body-sm apoio">${seg.length?'de olho em '+seg.length:'ninguém no seu radar ainda'}</p></div>
 ${c==='pres'&&seg.length?`<button type="button" class="tr-btn tr-btn--subtle" data-ocultar="pres">Ocultar cargo</button>`:!seg.length||!ha||c==='pref'||c==='gov'||S.picker===c?'':abre('Ficar de olho em mais um')}</div>
 ${S.picker===c?picker(c):''}
 ${seg.length?`<div class="cards-pol">${seg.map(card).join('')}</div>`
@@ -592,16 +613,7 @@ ${S.ocultos.length?`<p class="tr-body-sm apoio">Cargo oculto: ${S.ocultos.map(c=
 </div></section>`},
 
 cargos(){/* O mascote responde primeiro; abaixo, a lista completa. [id, nome, prazo e quantidade, papel, o que faz [ícone, texto], o que não é com o cargo] */
-const N=[['cidade','Na cidade',[
-['pref','Prefeito','4 anos','Governa',[['hospital','Postos de saúde, creches e escolas municipais'],['transporte','Ruas, lixo e ônibus'],['caneta','Sanciona ou veta leis da cidade']],'Polícia: isso é com o governador.'],
-['ver','Vereador','4 anos','Faz leis',[['lei','Cria leis da cidade'],['orcamento','Aprova o orçamento da prefeitura'],['fiscaliza','Fiscaliza o prefeito']],'Asfaltar rua ou contratar médico: quem executa é a prefeitura.']]],
-['mapa','No estado',[
-['gov','Governador','4 anos','Governa',[['policia','Polícia e escolas estaduais'],['estrada','Hospitais e estradas do estado'],['caneta','Sanciona ou veta leis do estado']],'Aposentadoria do INSS: isso é com o Congresso.'],
-['est','Deputado estadual','4 anos','Faz leis',[['lei','Cria leis do estado'],['orcamento','Aprova o orçamento do estado'],['fiscaliza','Fiscaliza o governador']],'Leis federais, como as da aposentadoria do INSS.']]],
-['brasil','No Brasil',[
-['pres','Presidente da República','4 anos · 1 no país','Governa',[['ministerio','Comanda os ministérios'],['caneta','Sanciona ou veta leis do Congresso'],['mp','Edita medidas provisórias e decretos']],'Criar lei sozinho: medida provisória só continua valendo se o Congresso aprovar.'],
-['dep','Deputado federal','4 anos · 513 no país','Faz leis',[['lei','Cria e vota leis para o país todo'],['orcamento','Aprova o orçamento e indica emendas'],['fiscaliza','Fiscaliza o governo federal']],'Administrar hospital, escola ou posto: isso é de quem governa.'],
-['sen','Senador','8 anos · 81 no país, 3 por estado','Faz leis',[['lei','Revisa e vota leis da Câmara'],['indica','Aprova indicações, como ministros do STF'],['mapa','Representa o seu estado']],'Fazer obras ou contratar serviços.']]]];
+const N=DEVERES;
 return `<section class="band"><div class="wrap pilha" style="gap:var(--sp-1000)"><div class="pilha"><h1 class="tr-title-1">De quem é a responsabilidade?</h1><p class="suave">Para cobrar a pessoa certa.</p></div>
 ${ZOINHO?`<section class="ajuda" id="ajuda" aria-label="Tire sua dúvida">${ajuda()}</section>`:''}
 ${N.map(([ic,t,cs])=>`<section class="nivel"><h2 class="tr-title-2">${I(ic)}${t}</h2><div class="nivel__cards">${cs.map(([id,n,m,papel,faz,nao])=>`<article class="tr-card cargo"><div class="cargo__desenho">${ilustra(id)}</div><div class="cargo__corpo"><div><h3 class="tr-title-3">${n}</h3><p class="tr-body-sm apoio">${papel} · ${m}</p></div>
@@ -856,6 +868,14 @@ document.querySelectorAll('.tr-header__nav a').forEach(a=>{const on=a.dataset.v=
 const rerender=()=>{render();salva()};
 const trocaAba=c=>{S.irAtual=c;S.picker=null;LISTA.n={};render();const b=document.getElementById('aba-'+c),y=b.parentNode.parentNode.querySelector('.cargo-sec').getBoundingClientRect().top;b.focus({preventScroll:true});if(y<0)scrollBy(0,y-b.parentNode.offsetHeight-16)};
 /* Troca de etapa: volta ao topo e leva o leitor de tela para o título novo. */
+const oque={aberto:()=>app.querySelector('[data-oque][aria-expanded="true"]'),espera:0,
+abre(b,fixo){clearTimeout(oque.espera);if(oque.aberto()!==b)oque.fecha();b.setAttribute('aria-expanded','true');if(fixo)b.dataset.fixo=1;const d=b.nextElementSibling;d.hidden=false;if(fixo)d.scrollIntoView({block:'nearest'})},
+fecha(foco){clearTimeout(oque.espera);const b=oque.aberto();if(!b)return;b.setAttribute('aria-expanded','false');delete b.dataset.fixo;b.nextElementSibling.hidden=true;if(foco)b.focus({preventScroll:true})}};
+/* Com o mouse: abre ao passar e espera um instante para fechar, para dar tempo de levar o cursor até o texto. */
+app.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const o=e.target.closest('.oque');if(o)oque.abre(o.firstElementChild);else{const b=oque.aberto();if(b&&!b.dataset.fixo){clearTimeout(oque.espera);oque.espera=setTimeout(()=>oque.fecha(),200)}}});
+document.addEventListener('click',e=>{if(!e.target.closest('.oque'))oque.fecha()});
+document.addEventListener('focusin',e=>{if(!e.target.closest('.oque'))oque.fecha()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&oque.aberto())oque.fecha(oque.aberto().parentNode.contains(document.activeElement))});
 const menuCard={aberto:()=>app.querySelector('[data-menu][aria-expanded="true"]'),
 fecha(foco){const b=menuCard.aberto();if(!b)return;b.setAttribute('aria-expanded','false');b.nextElementSibling.hidden=true;if(foco)b.focus({preventScroll:true})},
 abre(b,ultimo){menuCard.fecha();b.setAttribute('aria-expanded','true');const m=b.nextElementSibling;m.hidden=false;m.scrollIntoView({block:'nearest'});const l=m.querySelectorAll('[role=menuitem]');l[ultimo?l.length-1:0].focus({preventScroll:true})}};
@@ -900,6 +920,7 @@ else if(t.dataset.mostrar){S.ocultos=[];rerender()}
 else if(t.dataset.parte){const [id,k]=t.dataset.parte.split('|'),e=doCard(id);if(e.k===k&&LARGO.matches)return;S.parte[id]={k:e.k===k?null:k};mudaCard(id,'#'+CSS.escape(t.id))}
 else if(t.dataset.pf){const [id,f]=t.dataset.pf.split('|');Object.assign(doCard(id),{f,n:0});mudaCard(id,`[data-pf="${CSS.escape(t.dataset.pf)}"]`)}
 else if(t.dataset.pmais){const id=t.dataset.pmais,e=doCard(id),n=e.n||3;e.n=n+5;document.getElementById('card-'+id).querySelector('.partes').outerHTML=partes(pol(id));const l=document.querySelectorAll(`#dt-${CSS.escape(id)} .lista>.feito`)[n];if(l){l.tabIndex=-1;l.focus({preventScroll:true})}}
+else if(t.dataset.oque){if(t.dataset.fixo)oque.fecha();else oque.abre(t,true)}
 else if(t.dataset.menu){if(t.getAttribute('aria-expanded')==='true')menuCard.fecha(true);else menuCard.abre(t)}
 else if(t.dataset.unf){S.seg=S.seg.filter(x=>x!==t.dataset.unf);rerender()}
 else if(t.dataset.pick!==undefined){S.picker=t.dataset.pick||null;S.buscaC='';LISTA.n={};render();const i=document.querySelector('.buscaC');if(i)i.focus()}
