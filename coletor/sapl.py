@@ -139,6 +139,7 @@ def simples(t):
 def nome_de(p):
     """Nome parlamentar; nomes todos em maiúsculas viram "Maria das Dores"."""
     n = re.sub(r"^\d+\s*-\s*", "", " ".join(p["nome_parlamentar"].split())) or p["nome_completo"]  # Olinda numera: "05 - MIZAEL"
+    n = re.sub(r"^(vereadora?|ver[ªa]?\.|deputad[oa]|dep\.)\s+", "", n, flags=re.I)
     return re.sub(r"(?<= )(Da|De|Do|Das|Dos|E)(?= )", lambda m: m[0].lower(), n.title()) if n.isupper() else n
 
 
