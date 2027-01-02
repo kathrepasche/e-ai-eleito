@@ -215,6 +215,7 @@ a.tr-btn{text-decoration:none}
 .exige__passo{display:grid;gap:var(--sp-400)}
 .exige__passo .mensagem .tr-textarea{min-height:420px}
 .exige__passo ul{display:grid;gap:var(--sp-300);margin:0;padding:0;list-style:none}
+#insta:not([hidden]){display:flex;flex-wrap:wrap;gap:var(--sp-400);align-items:flex-start;border-top:var(--stroke-thin) solid var(--t-border-subtle);padding-top:var(--sp-400)}#insta img{width:100%;max-width:280px;height:auto;border-radius:var(--r-md)}.insta__lado{flex:1 1 280px;display:grid;gap:var(--sp-300)}.exige__passo .insta__lado li{display:list-item}.insta__lado ol{margin:0;padding-left:var(--sp-500);display:grid;gap:var(--sp-200)}
 .conta-pedidos{display:grid;gap:var(--sp-300);justify-items:start;border-top:var(--stroke-thin) solid var(--t-border-subtle);padding-top:var(--sp-400)}.conta-pedidos b{font:700 28px/36px var(--font-display)}.conta-pedidos #total:empty{display:none}
 .hashtag{font:700 20px/32px var(--font-display);overflow-wrap:anywhere}
 .exige__passo #post{min-height:232px;width:100%}
@@ -685,8 +686,23 @@ const exRedes=(x,org)=>`<section class="tr-card exige__passo" id="redes"><h2 cla
 <div class="tr-field" style="max-width:none"><label class="tr-label" for="post">Seu texto (mude como quiser)</label><textarea class="tr-textarea" id="post">${esc(POSTAGEM({...x,orgao:org,link:SITE+exHash(x)}))}</textarea></div>
 <div class="tr-btn-group">${navigator.share?`<button type="button" class="${B.pri}" id="partilha">${I('megafone')}Compartilhar</button>`:''}<button type="button" class="${navigator.share?B.secLg:B.pri}" id="copiaPost">${I('copiar')}Copiar o texto</button></div>
 <p class="tr-body-sm apoio" id="postMsg" role="status"></p>
-<div class="tr-btn-group">${REDES.map(([k,t,u])=>`<a class="tr-btn" data-rede="${u}" href="${u}" target="_blank" rel="noopener">${I('fora')}${t}</a>`).join('')}</div>
-<p class="tr-body-sm apoio">No Instagram e no Facebook, copie o texto e cole na publicação. Cobre o órgão, sem ofender ninguém. Só aparece nas redes o que você publicar.</p></section>`;
+<div class="tr-btn-group">${REDES.map(([k,t,u])=>`<a class="tr-btn" data-rede="${u}" href="${u}" target="_blank" rel="noopener">${I('fora')}${t}</a>`).join('')}<button type="button" class="tr-btn" id="abreInsta" aria-expanded="false" aria-controls="insta">${I('imagem')}Instagram</button></div>
+<div id="insta" hidden></div>
+<p class="tr-body-sm apoio">No Facebook, copie o texto e cole na publicação. Cobre o órgão, sem ofender ninguém. Só aparece nas redes o que você publicar.</p></section>`;
+/* Instagram: a imagem fica pronta ao abrir o painel, porque o celular só deixa compartilhar logo depois do toque. Vai sem texto junto: no iPhone, o texto pode derrubar a imagem. */
+let cartaz=null;
+const copiaPost=(ok,ruim)=>{const t=document.getElementById('post');try{return navigator.clipboard.writeText(t.value).then(ok,ruim)}catch(e){ruim()}};
+const abreInsta=async b=>{const d=document.getElementById('insta');if(!d.hidden){d.hidden=true;b.setAttribute('aria-expanded','false');return}
+d.hidden=false;b.setAttribute('aria-expanded','true');d.innerHTML='<p role="status">Preparando a imagem...</p>';
+const x={...S.ex},org=exOrgao(x);
+try{cartaz=await CARTAZ(x,org)}catch(e){d.innerHTML='<p role="status">Não deu para criar a imagem. Copie o texto e use uma imagem sua.</p>';return}
+if(!d.isConnected)return;
+const u=URL.createObjectURL(cartaz),cel=!!(navigator.canShare&&navigator.canShare({files:[cartaz]})&&matchMedia('(pointer:coarse)').matches);
+d.innerHTML=`<img src="${u}" width="1080" height="1350" alt="Imagem para publicar: ${esc(org)}. ${esc(PERGUNTA(x))} ${HASHTAG(x)}">
+<div class="insta__lado"><h3 class="tr-title-3">Sua imagem está pronta</h3><p>O Instagram não recebe o texto pronto. Por isso, são dois passos:</p>
+<ol>${cel?'<li>Toque em “Levar para o Instagram” e escolha o Instagram. A legenda já vai copiada.</li><li>Na publicação, segure o dedo no campo da legenda e cole.</li>':'<li>Baixe a imagem e copie a legenda.</li><li>No Instagram, crie uma publicação com a imagem e cole a legenda.</li>'}</ol>
+<div class="tr-btn-group">${cel?`<button type="button" class="${B.pri}" id="levaInsta">${I('megafone')}Levar para o Instagram</button>`:''}<a class="${cel?B.secLg:B.pri}" href="${u}" download="${cartaz.name}">${I('baixar')}Baixar a imagem</a><button type="button" class="${B.secLg}" id="copiaLegenda">${I('copiar')}Copiar a legenda</button></div>
+<p class="tr-body-sm apoio" id="instaMsg" role="status"></p></div>`};
 /* Contador: soma 1 por órgão, sem nome. O aparelho lembra o que já foi marcado; o banco limita por conexão. */
 const exChave=x=>exHash(x).slice(8);
 const jaPedi=()=>{try{return JSON.parse(localStorage.getItem('eaieleito-pedidos')||'[]')}catch(e){return []}};
@@ -909,6 +925,9 @@ else if(t.dataset.exv){exDe().ok=false;if(location.hash!=='#exigir')history.repl
 else if(t.id==='jaPedi'){t.disabled=true;const x={...S.ex};conta('ja_pedi',x).then(n=>{try{localStorage.setItem('eaieleito-pedidos',JSON.stringify([...new Set([...jaPedi(),exChave(x)])]))}catch(er){}t.nextElementSibling.textContent='Anotado. Agora chame mais gente.';t.remove();mostraTotal(n)}).catch(()=>{t.disabled=false;t.nextElementSibling.textContent='Não deu para somar agora. Tente de novo daqui a pouco.'})}
 else if(t.dataset.rede)t.href=t.dataset.rede+encodeURIComponent(document.getElementById('post').value)
 else if(t.id==='partilha')navigator.share({text:document.getElementById('post').value}).catch(er=>{if(er.name!=='AbortError')document.getElementById('postMsg').textContent='Não deu para abrir o compartilhamento. Copie o texto e cole na rede.'})
+else if(t.id==='abreInsta')abreInsta(t)
+else if(t.id==='levaInsta'||t.id==='copiaLegenda'){const o=document.getElementById('instaMsg');copiaPost(()=>o.textContent='Legenda copiada. Agora é só colar na publicação.',()=>o.textContent='Não deu para copiar a legenda. Selecione o seu texto e copie.');
+if(t.id==='levaInsta')navigator.share({files:[cartaz]}).catch(er=>{if(er.name!=='AbortError')o.textContent='Não deu para abrir o compartilhamento. Baixe a imagem e publique pelo Instagram.'})}
 else if(t.id==='copiaPost'){const o=document.getElementById('postMsg'),falha=()=>o.textContent='Não deu para copiar. Selecione o texto e copie.';try{navigator.clipboard.writeText(document.getElementById('post').value).then(()=>o.textContent='Texto copiado. Agora é só colar na rede.',falha)}catch(er){falha()}}
 else if(t.dataset.exg){Object.assign(exDe(),{c:'gov',cid:''});if(location.hash!=='#exigir')history.replaceState(null,'','#exigir');mostraEx()}
 else if(t.dataset.cobrar){S.irCobrar=true}
